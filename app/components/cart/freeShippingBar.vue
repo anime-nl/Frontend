@@ -15,7 +15,7 @@ const width = computed(() => `${Math.min(100, (orderValue.value / FREE_SHIPPING_
 </script>
 
 <template>
-  <div class="flex flex-col gap-2.5 rounded-[22px] bg-white p-4">
+  <div v-if="cart.cart.value" class="flex flex-col gap-2.5 rounded-[22px] bg-white p-4">
     <p class="flex items-center gap-2.5 text-lg/tight font-black">
       <UIcon name="i-lucide-truck" class="size-6 flex-none" />
       {{ message }}

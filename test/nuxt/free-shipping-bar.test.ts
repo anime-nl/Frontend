@@ -1,4 +1,4 @@
-import {afterEach, beforeEach, describe, expect, it} from 'vitest'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {mountSuspended, registerEndpoint} from '@nuxt/test-utils/runtime'
 import FreeShippingBar from '~/components/cart/freeShippingBar.vue'
 
@@ -9,8 +9,10 @@ let wrapper: Awaited<ReturnType<typeof mountSuspended>> | undefined
 
 const mountBar = async (total: number) => {
     itemTotal = total
-    wrapper = await mountSuspended(FreeShippingBar)
-    return wrapper
+    const bar = await mountSuspended(FreeShippingBar)
+    wrapper = bar
+    await vi.waitFor(() => expect(bar.find('[role="progressbar"]').exists()).toBe(true))
+    return bar
 }
 
 beforeEach(() => clearNuxtData())
