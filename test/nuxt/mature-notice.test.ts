@@ -1,7 +1,9 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {mockNuxtImport, mountSuspended, registerEndpoint} from '@nuxt/test-utils/runtime'
+import type {VueWrapper} from '@vue/test-utils'
 import CategoryPage from '~/components/categoryPage.vue'
 import MatureNotice from '~/components/matureNotice.vue'
+import ProductPage from '~/pages/product/[id]/index.vue'
 import SearchPage from '~/pages/search/index.vue'
 
 const {reloadNuxtApp} = vi.hoisted(() => ({reloadNuxtApp: vi.fn()}))
@@ -15,8 +17,9 @@ registerEndpoint('/api/collections', () => ({collections: []}))
 registerEndpoint('/api/product-types', () => ({product_types: [{id: 'ptyp_figures', value: 'Figures'}]}))
 registerEndpoint('/api/regions', () => ({regions: [{id: 'reg_nl'}]}))
 registerEndpoint('/api/products', () => ({products: [], count: 0, hidden_mature: hiddenMature}))
+registerEndpoint('/api/products/prod_hidden', () => ({product: null, mature_hidden: true}))
 
-let wrapper: Awaited<ReturnType<typeof mountSuspended>> | undefined
+let wrapper: VueWrapper | undefined
 
 const setChoice = (value: string) => (document.cookie = `mature-figures=${value}; path=/`)
 const clearChoice = () => (document.cookie = 'mature-figures=; path=/; max-age=0')
@@ -114,5 +117,26 @@ describe('the switch in the search filters', () => {
 
         await vi.waitFor(() => expect(reloadNuxtApp).toHaveBeenCalledTimes(1))
         expect(document.cookie).toContain('mature-figures=hide')
+    })
+})
+
+describe('a direct link to a hidden figure', () => {
+    it('asks first, and keeps search engines away', async () => {
+        wrapper = await mountSuspended(ProductPage, {route: '/product/prod_hidden'})
+
+        expect(wrapper.find('h1').text()).toBe('Dit is een volwassen figuur')
+        expect(wrapper.find('img').exists()).toBe(false)
+        await vi.waitFor(() =>
+            expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex')
+        )
+    })
+
+    it('shows the figure after the visitor asked for it', async () => {
+        wrapper = await mountSuspended(ProductPage, {route: '/product/prod_hidden'})
+
+        await button('Tonen').trigger('click')
+
+        await vi.waitFor(() => expect(reloadNuxtApp).toHaveBeenCalledTimes(1))
+        expect(document.cookie).toContain('mature-figures=show')
     })
 })

@@ -253,7 +253,11 @@ describe('product page', () => {
     })
 
     it('shows a 404 for a product the store does not have', async () => {
-        await expect(mountProduct('prod_missing')).rejects.toThrow()
+        wrapper = await mountProduct('prod_missing')
+
+        expect(useError().value).toMatchObject({statusCode: 404, statusMessage: 'Product not found', fatal: true})
+        expect(wrapper.text()).toBe('')
+        await clearError()
     })
 
     it('shows a tag badge for a product with no collection', async () => {

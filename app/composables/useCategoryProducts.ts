@@ -23,7 +23,7 @@ export function useCategoryProducts(handle: string) {
 
         const typeId = findCategoryId(productTypesAsCategories(types), handle)
         const category = categories.find((c) => c.handle === handle)
-        if (!typeId && !category) return {products: [], count: 0, query: {}}
+        if (!typeId && !category) return {products: [], count: 0, hidden_mature: 0, query: {}}
 
         const query = {
             ...(typeId ? {type_id: [typeId]} : {category_id: withDescendantIds(categories, category!.id)}),
