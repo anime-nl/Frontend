@@ -3,7 +3,7 @@ import {formatCurrency} from '#shared/utils/currency'
 
 /**
  * The visitor's cart, identified server-side by the cart_id cookie. Shared across every consumer via the 'cart' key.
- * @returns Cart state and totals, plus addItem/updateItem/removeItem to mutate it
+ * @returns Cart state and totals, plus updateItem/removeItem and the promo code functions to change it
  */
 export function useCart() {
     const requestEvent = useRequestEvent()
@@ -33,17 +33,11 @@ export function useCart() {
     )
     const discountTotal = computed(() => (cart.value?.discount_total ? format(cart.value.discount_total) : null))
     const subtotalInclTax = computed(() => (cart.value?.item_total != null ? format(cart.value.item_total) : null))
+    const shippingTotal = computed(() =>
+        cart.value?.shipping_total != null ? format(cart.value.shipping_total) : null
+    )
+    const totalTax = computed(() => (cart.value?.tax_total != null ? format(cart.value.tax_total) : null))
     const promotions = computed<StoreCartPromotion[]>(() => cart.value?.promotions ?? [])
-
-    /**
-     * Adds a variant to the cart, creating the cart cookie if there is none yet.
-     * @param variantId Medusa variant id
-     * @param quantity Number of units to add
-     */
-    async function addItem(variantId: string, quantity: number) {
-        await $fetch('/api/cart/items', {method: 'POST', body: {variant_id: variantId, quantity}})
-        await refresh()
-    }
 
     /**
      * Sets a line item to an exact quantity.
@@ -91,11 +85,12 @@ export function useCart() {
         taxTotal,
         discountTotal,
         subtotalInclTax,
+        shippingTotal,
+        totalTax,
         promotions,
         format,
         pending,
         refresh,
-        addItem,
         updateItem,
         removeItem,
         applyPromoCode,

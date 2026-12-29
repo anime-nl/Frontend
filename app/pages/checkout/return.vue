@@ -11,6 +11,8 @@ const MAX_POLLS = 20
 const {t} = useI18n()
 const localePath = useLocalePath()
 
+useSeoMeta({title: t('checkout.title'), robots: 'noindex'})
+
 // useFetch (not a plain $fetch) is required here: only useFetch forwards the browser's cookies to
 // this internal API call during server-side rendering, which /api/checkout/complete needs to read
 // the cart_id cookie. A plain $fetch would always see no cookie on the first, server-rendered paint.
@@ -104,34 +106,38 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <UContainer class="flex flex-col items-center gap-6 py-16 text-center">
-    <template v-if="status === 'completed'">
-      <UIcon name="i-lucide-circle-check" class="text-primary size-16" />
-      <h1 class="text-3xl font-bold">{{ t('checkout.return.completedTitle') }}</h1>
-      <p class="text-slate-300">{{ t('checkout.return.orderPlaced', {number: order?.display_id}) }}</p>
-      <UButton v-if="customer.customer.value" to="/account" :label="t('checkout.return.viewOrders')" />
-    </template>
+  <PageNotice
+    v-if="status === 'completed'"
+    :title="t('checkout.return.completedTitle')"
+    :text="t('checkout.return.orderPlaced', {number: order?.display_id})"
+    sticker="miku"
+    tone="cloud"
+  >
+    <UButton v-if="customer.customer.value" to="/account" :label="t('checkout.return.viewOrders')" />
+    <UButton v-else to="/" :label="t('cart.continueShopping')" />
+  </PageNotice>
 
-    <template v-else-if="status === 'pending'">
-      <UIcon name="i-lucide-clock" class="size-16" />
-      <h1 class="text-3xl font-bold">{{ t('checkout.return.pendingTitle') }}</h1>
-      <p class="text-slate-300">
-        {{ t(timedOut ? 'checkout.return.pendingTimeoutBody' : 'checkout.return.pendingBody') }}
-      </p>
-    </template>
+  <PageNotice
+    v-else-if="status === 'pending'"
+    :title="t('checkout.return.pendingTitle')"
+    :text="t(timedOut ? 'checkout.return.pendingTimeoutBody' : 'checkout.return.pendingBody')"
+    sticker="tanjiro-cat"
+    tone="butter"
+  >
+    <UButton to="/" :label="t('cart.continueShopping')" />
+  </PageNotice>
 
-    <template v-else-if="status === 'failed'">
-      <UIcon name="i-lucide-circle-alert" class="text-error size-16" />
-      <h1 class="text-3xl font-bold">{{ t('checkout.return.failedTitle') }}</h1>
-      <p class="text-slate-300">{{ t('checkout.return.failedBody') }}</p>
-      <UButton to="/cart" :label="t('checkout.return.backToCart')" />
-    </template>
+  <PageNotice
+    v-else-if="status === 'failed'"
+    :title="t('checkout.return.failedTitle')"
+    :text="t('checkout.return.failedBody')"
+    sticker="asuka"
+    tone="butter"
+  >
+    <UButton to="/cart" :label="t('checkout.return.backToCart')" />
+  </PageNotice>
 
-    <template v-else>
-      <UIcon name="i-lucide-info" class="size-16" />
-      <h1 class="text-3xl font-bold">{{ t('checkout.return.idleTitle') }}</h1>
-      <p class="text-slate-300">{{ t('checkout.return.idleBody') }}</p>
-      <UButton to="/" :label="t('cart.continueShopping')" />
-    </template>
-  </UContainer>
+  <PageNotice v-else :title="t('checkout.return.idleTitle')" :text="t('checkout.return.idleBody')" sticker="chopper">
+    <UButton to="/" :label="t('cart.continueShopping')" />
+  </PageNotice>
 </template>

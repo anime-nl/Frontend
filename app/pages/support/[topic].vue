@@ -50,6 +50,7 @@ const submitting = ref(false)
 const sent = ref(false)
 const submitError = ref('')
 
+/** Sends the message, and keeps what was typed when that fails. */
 async function onSubmit() {
   submitting.value = true
   submitError.value = ''
@@ -66,53 +67,50 @@ async function onSubmit() {
 </script>
 
 <template>
-  <div class="max-w-2xl mx-auto p-4 md:p-8 flex flex-col gap-8">
-    <UBreadcrumb
-      :items="[{label: t('nav.home'), to: '/'}, {label: t('support.breadcrumb'), to: '/support'}, {label: topicTitle}]"
+  <div>
+    <PageBand
+      :title="topicTitle"
+      :subtitle="topicIntro"
+      :parents="[
+        {label: t('nav.home'), to: '/'},
+        {label: t('support.breadcrumb'), to: '/support'}
+      ]"
+      sticker="asuka"
     />
 
-    <header class="flex flex-col gap-3">
-      <div class="flex items-center gap-3">
-        <UIcon :name="topic.icon" class="text-4xl text-primary" />
-        <h1 class="text-4xl font-bold">{{ topicTitle }}</h1>
+    <div class="mx-auto max-w-200 px-5 py-18">
+      <div
+        v-if="sent"
+        role="status"
+        class="flex flex-col items-center gap-3.5 rounded-[36px] bg-cloud px-6 py-9 text-center"
+      >
+        <img src="/stickers/luffy.webp" alt="" class="h-auto w-50" />
+        <h2 class="text-heading">{{ t('support.sent.title') }}</h2>
+        <p class="max-w-[28em] text-lg wrap-anywhere">
+          {{ t('support.sent.description', {name: state.name, email: state.email}) }}
+        </p>
+        <UButton to="/support" :label="t('support.backToSupport')" />
       </div>
-      <p class="text-lg text-slate-300">{{ topicIntro }}</p>
-    </header>
 
-    <UCard v-if="sent">
-      <div class="flex flex-col items-start gap-4">
-        <UIcon name="i-lucide-circle-check" class="text-4xl text-success" />
-        <div>
-          <h2 class="text-2xl font-semibold">{{ t('support.sent.title') }}</h2>
-          <p class="text-slate-300">
-            {{ t('support.sent.description', {name: state.name, email: state.email}) }}
-          </p>
-        </div>
-        <UButton to="/support" :label="t('support.backToSupport')" color="neutral" variant="outline" />
-      </div>
-    </UCard>
-
-    <UCard v-else>
-      <UForm :state="state" :validate="validate" class="flex flex-col gap-5" @submit="onSubmit">
-        <UFormField name="reason" :label="t('support.form.reason')" required>
+      <UForm v-else :state="state" :validate="validate" class="flex flex-col gap-5" @submit="onSubmit">
+        <UFormField name="reason" :label="t('support.form.reason')">
           <USelect v-model="state.reason" :items="reasonItems" class="w-full" />
         </UFormField>
 
         <UFormField
           name="orderNumber"
           :label="t('support.form.orderNumber')"
-          :required="topic.orderNumberRequired"
           :hint="topic.orderNumberRequired ? undefined : t('support.form.optional')"
         >
           <UInput v-model="state.orderNumber" :maxlength="supportLimits.orderNumber" class="w-full" />
         </UFormField>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <UFormField name="name" :label="t('support.form.name')" required>
+          <UFormField name="name" :label="t('support.form.name')">
             <UInput v-model="state.name" autocomplete="name" :maxlength="supportLimits.name" class="w-full" />
           </UFormField>
 
-          <UFormField name="email" :label="t('support.form.email')" required>
+          <UFormField name="email" :label="t('support.form.email')">
             <UInput
               v-model="state.email"
               type="email"
@@ -123,7 +121,7 @@ async function onSubmit() {
           </UFormField>
         </div>
 
-        <UFormField name="message" :label="t('support.form.message')" required>
+        <UFormField name="message" :label="t('support.form.message')">
           <UTextarea
             v-model="state.message"
             :rows="6"
@@ -141,19 +139,13 @@ async function onSubmit() {
           </label>
         </div>
 
-        <UAlert
-          v-if="submitError"
-          color="error"
-          variant="subtle"
-          icon="i-lucide-circle-alert"
-          :description="submitError"
-        />
+        <p v-if="submitError" role="alert" class="font-extrabold text-error">{{ submitError }}</p>
 
-        <div class="flex flex-wrap items-center gap-3">
-          <UButton type="submit" :label="t('support.form.send')" icon="i-lucide-send" size="lg" :loading="submitting" />
-          <UButton to="/support" :label="t('support.form.cancel')" color="neutral" variant="ghost" size="lg" />
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <UButton type="submit" :label="t('support.form.send')" :loading="submitting" />
+          <NuxtLinkLocale to="/support" class="text-link">{{ t('support.form.cancel') }}</NuxtLinkLocale>
         </div>
       </UForm>
-    </UCard>
+    </div>
   </div>
 </template>

@@ -15,6 +15,11 @@ const {t, localeProperties} = useI18n()
 const {data: ordersData} = await useOrders(!!customer.customer.value)
 const orders = computed(() => ordersData.value?.orders ?? [])
 
+useSeoMeta({title: t('account.accountHeading'), robots: 'noindex'})
+
+const STATUS_BACKGROUNDS: Record<string, string> = {completed: 'bg-butter', canceled: 'bg-chip', archived: 'bg-chip'}
+
+/** Signs the customer out and shows the page as a guest. */
 async function logout() {
   await auth.logout()
   await customer.refresh()
@@ -22,38 +27,67 @@ async function logout() {
 </script>
 
 <template>
-  <UContainer v-if="!customer.customer.value" class="flex flex-col items-center gap-4 py-16 text-center">
-    <p>{{ t('account.signInPrompt') }}</p>
-    <UButton to="/account/login">{{ t('account.signInTitle') }}</UButton>
-  </UContainer>
+  <PageNotice
+    v-if="!customer.customer.value"
+    :title="t('account.accountHeading')"
+    :text="t('account.signInPrompt')"
+    sticker="rin"
+  >
+    <UButton to="/account/login" :label="t('account.signInTitle')" />
+  </PageNotice>
 
-  <UContainer v-else class="flex flex-col gap-8 py-8">
-    <div class="flex items-center justify-between">
-      <div>
-        <h1 class="text-3xl font-bold">{{ t('account.accountHeading') }}</h1>
-        <p class="text-slate-400">{{ customer.customer.value.email }}</p>
-      </div>
-      <UButton color="neutral" variant="outline" @click="logout">{{ t('account.logOut') }}</UButton>
-    </div>
+  <div v-else>
+    <PageBand :title="t('account.accountHeading')" :subtitle="customer.customer.value.email" sticker="rin" />
 
-    <div class="flex flex-col gap-4">
-      <h2 class="text-2xl font-bold">{{ t('account.orderHistory') }}</h2>
-      <p v-if="!orders.length" class="text-slate-400">{{ t('account.noOrders') }}</p>
-      <div v-else class="flex flex-col gap-2">
-        <div
-          v-for="order in orders"
-          :key="order.id"
-          class="flex items-center justify-between border-b border-sky-200/20 pb-2"
-        >
-          <NuxtLink :to="`/orders/${order.id}`" class="hover:underline">{{
-            t('account.orderNumber', {number: order.display_id ?? order.id})
-          }}</NuxtLink>
-          <UBadge :label="t(`account.orderStatus.${order.status}`)" color="neutral" variant="subtle" />
-          <span class="font-semibold">{{
-            formatCurrency(order.total, order.currency_code, localeProperties.language!)
-          }}</span>
-        </div>
+    <div class="wrap flex flex-wrap items-start gap-10 px-5 py-18">
+      <section class="flex min-w-[min(100%,300px)] flex-[999_1_560px] flex-col gap-4">
+        <h2 class="text-heading">{{ t('account.orderHistory') }}</h2>
+        <p v-if="!orders.length" class="text-lg">{{ t('account.noOrders') }}</p>
+        <table v-else class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('account.order') }}</th>
+              <th scope="col">{{ t('account.status') }}</th>
+              <th scope="col" class="amount">{{ t('account.total') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="order in orders" :key="order.id">
+              <th scope="row">
+                <NuxtLinkLocale :to="`/orders/${order.id}`" class="text-link text-lg">
+                  #{{ order.display_id ?? order.id }}
+                </NuxtLinkLocale>
+                <span class="block text-sm font-bold text-muted">
+                  {{
+                    new Date(order.created_at).toLocaleDateString(localeProperties.language!, {
+                      dateStyle: 'long',
+                      timeZone: 'Europe/Amsterdam'
+                    })
+                  }}
+                </span>
+              </th>
+              <td>
+                <span
+                  class="inline-block rounded-full px-3.5 py-1 text-[15px] font-black"
+                  :class="STATUS_BACKGROUNDS[order.status] ?? 'bg-cloud'"
+                >
+                  {{ t(`account.orderStatus.${order.status}`) }}
+                </span>
+              </td>
+              <td class="amount">{{ formatCurrency(order.total, order.currency_code, localeProperties.language!) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div class="flex min-w-[min(100%,280px)] flex-[1_1_280px] flex-col gap-4.5">
+        <section class="panel flex flex-col gap-3.5">
+          <h2 class="text-2xl">{{ t('account.questionTitle') }}</h2>
+          <p class="text-[17px]">{{ t('account.questionText') }}</p>
+          <UButton to="/support" :label="t('account.toSupport')" />
+        </section>
+        <UButton color="neutral" variant="outline" :label="t('account.logOut')" @click="logout" />
       </div>
     </div>
-  </UContainer>
+  </div>
 </template>

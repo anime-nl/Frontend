@@ -6,6 +6,8 @@ export interface CatalogProduct {
     title: string
     subtitle: string | null
     thumbnail: string | null
+    /** Medusa product type, e.g. "Figures" */
+    type: string | null
     series: string | null
     price: number | null
     original_price: number | null

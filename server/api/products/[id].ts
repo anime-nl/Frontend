@@ -1,6 +1,7 @@
-import type {StoreProduct, StoreRegion} from '@medusajs/types'
+import type {StoreProduct} from '@medusajs/types'
 import {isMature} from '#shared/utils/mature'
 import {wantsMature} from '../../utils/matureProducts'
+import {fetchShopRegionId} from '../../utils/region'
 
 const PRODUCT_FIELDS = [
     '+metadata',
@@ -33,8 +34,7 @@ export default defineEventHandler(async (event) => {
     let regionId = getQuery(event).region_id as string | undefined
 
     if (!regionId) {
-        const {regions} = await medusaFetch<{regions: StoreRegion[]}>(event, 'regions').catch(() => ({regions: []}))
-        regionId = regions[0]?.id
+        regionId = await fetchShopRegionId(event).catch(() => undefined)
     }
 
     try {

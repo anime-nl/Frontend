@@ -42,8 +42,8 @@ describe('describeSafety', () => {
         ).toBeNull()
     })
 
-    it('writes companies on one line without empty address lines', () => {
-        const company = {company: 'Taito', addressLine1: 'Shinjuku 6', addressLine2: '', countryCode: 'JP'}
+    it('writes companies on one line without empty address lines or double commas', () => {
+        const company = {company: 'Taito', addressLine1: 'Shinjuku 6,', addressLine2: '', countryCode: 'JP'}
         expect(safety({manufacturers: [company], distributors: [{}]})).toMatchObject({
             manufacturers: ['Taito, Shinjuku 6, JP'],
             distributors: []

@@ -12,6 +12,8 @@ const customer = useCustomer()
 const auth = useAuth()
 const failed = ref(false)
 
+useSeoMeta({title: t('account.signInTitle'), robots: 'noindex'})
+
 // This exchange must run in the browser: completing it during server rendering would set the
 // session cookie on an internal server-to-server response that never reaches the real browser
 // response, leaving the visitor looping back to a signed-out /account.
@@ -27,11 +29,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <UContainer v-if="failed" class="flex flex-col items-center gap-6 py-16 text-center">
-    <p>{{ t('account.callback.failed') }}</p>
-    <UButton to="/account/login">{{ t('account.callback.tryAgain') }}</UButton>
-  </UContainer>
-  <UContainer v-else class="flex flex-col items-center gap-6 py-16 text-center">
-    <p>{{ t('account.callback.signingIn') }}</p>
-  </UContainer>
+  <PageNotice v-if="failed" :title="t('account.callback.failed')" sticker="asuka" tone="butter">
+    <UButton to="/account/login" :label="t('account.callback.tryAgain')" />
+  </PageNotice>
+  <PageNotice v-else :title="t('account.callback.signingIn')" sticker="rin" />
 </template>

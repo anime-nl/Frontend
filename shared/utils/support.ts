@@ -110,3 +110,5 @@ export function validateSupportRequest(input: SupportRequest): SupportRequestErr
 
     return errors
 }
+
+export const TRUSTPILOT_URL = 'https://www.trustpilot.com/review/animenl.nl'

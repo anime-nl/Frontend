@@ -47,7 +47,10 @@ function toWarning({type, text = '', value = ''}: SafetyLabel): SafetyWarning {
  * @returns Its name and address on one line
  */
 const toAddress = ({company, addressLine1, addressLine2, addressLine3, countryCode}: SafetyCompany): string =>
-    [company, addressLine1, addressLine2, addressLine3, countryCode].filter(Boolean).join(', ')
+    [company, addressLine1, addressLine2, addressLine3, countryCode]
+        .map((part) => part?.trim().replace(/,+$/, ''))
+        .filter(Boolean)
+        .join(', ')
 
 /**
  * Reads the safety information EU law wants on the product page. The heo import stores it as metadata.

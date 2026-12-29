@@ -72,21 +72,20 @@ export default defineNuxtConfig({
             include: ['@vue/devtools-core', '@vue/devtools-kit', 'qs']
         }
     },
+    ui: {
+        // The design has one light look
+        colorMode: false
+    },
+    fonts: {
+        // Downloaded while building and served by the site itself, so visitors never contact Google
+        families: [
+            {name: 'Nunito', provider: 'google', weights: ['600 900'], styles: ['normal'], subsets: ['latin']},
+            {name: 'Titan One', provider: 'google', weights: [400], styles: ['normal'], subsets: ['latin']}
+        ]
+    },
     icon: {
-        // Nuxt Icon's `local` auto-discovery only recognizes a fixed list of collection names, which
-        // does not include `pinhead` or `at-icons`; naming every collection explicitly bundles all of them.
         serverBundle: {
-            collections: [
-                'lucide',
-                'flat-color-icons',
-                'mdi',
-                'material-symbols',
-                'material-symbols-light',
-                'game-icons',
-                'simple-icons',
-                'pinhead',
-                'at-icons'
-            ]
+            collections: ['lucide', 'simple-icons']
         }
     },
     runtimeConfig: {
