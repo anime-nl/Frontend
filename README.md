@@ -119,6 +119,14 @@ After paying, `/checkout/return` completes the cart (asking again every few seco
 - The confirmation email is sent by Medusa, not Nuxt: `medusa/src/subscribers/order-placed.ts` (in the Medusa repo) reacts to `order.placed` and hands the email to the SMTP notification provider in `medusa/src/modules/smtp-notification/`. It only activates when Medusa has `SMTP_HOST` (plus optional `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`), and needs `STOREFRONT_URL` and `ORDER_LINK_SECRET` to put the order link in the email. Locally the dev container sets all of these and Mailpit (http://localhost:8025) catches the email.
 - A placed order only gets an email if Medusa's event bus and worker actually process subscribers (check `MEDUSA_WORKER_MODE` and the Redis event bus).
 
+### Mature figures
+
+A product with the tag `Mature` (Medusa admin, capitals do not matter) stays hidden until a visitor says they want to see mature figures. No deploy is needed; a change shows within a minute.
+
+- The server leaves hidden products out of every list, the homepage and search (`server/utils/matureProducts.ts`). They are never in the sitemap.
+- A list that hides something asks the question above it, and a direct link to a hidden product asks it first. The search filters have a switch to change the choice.
+- The choice is in the cookie `mature-figures` (`show` or `hide`) for a year. It is a preference, not an age check.
+
 ### Pre-orders
 
 A product is a pre-order while its metadata `preorder_release_date` (`YYYY-MM-DD`, set in the Medusa admin under the product's metadata) is in the future. Also enable **Allow backorder** on its variants, otherwise an out-of-stock variant cannot be bought. No migration or deploy is needed to start or end a pre-order.
