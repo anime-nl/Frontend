@@ -7,6 +7,7 @@ const MAX_FETCHES = 5
 const FIELDS = 'title,thumbnail,*variants.calculated_price'
 
 const {t} = useI18n()
+const requestFetch = useRequestFetch()
 const {data: regionId} = await useDefaultRegionId()
 
 /**
@@ -15,12 +16,13 @@ const {data: regionId} = await useDefaultRegionId()
  * @returns The fetched products and the catalog's total count
  */
 async function fetchRandomPage(totalCount?: number) {
-  const count = totalCount ?? (await fetchProductPage({limit: 1, offset: 0, region_id: regionId.value})).count
+  const count =
+    totalCount ?? (await fetchProductPage({limit: 1, offset: 0, region_id: regionId.value}, requestFetch)).count
   if (count === 0) return {products: [], count}
 
   const limit = Math.min(BATCH_SIZE, count)
   const offset = Math.floor(Math.random() * (count - limit + 1))
-  const response = await fetchProductPage({limit, offset, fields: FIELDS, region_id: regionId.value})
+  const response = await fetchProductPage({limit, offset, fields: FIELDS, region_id: regionId.value}, requestFetch)
   return {products: response.products, count: response.count}
 }
 

@@ -38,6 +38,7 @@ onMounted(() => infiniteScroll.start())
 <template>
   <UContainer class="flex flex-col gap-8">
     <ProductPageHeader :badge="badge" :title="title" :description="description" />
+    <MatureNotice :hidden="data?.hidden_mature ?? 0" />
     <div v-if="products.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
       <ProductCard v-for="product in products" :key="product.id" :product="product" class="h-100" />
     </div>

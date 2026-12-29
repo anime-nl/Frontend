@@ -118,6 +118,17 @@
       }
     }
   },
+  "mature": {
+    "label": "Figuren für Erwachsene",
+    "question": "Einige Figuren für Erwachsene sind ausgeblendet. Möchtest du sie auch sehen?",
+    "show": "Anzeigen",
+    "keepHidden": "Ausgeblendet lassen",
+    "switchLabel": "Figuren für Erwachsene anzeigen",
+    "hiddenTitle": "Ausgeblendete Figur",
+    "productHeading": "Das ist eine Figur für Erwachsene",
+    "productQuestion": "Figuren für Erwachsene sind ausgeblendet. Möchtest du sie sehen?",
+    "back": "Zurück zum Shop"
+  },
   "search": {
     "placeholder": "Suchen Sie nach TCG-Karten, Figuren, Plüschtieren und mehr...",
     "button": "Suchen",
