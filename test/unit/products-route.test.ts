@@ -47,15 +47,49 @@ describe('GET /api/products', () => {
 })
 
 describe('GET /api/products with filters Medusa cannot do', () => {
-    const product = (id: string, amount: number, extra: object = {}) => ({
+    interface FakeProduct {
+        id: string
+        variants: object[]
+    }
+
+    interface MedusaQuery {
+        id?: string[]
+        fields: string
+        limit: number
+        offset: number
+    }
+
+    const product = (id: string, amount: number, extra: object = {}): FakeProduct => ({
         id,
         variants: [
             {calculated_price: {calculated_amount: amount, original_amount: amount}, inventory_quantity: 1, ...extra}
         ]
     })
 
+    /**
+     * Makes medusaFetch answer like Medusa: it honours id, limit and offset, and returns products in its own
+     * order, never in the order of the requested ids.
+     * @param catalog The products Medusa has, in Medusa's order
+     */
+    function stubCatalog(catalog: FakeProduct[]) {
+        medusaFetch.mockImplementation((_event: H3Event, _path: string, {query}: {query: MedusaQuery}) => {
+            const found = catalog.filter(({id}) => !query.id || query.id.includes(id))
+            const page = found.slice(query.offset, query.offset + query.limit)
+            return Promise.resolve({products: page, count: found.length})
+        })
+    }
+
     function stubQuery(query: Record<string, unknown>) {
         vi.stubGlobal('getQuery', () => query)
+    }
+
+    /** @returns The query of every request sent to Medusa, in order */
+    const medusaQueries = () => medusaFetch.mock.calls.map((call) => (call[2] as {query: MedusaQuery}).query)
+
+    /** @returns The route's answer, with only the ids of its products */
+    async function callRouteForIds() {
+        const {products, ...rest} = (await callRoute()) as {products: FakeProduct[]; count: number}
+        return {ids: products.map(({id}) => id), ...rest}
     }
 
     it('translates the newest and title sorts to a Medusa order', async () => {
@@ -71,67 +105,131 @@ describe('GET /api/products with filters Medusa cannot do', () => {
 
     it('filters on price across the whole catalog and pages the result', async () => {
         stubQuery({min_price: '10', max_price: '30', limit: '1', offset: '1', fields: '*variants.calculated_price'})
-        medusaFetch.mockResolvedValue({
-            products: [product('cheap', 5), product('a', 15), product('b', 25), product('dear', 50)],
-            count: 4
-        })
+        stubCatalog([product('cheap', 5), product('a', 15), product('b', 25), product('dear', 50)])
 
-        const result = (await callRoute()) as {products: {id: string}[]; count: number}
-
-        expect(result.products.map((p) => p.id)).toEqual(['b'])
-        expect(result.count).toBe(2)
+        await expect(callRouteForIds()).resolves.toEqual({ids: ['b'], count: 2, offset: 1, limit: 1})
     })
 
-    it('does not send our own params, limit or offset to Medusa while scanning, and asks for stock fields', async () => {
-        stubQuery({in_stock: 'true', limit: '12', offset: '0', category_id: ['pcat_1'], fields: 'title'})
-        medusaFetch.mockResolvedValue({products: [], count: 0})
+    it('reads a catalog of 639 products in one request, and the full data of only the page it returns', async () => {
+        stubQuery({min_price: '10', limit: '24'})
+        stubCatalog(Array.from({length: 639}, (_, i) => product(`p${i}`, 10)))
 
-        await callRoute()
+        const {ids, count} = await callRouteForIds()
 
-        expect(medusaFetch).toHaveBeenCalledWith(expect.anything(), 'products', {
-            query: {
-                category_id: ['pcat_1'],
-                fields: 'title,+metadata,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder',
-                limit: 100,
-                offset: 0
-            }
-        })
-    })
-
-    it('keeps fetching pages until it has seen every product', async () => {
-        stubQuery({on_sale: 'true'})
-        const full = Array.from({length: 100}, (_, i) => product(`p${i}`, 10))
-        medusaFetch
-            .mockResolvedValueOnce({products: full, count: 101})
-            .mockResolvedValueOnce({products: [product('last', 10)], count: 101})
-
-        await callRoute()
-
+        expect(count).toBe(639)
         expect(medusaFetch).toHaveBeenCalledTimes(2)
-        expect(medusaFetch.mock.calls[1]?.[2]).toMatchObject({query: {offset: 100}})
+        expect(medusaQueries()[1]?.id).toEqual(ids)
+        expect(ids).toHaveLength(24)
+    })
+
+    it('scans with only the price fields when no stock is needed, because stock is slow to look up', async () => {
+        stubQuery({min_price: '10', region_id: 'reg_nl', category_id: ['pcat_1'], limit: '12', fields: 'title'})
+        stubCatalog([])
+
+        await callRoute()
+
+        expect(medusaQueries()[0]).toEqual({
+            region_id: 'reg_nl',
+            category_id: ['pcat_1'],
+            fields: 'id,variants.id,variants.calculated_price.calculated_amount,variants.calculated_price.original_amount',
+            limit: 1000,
+            offset: 0
+        })
+    })
+
+    it('scans with only the stock fields when no price is needed', async () => {
+        stubQuery({in_stock: 'true'})
+        stubCatalog([])
+
+        await callRoute()
+
+        expect(medusaQueries()[0]?.fields).toBe(
+            'id,variants.id,variants.inventory_quantity,variants.manage_inventory,variants.allow_backorder'
+        )
+    })
+
+    it.each([{on_sale: 'true'}, {sort: 'price_asc'}, {max_price: '10'}])('scans prices for %o', async (query) => {
+        stubQuery({...query, in_stock: 'true'})
+        stubCatalog([])
+
+        await callRoute()
+
+        expect(medusaQueries()[0]?.fields).toContain('variants.calculated_price.calculated_amount')
+        expect(medusaQueries()[0]?.fields).toContain('variants.inventory_quantity')
+    })
+
+    it('asks for the page with the fields the caller wanted, plus the metadata and stock', async () => {
+        stubQuery({in_stock: 'true', region_id: 'reg_nl', fields: 'title', limit: '12'})
+        stubCatalog([product('a', 10)])
+
+        await callRoute()
+
+        expect(medusaQueries()[1]).toEqual({
+            region_id: 'reg_nl',
+            fields: 'title,+metadata,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder',
+            id: ['a'],
+            limit: 1,
+            offset: 0
+        })
+    })
+
+    it('answers an empty list when nothing matches, without asking for products by an empty id list', async () => {
+        stubQuery({min_price: '100'})
+        stubCatalog([product('cheap', 5)])
+
+        await expect(callRouteForIds()).resolves.toMatchObject({ids: [], count: 0})
+        expect(medusaFetch).toHaveBeenCalledTimes(1)
+    })
+
+    it('keeps scanning until it has seen every product', async () => {
+        stubQuery({min_price: '10', limit: '1', offset: '1000'})
+        stubCatalog(Array.from({length: 1001}, (_, i) => product(`p${i}`, 10)))
+
+        await expect(callRouteForIds()).resolves.toMatchObject({ids: ['p1000'], count: 1001})
+        expect(medusaQueries()[1]).toMatchObject({offset: 1000})
+    })
+
+    it('splits a large page into requests of 100 ids, so the URL stays short enough for Medusa', async () => {
+        const all = Array.from({length: 150}, (_, i) => product(`p${i}`, 10))
+        stubQuery({min_price: '10', limit: '500'})
+        stubCatalog(all)
+
+        const {ids} = await callRouteForIds()
+
+        expect(ids).toEqual(all.map(({id}) => id))
+        expect(medusaQueries().map((query) => query.id?.length)).toEqual([undefined, 100, 50])
+    })
+
+    it('leaves out a product that was removed after the scan', async () => {
+        stubQuery({min_price: '10'})
+        medusaFetch
+            .mockResolvedValueOnce({products: [product('gone', 10), product('kept', 10)], count: 2})
+            .mockResolvedValueOnce({products: [product('kept', 10)], count: 1})
+
+        await expect(callRouteForIds()).resolves.toMatchObject({ids: ['kept']})
+    })
+
+    it('only returns products that are in stock when asked to', async () => {
+        stubQuery({in_stock: 'true'})
+        stubCatalog([product('sold out', 10, {inventory_quantity: 0}), product('available', 10)])
+
+        await expect(callRouteForIds()).resolves.toMatchObject({ids: ['available'], count: 1})
     })
 
     it('only returns products that are on sale when asked to', async () => {
         stubQuery({on_sale: 'true'})
-        medusaFetch.mockResolvedValue({
-            products: [
-                product('regular', 10),
-                {id: 'sale', variants: [{calculated_price: {calculated_amount: 8, original_amount: 10}}]}
-            ],
-            count: 2
-        })
+        stubCatalog([
+            product('regular', 10),
+            {id: 'sale', variants: [{calculated_price: {calculated_amount: 8, original_amount: 10}}]}
+        ])
 
-        const result = (await callRoute()) as {products: {id: string}[]}
-
-        expect(result.products.map((p) => p.id)).toEqual(['sale'])
+        await expect(callRouteForIds()).resolves.toMatchObject({ids: ['sale'], count: 1})
     })
 
     it('sorts by price', async () => {
         stubQuery({sort: 'price_desc'})
-        medusaFetch.mockResolvedValue({products: [product('cheap', 5), product('dear', 50)], count: 2})
+        stubCatalog([product('cheap', 5), product('dear', 50)])
 
-        const result = (await callRoute()) as {products: {id: string}[]}
-
-        expect(result.products.map((p) => p.id)).toEqual(['dear', 'cheap'])
+        await expect(callRouteForIds()).resolves.toMatchObject({ids: ['dear', 'cheap']})
     })
 })
