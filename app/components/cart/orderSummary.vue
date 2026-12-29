@@ -10,6 +10,7 @@ const cart = useCart()
 <template>
   <section :aria-label="t('checkout.orderHeading')" class="panel flex flex-col gap-4">
     <h2 class="text-heading">{{ t('checkout.orderHeading') }}</h2>
+    <CartFreeShippingBar />
     <ul class="flex flex-col gap-3">
       <li v-for="item in cart.items.value" :key="item.id" class="flex items-center gap-3">
         <img

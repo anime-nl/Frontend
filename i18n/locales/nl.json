@@ -97,7 +97,7 @@
     "promoCode": "Promocode",
     "preorderLine": "Pre-order, verschijnt {date}",
     "updateError": "Je mandje kon niet worden aangepast. Probeer het opnieuw.",
-    "freeShippingRemaining": "Nog {amount} en we verzenden je bestelling gratis.",
+    "freeShippingRemaining": "Besteed nog {amount} voor gratis verzending",
     "freeShippingReached": "We verzenden je bestelling gratis."
   },
   "validation": {

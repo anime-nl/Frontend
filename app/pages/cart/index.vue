@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import {FREE_SHIPPING_FROM} from '#shared/utils/shipping'
-
 const {t} = useI18n()
 const toast = useToast()
 
@@ -11,8 +9,6 @@ useSeoMeta({title: t('cart.title'), robots: 'noindex'})
 const requestEvent = useRequestEvent()
 await useFetch('/api/cart', {key: 'cart', onResponse: ({response}) => forwardSetCookie(requestEvent, response)})
 const cart = useCart()
-
-const untilFreeShipping = computed(() => FREE_SHIPPING_FROM - (cart.cart.value?.item_total ?? 0))
 
 const updating = ref<string | null>(null)
 
@@ -68,14 +64,8 @@ async function changeLine(itemId: string, change: () => Promise<void>) {
           <dl class="text-2xl font-black">
             <CartTotalRow :label="t('cart.total')" :amount="cart.subtotalInclTax.value" />
           </dl>
-          <p class="font-extrabold">
-            {{
-              untilFreeShipping > 0
-                ? t('cart.freeShippingRemaining', {amount: cart.format(untilFreeShipping)})
-                : t('cart.freeShippingReached')
-            }}
-          </p>
-          <p v-if="untilFreeShipping > 0" class="text-muted">{{ t('cart.shippingLater') }}</p>
+          <CartFreeShippingBar />
+          <p class="text-muted">{{ t('cart.shippingLater') }}</p>
           <UButton to="/checkout" size="xl" :label="t('cart.checkoutButton')" />
           <NuxtLinkLocale to="/" class="text-link self-center">{{ t('cart.continueShopping') }}</NuxtLinkLocale>
         </section>
