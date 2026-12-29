@@ -1,6 +1,11 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import type {H3Event} from 'h3'
 
+vi.mock('../../server/utils/matureProducts', () => ({
+    wantsMature: () => false,
+    fetchMatureIds: () => Promise.resolve(new Set())
+}))
+
 const medusaFetch = vi.fn()
 
 beforeEach(() => {
@@ -107,7 +112,13 @@ describe('GET /api/products with filters Medusa cannot do', () => {
         stubQuery({min_price: '10', max_price: '30', limit: '1', offset: '1', fields: '*variants.calculated_price'})
         stubCatalog([product('cheap', 5), product('a', 15), product('b', 25), product('dear', 50)])
 
-        await expect(callRouteForIds()).resolves.toEqual({ids: ['b'], count: 2, offset: 1, limit: 1})
+        await expect(callRouteForIds()).resolves.toEqual({
+            ids: ['b'],
+            count: 2,
+            offset: 1,
+            limit: 1,
+            hidden_mature: 0
+        })
     })
 
     it('reads a catalog of 639 products in one request, and the full data of only the page it returns', async () => {

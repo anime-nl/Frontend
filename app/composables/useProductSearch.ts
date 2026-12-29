@@ -3,6 +3,8 @@ import type {StoreProduct} from '@medusajs/types'
 export interface ProductListResponse {
     products: StoreProduct[]
     count: number
+    /** How many mature figures the server left out of the whole list */
+    hidden_mature?: number
 }
 
 /**
@@ -20,8 +22,12 @@ export function useProductSearch(query: Record<string, unknown>, key: string) {
 /**
  * Fetches one page of products imperatively, for client-driven pagination after an initial load.
  * @param query Medusa query params for this page
+ * @param fetcher `useRequestFetch()` when the page is rendered on the server, so the visitor's cookies go along
  * @returns The page of products and the catalog's total count
  */
-export async function fetchProductPage(query: Record<string, unknown>): Promise<ProductListResponse> {
-    return $fetch<ProductListResponse>('/api/products', {query})
+export async function fetchProductPage(
+    query: Record<string, unknown>,
+    fetcher: ReturnType<typeof useRequestFetch> = $fetch
+): Promise<ProductListResponse> {
+    return fetcher<ProductListResponse>('/api/products', {query})
 }

@@ -118,6 +118,17 @@
       }
     }
   },
+  "mature": {
+    "label": "Volwassen figuren",
+    "question": "Er zijn volwassen figuren verborgen. Wil je ze ook zien?",
+    "show": "Tonen",
+    "keepHidden": "Verborgen houden",
+    "switchLabel": "Volwassen figuren tonen",
+    "hiddenTitle": "Verborgen figuur",
+    "productHeading": "Dit is een volwassen figuur",
+    "productQuestion": "Volwassen figuren zijn verborgen. Wil je ze zien?",
+    "back": "Terug naar de shop"
+  },
   "search": {
     "placeholder": "Zoek naar TCG-kaarten, figuren, pluchen en meer...",
     "button": "Zoeken",

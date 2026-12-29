@@ -12,6 +12,8 @@ export interface CategoryProducts extends ProductListResponse {
  * @returns The first page, the category's total product count and the query to fetch further pages with
  */
 export function useCategoryProducts(handle: string) {
+    const requestFetch = useRequestFetch()
+
     return useAsyncData(`category-products-${handle}`, async () => {
         const [{product_types: types}, {product_categories: categories}, {regions}] = await Promise.all([
             $fetch<{product_types: {id: string; value: string}[]}>('/api/product-types'),
@@ -21,7 +23,7 @@ export function useCategoryProducts(handle: string) {
 
         const typeId = findCategoryId(productTypesAsCategories(types), handle)
         const category = categories.find((c) => c.handle === handle)
-        if (!typeId && !category) return {products: [], count: 0, query: {}}
+        if (!typeId && !category) return {products: [], count: 0, hidden_mature: 0, query: {}}
 
         const query = {
             ...(typeId ? {type_id: [typeId]} : {category_id: withDescendantIds(categories, category!.id)}),
@@ -29,7 +31,7 @@ export function useCategoryProducts(handle: string) {
             fields: 'title,thumbnail,*variants.calculated_price',
             limit: CATEGORY_PAGE_SIZE
         }
-        const {products, count} = await fetchProductPage({...query, offset: 0})
-        return {products, count, query}
+        const firstPage = await fetchProductPage({...query, offset: 0}, requestFetch)
+        return {...firstPage, query}
     })
 }

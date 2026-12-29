@@ -1,4 +1,6 @@
 import type {StoreProduct, StoreRegion} from '@medusajs/types'
+import {isMature} from '#shared/utils/mature'
+import {wantsMature} from '../../utils/matureProducts'
 
 const PRODUCT_FIELDS = [
     '+metadata',
@@ -16,7 +18,8 @@ const PRODUCT_FIELDS = [
 
 /**
  * GET /api/products/:id - a single product with its calculated price for a region.
- * @returns The product plus the region and sales channel id the price was calculated for
+ * @returns The product plus the region and sales channel id the price was calculated for. For a mature figure the
+ * visitor did not ask for, only that it is hidden
  */
 export default defineEventHandler(async (event) => {
     const config = useRuntimeConfig(event)
@@ -42,6 +45,8 @@ export default defineEventHandler(async (event) => {
                 sales_channel_id: salesChannelId
             }
         })
+
+        if (isMature(product) && !wantsMature(event)) return {product: null, mature_hidden: true}
 
         return {product, region_id: regionId, sales_channel_id: salesChannelId}
     } catch (error) {

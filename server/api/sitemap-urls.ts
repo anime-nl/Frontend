@@ -1,4 +1,5 @@
 import type {StoreProductListResponse} from '@medusajs/types'
+import {fetchMatureIds} from '../utils/matureProducts'
 
 const PAGE_SIZE = 100
 
@@ -15,6 +16,7 @@ const LOCALES = [
  * Product URLs change as the Medusa catalog changes, so the sitemap module fetches them from here on
  * demand. Emits one entry per product per locale, cross-linked via `alternatives` for hreflang - the
  * sitemap module's automatic i18n fan-out only covers statically-defined pages, not this dynamic source.
+ * Leaves out mature figures, so search engines do not list them.
  * @returns One sitemap entry per product per locale, paginated through the full Medusa catalog
  */
 export default defineSitemapEventHandler(async (event) => {
@@ -24,12 +26,14 @@ export default defineSitemapEventHandler(async (event) => {
     let count = Infinity
 
     try {
+        const matureIds = await fetchMatureIds(event)
+
         while (offset < count) {
             const response = await medusaFetch<StoreProductListResponse>(event, 'products', {
                 query: {limit: PAGE_SIZE, offset, fields: 'id,updated_at'}
             })
 
-            for (const product of response.products) {
+            for (const product of response.products.filter(({id}) => !matureIds.has(id))) {
                 const alternatives = LOCALES.map(({prefix, languageTag}) => ({
                     hreflang: languageTag,
                     href: `${prefix}/product/${product.id}`

@@ -27,6 +27,8 @@ const SELECT_CLASSES =
   'w-full bg-default border border-sky-200/40 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary hover:border-primary transition-colors'
 const availableCollections = ref<Collection[]>([])
 const products = ref<StoreProduct[]>([])
+const hiddenMature = ref(0)
+const {choice: matureChoice, show: showMature, hide: hideMature} = useMatureChoice()
 
 const loading = ref(false)
 const hasMore = ref(true)
@@ -95,6 +97,7 @@ const fetchProducts = async (reset = false) => {
     if (requestId !== currentRequestId) return
 
     products.value.push(...response.products)
+    hiddenMature.value = response.hidden_mature ?? 0
     hasMore.value = products.value.length < response.count
     page.value++
   } catch (error) {
@@ -243,6 +246,13 @@ onUnmounted(() => {
             <UCheckbox id="on-sale-checkbox" v-model="filters.onSale" :label="t('search.onSale')" />
           </fieldset>
 
+          <USwitch
+            id="mature-switch"
+            :label="t('mature.switchLabel')"
+            :model-value="matureChoice === 'show'"
+            @update:model-value="(on: boolean) => (on ? showMature() : hideMature())"
+          />
+
           <div>
             <label for="sort-select" class="block font-semibold mb-2 text-secondary">{{ t('search.sortLabel') }}</label>
             <select id="sort-select" v-model="filters.sort" :class="SELECT_CLASSES">
@@ -256,6 +266,7 @@ onUnmounted(() => {
     </aside>
 
     <main class="flex-1">
+      <MatureNotice :hidden="hiddenMature" class="mb-6" />
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         <ProductCard v-for="product in products" :key="product.id" :product="product" class="h-100" />
       </div>

@@ -13,6 +13,8 @@ export interface ProductPageRequest {
     fields: string
     limit: number
     offset: number
+    /** Products to leave out of the list */
+    hiddenIds: ReadonlySet<string>
 }
 
 const SCAN_PAGE_SIZE = 1000
@@ -42,7 +44,7 @@ function scanFields({minPrice, maxPrice, onSale, inStock}: ProductFilters, sort?
  * @param query Medusa query params, without limit and offset
  * @returns All matching products
  */
-async function scanProducts(event: H3Event, query: MedusaQuery): Promise<StoreProduct[]> {
+export async function scanProducts(event: H3Event, query: MedusaQuery): Promise<StoreProduct[]> {
     const products: StoreProduct[] = []
     let count = Infinity
 
@@ -82,19 +84,20 @@ async function fetchProductsByIds(event: H3Event, query: MedusaQuery, ids: strin
 }
 
 /**
- * Filters and sorts products on price and stock, which Medusa's store API cannot do. Reads only the prices and
- * stock of the whole catalog, then the full data of just the products on the requested page.
+ * Filters and sorts products on price and stock and leaves out hidden ones, which Medusa's store API cannot do.
+ * Reads only the prices and stock of the whole catalog, then the full data of just the products on the requested page.
  * @param event The incoming H3 event
  * @param request The filters, sort order and page to return
- * @returns One page of the matching products, with the number of matches as count
+ * @returns One page of the matching products, with the number of matches as count and how many more are hidden
  */
 export async function fetchFilteredProducts(event: H3Event, request: ProductPageRequest) {
-    const {filters, sort, query, fields, limit, offset} = request
+    const {filters, sort, query, fields, limit, offset, hiddenIds} = request
     const scanned = await scanProducts(event, {...query, fields: scanFields(filters, sort)})
     const matching = scanned.filter((product) => matchesProductFilters(product, filters))
-    const sorted = isPriceSort(sort) ? sortByPrice(matching, sort === 'price_asc' ? 'asc' : 'desc') : matching
+    const visible = matching.filter(({id}) => !hiddenIds.has(id))
+    const sorted = isPriceSort(sort) ? sortByPrice(visible, sort === 'price_asc' ? 'asc' : 'desc') : visible
     const pageIds = sorted.slice(offset, offset + limit).map(({id}) => id)
     const products = await fetchProductsByIds(event, {...query, fields}, pageIds)
 
-    return {products, count: sorted.length, offset, limit}
+    return {products, count: sorted.length, offset, limit, hidden_mature: matching.length - visible.length}
 }

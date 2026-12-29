@@ -1,6 +1,11 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import type {H3Event} from 'h3'
 
+vi.mock('../../server/utils/matureProducts', () => ({
+    wantsMature: () => false,
+    fetchMatureIds: () => Promise.resolve(new Set())
+}))
+
 const medusaFetch = vi.fn()
 
 beforeEach(() => {

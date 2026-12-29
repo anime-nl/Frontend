@@ -1,7 +1,9 @@
 import type {StoreProduct} from '@medusajs/types'
 
 interface ProductResponse {
-    product: StoreProduct
+    /** Null when the product is a mature figure and the visitor did not ask to see those */
+    product: StoreProduct | null
+    mature_hidden?: boolean
     region_id?: string
     sales_channel_id?: string
 }

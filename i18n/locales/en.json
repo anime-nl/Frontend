@@ -118,6 +118,17 @@
       }
     }
   },
+  "mature": {
+    "label": "Mature figures",
+    "question": "Some mature figures are hidden. Do you want to see them?",
+    "show": "Show them",
+    "keepHidden": "Keep hidden",
+    "switchLabel": "Show mature figures",
+    "hiddenTitle": "Hidden figure",
+    "productHeading": "This is a mature figure",
+    "productQuestion": "Mature figures are hidden. Do you want to see them?",
+    "back": "Back to the shop"
+  },
   "search": {
     "placeholder": "Search for TCG cards, figures, plushies and more...",
     "button": "Search",
