@@ -66,7 +66,7 @@
   },
   "mature": {
     "label": "Volwassen figuren",
-    "question": "Ze zijn bedoeld voor volwassenen, bijvoorbeeld door weinig kleding of een gewaagde pose. Wil je ze wel zien? We onthouden je keuze. Aanpassen kan altijd op de zoekpagina.",
+    "question": "Ze zijn bedoeld voor volwassenen, bijvoorbeeld door weinig kleding of een gewaagde pose. Wil je ze wel zien? Dat onthouden we niet, dus de volgende keer vragen we het opnieuw. Houd je ze verborgen, dan onthouden we dat wel. Aanpassen kan altijd op de zoekpagina.",
     "show": "Tonen",
     "keepHidden": "Verborgen houden",
     "switchLabel": "Volwassen figuren tonen",
@@ -96,7 +96,9 @@
     "shippingLater": "Verzendkosten zie je bij het afrekenen.",
     "promoCode": "Promocode",
     "preorderLine": "Pre-order, verschijnt {date}",
-    "updateError": "Je mandje kon niet worden aangepast. Probeer het opnieuw."
+    "updateError": "Je mandje kon niet worden aangepast. Probeer het opnieuw.",
+    "freeShippingRemaining": "Nog {amount} en we verzenden je bestelling gratis.",
+    "freeShippingReached": "We verzenden je bestelling gratis."
   },
   "validation": {
     "required": "Dit veld is verplicht.",
@@ -193,7 +195,8 @@
     "shipping": "Verzending",
     "shippingNextStep": "volgende stap",
     "includedVat": "Waarvan btw",
-    "total": "Totaal"
+    "total": "Totaal",
+    "free": "Gratis"
   },
   "support": {
     "breadcrumb": "Support",

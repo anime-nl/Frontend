@@ -4,7 +4,11 @@ import type {RelatedProducts} from '#shared/utils/catalog'
 const {productId} = defineProps<{productId: string}>()
 const {t} = useI18n()
 
-const {data} = await useFetch<RelatedProducts>(`/api/catalog/related/${productId}`, {key: `related-${productId}`})
+const {matureQuery} = useMatureChoice()
+const {data} = await useFetch<RelatedProducts>(`/api/catalog/related/${productId}`, {
+  key: `related-${productId}`,
+  query: matureQuery
+})
 const series = computed(() => data.value?.series)
 </script>
 

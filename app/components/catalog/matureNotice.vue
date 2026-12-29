@@ -4,12 +4,12 @@ defineProps<{
   hidden: number
 }>()
 const {t} = useI18n()
-const {choice, show, hide} = useMatureChoice()
+const {shown, rejected, show, hide} = useMatureChoice()
 </script>
 
 <template>
   <section
-    v-if="hidden > 0 && !choice"
+    v-if="hidden > 0 && !shown && !rejected"
     :aria-label="t('mature.label')"
     class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3.5 rounded-[26px] bg-butter px-5.5 py-4"
   >

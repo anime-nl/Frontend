@@ -10,9 +10,11 @@ import type {CatalogPage, CatalogProduct, CatalogQuery} from '#shared/utils/cata
  * `loaded` resolves once the first page is there
  */
 export function useCatalogList(key: string, filters: () => CatalogQuery, pageSize = 24) {
+    const {matureQuery} = useMatureChoice()
+    const query = computed(() => ({...filters(), ...matureQuery.value, limit: pageSize}))
     const firstPage = useFetch<CatalogPage>('/api/catalog/products', {
         key,
-        query: computed(() => ({...filters(), limit: pageSize}))
+        query
     })
     const {data, status, error, refresh} = firstPage
 
@@ -36,7 +38,7 @@ export function useCatalogList(key: string, filters: () => CatalogQuery, pageSiz
 
         try {
             const page = await $fetch<CatalogPage>('/api/catalog/products', {
-                query: {...filters(), limit: pageSize, offset: products.value.length}
+                query: {...query.value, offset: products.value.length}
             })
             const filtersChanged = data.value !== startedFrom
             if (filtersChanged) return

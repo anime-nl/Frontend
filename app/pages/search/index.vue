@@ -11,7 +11,7 @@ definePageMeta({headerSearch: false})
 const {t} = useI18n()
 const route = useRoute()
 const router = useRouter()
-const {choice, show, hide} = useMatureChoice()
+const {shown, matureQuery, show, hide} = useMatureChoice()
 
 useSeoMeta({title: t('search.title'), description: t('search.description')})
 
@@ -50,7 +50,7 @@ watch(filters, ({q, minPrice, maxPrice}) => {
 
 const list = useCatalogList('search', () => filtersToCatalogQuery(filters.value))
 const [{data: series}] = await Promise.all([
-  useFetch<{series: Series[]}>('/api/catalog/series', {key: 'series'}),
+  useFetch<{series: Series[]}>('/api/catalog/series', {key: 'series', query: matureQuery}),
   list.loaded
 ])
 
@@ -210,7 +210,7 @@ function clearFilters() {
           </fieldset>
           <UCheckbox
             :label="t('mature.switchLabel')"
-            :model-value="choice === 'show'"
+            :model-value="shown"
             @update:model-value="(value) => (value === true ? show() : hide())"
           />
           <UButton variant="link" class="self-start" :label="t('search.clearFilters')" @click="clearFilters" />

@@ -236,7 +236,9 @@ async function onPay() {
                     class="size-6.5 flex-none accent-ink"
                   />
                   <span class="flex-1">{{ option.name }}</span>
-                  <span class="whitespace-nowrap">{{ cart.format(option.amount) }}</span>
+                  <span class="whitespace-nowrap">{{
+                    option.amount ? cart.format(option.amount) : t('checkout.free')
+                  }}</span>
                 </label>
               </div>
 

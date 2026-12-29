@@ -66,7 +66,7 @@
   },
   "mature": {
     "label": "Mature figures",
-    "question": "They are meant for adults, for example because of little clothing or a daring pose. Do you want to see them? We remember your choice. You can always change it on the search page.",
+    "question": "They are meant for adults, for example because of little clothing or a daring pose. Do you want to see them? We do not save that, so we will ask again next time. We do remember it when you keep them hidden. You can always change it on the search page.",
     "show": "Show them",
     "keepHidden": "Keep hidden",
     "switchLabel": "Show mature figures",
@@ -96,7 +96,9 @@
     "shippingLater": "You will see the shipping costs at checkout.",
     "promoCode": "Promo code",
     "preorderLine": "Pre-order, released {date}",
-    "updateError": "Your cart could not be updated. Please try again."
+    "updateError": "Your cart could not be updated. Please try again.",
+    "freeShippingRemaining": "Spend {amount} more and shipping is free.",
+    "freeShippingReached": "Shipping is free for this order."
   },
   "validation": {
     "required": "This field is required.",
@@ -193,7 +195,8 @@
     "shipping": "Shipping",
     "shippingNextStep": "next step",
     "includedVat": "VAT included",
-    "total": "Total"
+    "total": "Total",
+    "free": "Free"
   },
   "support": {
     "breadcrumb": "Support",

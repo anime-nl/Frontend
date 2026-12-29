@@ -11,9 +11,10 @@ const setQuery = useQueryFilters()
 
 useSeoMeta({title: t('preorders.title'), description: t('preorders.description')})
 
+const {matureQuery} = useMatureChoice()
 const {data, error, refresh} = await useFetch<PreorderMonths>('/api/catalog/preorders', {
   key: 'preorders',
-  query: {limit: PRODUCTS_PER_MONTH}
+  query: computed(() => ({limit: PRODUCTS_PER_MONTH, ...matureQuery.value}))
 })
 const months = computed(() => data.value?.months ?? [])
 const selected = computed(() => months.value.find(({month}) => month === firstValue(route.query.month))?.month)

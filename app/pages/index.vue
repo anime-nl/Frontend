@@ -11,13 +11,17 @@ const language = computed(() => localeProperties.value.language!)
 
 useSeoMeta({title: t('home.title'), description: t('home.description')})
 
+const {matureQuery} = useMatureChoice()
 const [{data: stock}, {data: preorders}, {data: series}] = await Promise.all([
   useFetch<CatalogPage>('/api/catalog/products', {
     key: 'home-stock',
-    query: {availability: 'in_stock', sort: 'newest', limit: 8}
+    query: computed(() => ({availability: 'in_stock', sort: 'newest', limit: 8, ...matureQuery.value}))
   }),
-  useFetch<PreorderMonths>('/api/catalog/preorders', {key: 'home-preorders', query: {months: 4, limit: 3}}),
-  useFetch<{series: Series[]}>('/api/catalog/series', {key: 'series'})
+  useFetch<PreorderMonths>('/api/catalog/preorders', {
+    key: 'home-preorders',
+    query: computed(() => ({months: 4, limit: 3, ...matureQuery.value}))
+  }),
+  useFetch<{series: Series[]}>('/api/catalog/series', {key: 'series', query: matureQuery})
 ])
 
 const tiles = [
@@ -42,7 +46,7 @@ const price = (product: CatalogProduct) =>
     <div class="bg-azure">
       <section class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-3 px-5 pt-5">
         <div class="flex min-w-0 flex-[1_1_380px] flex-col gap-5.5 pb-10">
-          <h1 class="text-hero/[1.04] text-balance">{{ t('home.heroTitle') }}</h1>
+          <h1 class="text-hero/[1.04] text-balance wrap-break-word hyphens-auto">{{ t('home.heroTitle') }}</h1>
           <p class="max-w-[30em] text-[19px]">{{ t('home.heroText') }}</p>
           <div class="flex flex-wrap gap-3">
             <UButton to="#in-stock" external :label="t('home.inStock')" />

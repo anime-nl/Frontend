@@ -1,9 +1,8 @@
 /** Shop owners put this product tag on a figure in the Medusa admin to hide it until a visitor asks for mature figures. */
 export const MATURE_TAG = 'Mature'
 
+/** Holds "hide" once a visitor chose to keep mature figures hidden. The choice to see them is never saved. */
 export const MATURE_COOKIE = 'mature-figures'
-
-export type MatureChoice = 'show' | 'hide'
 
 /**
  * @param value The value of a Medusa product tag
