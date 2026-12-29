@@ -1,6 +1,7 @@
 import type {StoreProductListResponse} from '@medusajs/types'
 import {needsFullScan, parseProductFilters, type ProductSort} from '#shared/utils/productFilters'
 import {fetchFilteredProducts} from '../utils/filteredProducts'
+import {fetchMatureIds, wantsMature} from '../utils/matureProducts'
 
 const DEFAULT_PAGE_SIZE = 100
 // Medusa leaves metadata out of product lists unless asked; it holds the pre-order release date
@@ -12,7 +13,9 @@ const OUR_PARAMS = ['min_price', 'max_price', 'in_stock', 'on_sale', 'sort']
 /**
  * GET /api/products - lists products. Query params are forwarded to Medusa, except `min_price`, `max_price`,
  * `in_stock`, `on_sale` and `sort=price_asc|price_desc`, which Medusa cannot do and which are handled here.
- * @returns The Medusa product list (a page of the filtered list, with the filtered total as count)
+ * Leaves out mature figures until the visitor asked for them.
+ * @returns The Medusa product list (a page of the filtered list, with the filtered total as count). `hidden_mature` is
+ * how many mature figures were left out of the whole list
  */
 export default defineEventHandler(async (event) => {
     try {
@@ -25,7 +28,9 @@ export default defineEventHandler(async (event) => {
         const {limit, offset, fields: requestedFields, ...catalogQuery} = medusaQuery
         const fields = [requestedFields, METADATA_FIELD].filter(Boolean).join(',')
 
-        if (!needsFullScan(filters, sort)) {
+        const hiddenIds = wantsMature(event) ? new Set<string>() : await fetchMatureIds(event)
+
+        if (!needsFullScan(filters, sort) && hiddenIds.size === 0) {
             return await medusaFetch<StoreProductListResponse>(event, 'products', {query: {...medusaQuery, fields}})
         }
 
@@ -35,7 +40,8 @@ export default defineEventHandler(async (event) => {
             query: catalogQuery,
             fields: `${fields},${STOCK_FIELDS}`,
             limit: Number(limit) || DEFAULT_PAGE_SIZE,
-            offset: Number(offset) || 0
+            offset: Number(offset) || 0,
+            hiddenIds
         })
     } catch {
         throw createError({statusCode: 500, statusMessage: 'Could not fetch products'})
