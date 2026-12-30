@@ -23,6 +23,14 @@ Format: **title** (where): what is wrong. Mark anything not yet reproduced as _u
 
 - **Pre-order dates in the admin card and the emails follow the date at the time of the order** (`medusa/src/utils/shipments/orders.ts`): when a release is postponed, orders that were already placed keep saying the old date.
 
+The next five are planned in [the plugin plan](superpowers/plans/2026-12-30-split-shipping-plugins.md):
+
+- **The PostNL plugin reads every order total as €0** (`postnl`, `src/postnl/order-loader.ts`): parcels above €40 do not start with insurance, and "Order total" insures €0. Reproduced locally with 0.1.2, not checked in the live shop.
+- **An order with letterbox and parcel products cannot be fulfilled** (`postnl`, `src/postnl/medusa-shipper.ts`): Medusa refuses it because the shipping profiles differ, after the label was bought.
+- **An order that waits for a pre-order can be shipped without a warning** (`postnl`): stock then goes below zero.
+- **An item on backorder without a release date counts as in stock** (`medusa/src/utils/shipments/cart.ts`): the cart offers no split and promises 2 to 3 business days.
+- **Finance counts the fixed payment fee per order, and real shipping costs only for orders of the last 30 days** (`finance`, `src/finance/sales/`): a split order is paid once, and a pre-order often ships later than that.
+
 ## Fixed
 
 - **A cart with both letterbox and parcel products was paid but never became an order** (`medusa`, completing a cart): Medusa refused it afterwards, because the parcel method does not match the letterbox profile. Our own `/complete-shipments` accepts it.
