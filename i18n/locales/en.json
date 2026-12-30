@@ -149,6 +149,8 @@
     "title": "Checkout",
     "addressError": "Something went wrong saving your address. Please try again.",
     "shippingError": "Something went wrong setting your shipping method. Please try again.",
+    "shippingLoadError": "The shipping methods could not be loaded.",
+    "retry": "Try again",
     "paymentError": "Something went wrong starting your payment. Please try again.",
     "changedError": "Something changed in your cart or in what is in stock. Check your shipping and then continue.",
     "continueToShipping": "Continue to shipping",
@@ -617,6 +619,7 @@
     "inStock": "In stock",
     "backorder": "On backorder",
     "released": "Released {date}",
-    "error": "Your choice could not be saved. Please try again."
+    "error": "Your choice could not be saved. Please try again.",
+    "saved": "Your choice was saved. You will get everything in one shipment. | Your choice was saved. You will get {count} shipments."
   }
 }

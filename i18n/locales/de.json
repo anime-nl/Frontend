@@ -149,6 +149,8 @@
     "title": "Kasse",
     "addressError": "Beim Speichern Ihrer Adresse ist etwas schiefgegangen. Bitte versuchen Sie es erneut.",
     "shippingError": "Beim Festlegen Ihrer Versandmethode ist etwas schiefgegangen. Bitte versuchen Sie es erneut.",
+    "shippingLoadError": "Die Versandarten konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
     "paymentError": "Beim Starten Ihrer Zahlung ist etwas schiefgegangen. Bitte versuchen Sie es erneut.",
     "changedError": "In Ihrem Warenkorb oder am Lagerbestand hat sich etwas geändert. Bitte prüfen Sie den Versand und fahren Sie dann fort.",
     "continueToShipping": "Weiter zum Versand",
@@ -617,6 +619,7 @@
     "inStock": "Auf Lager",
     "backorder": "Nachbestellung",
     "released": "Erscheint {date}",
-    "error": "Ihre Auswahl konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
+    "error": "Ihre Auswahl konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+    "saved": "Ihre Auswahl wurde gespeichert. Sie erhalten alles in einer Sendung. | Ihre Auswahl wurde gespeichert. Sie erhalten {count} Sendungen."
   }
 }

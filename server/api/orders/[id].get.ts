@@ -37,10 +37,11 @@ async function customerOwnsOrder(event: Parameters<typeof medusaFetch>[0], order
 async function loadPurchase(event: Parameters<typeof medusaFetch>[0], orderId: string, secret: string | undefined) {
     try {
         const {orders} = await medusaFetch<{orders: OrderInPurchase[]}>(event, `orders/${orderId}/shipments`)
-        return orders.map(({id, display_id, status, shipment}) => ({
+        return orders.map(({id, display_id, status, shipped, shipment}) => ({
             id,
             display_id,
             status,
+            shipped,
             shipment,
             ...(secret ? {token: signOrderId(id, secret)} : {})
         }))

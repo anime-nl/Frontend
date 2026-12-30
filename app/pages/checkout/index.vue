@@ -90,6 +90,12 @@ const hasEveryMethod = computed(
   () => shipments.value.length > 0 && shipments.value.every(({id}) => selectedOptionIds.value[id])
 )
 
+const savingChoice = ref(false)
+const loadingOptions = ref(false)
+const optionsFailed = ref(false)
+/** Whether the shipments or their options are about to change, so nothing can be chosen yet. */
+const isUpdatingShipping = computed(() => savingChoice.value || loadingOptions.value)
+
 /** Loads the shipping options of every shipment, and selects the method that was chosen before or else the cheapest. */
 async function loadShippingOptions() {
   shippingOptions.value = await checkout.fetchShippingOptions()
@@ -104,14 +110,24 @@ async function loadShippingOptions() {
   )
 }
 
-/** Loads the options again after the visitor divided the items differently. */
-async function onShippingChoiceChanged() {
+/** Loads the options again on the shipping step, for example after the visitor divided the items differently. */
+async function updateShippingOptions() {
+  loadingOptions.value = true
   shippingError.value = ''
   try {
     await loadShippingOptions()
+    optionsFailed.value = false
   } catch {
-    shippingError.value = t('checkout.shippingError')
+    optionsFailed.value = true
+  } finally {
+    loadingOptions.value = false
   }
+}
+
+/** Loads the shipments and their options again. */
+async function reloadShipping() {
+  await cart.refresh()
+  await updateShippingOptions()
 }
 
 const submittingAddress = ref(false)
@@ -126,6 +142,7 @@ async function onAddressSubmit() {
     await checkout.submitAddress(address)
     await cart.refresh()
     await loadShippingOptions()
+    optionsFailed.value = false
     step.value = 'shipping'
   } catch {
     addressError.value = t('checkout.addressError')
@@ -146,14 +163,9 @@ const isOutdated = (error: unknown) => [400, 409].includes((error as {statusCode
 
 /** Shows the cart as it is now and lets the visitor choose the shipping again. */
 async function showChanges() {
-  await cart.refresh()
+  await reloadShipping()
   step.value = 'shipping'
-  try {
-    await loadShippingOptions()
-    shippingError.value = t('checkout.changedError')
-  } catch {
-    shippingError.value = t('checkout.shippingError')
-  }
+  if (!optionsFailed.value) shippingError.value = t('checkout.changedError')
 }
 
 /** Saves the shipping methods and moves on to the review. */
@@ -270,16 +282,26 @@ async function onPay() {
             </UForm>
 
             <form v-else-if="step === 'shipping'" class="flex flex-col gap-5" @submit.prevent="onShippingContinue">
-              <CartShippingChoice class="mb-3" @changed="onShippingChoiceChanged" />
+              <CartShippingChoice v-model:saving="savingChoice" class="mb-3" @changed="updateShippingOptions" />
 
               <h2 class="text-heading">{{ t('checkout.shippingHeading') }}</h2>
 
-              <section v-for="shipment in shipments" :key="shipment.id" class="flex flex-col gap-3">
+              <div v-if="optionsFailed || !shipments.length" class="flex flex-col items-start gap-3">
+                <p role="alert" class="font-extrabold text-error">{{ t('checkout.shippingLoadError') }}</p>
+                <UButton :label="t('checkout.retry')" :loading="isUpdatingShipping" @click="reloadShipping" />
+              </div>
+              <section
+                v-for="shipment in optionsFailed ? [] : shipments"
+                :key="shipment.id"
+                class="flex flex-col gap-3"
+                :class="{'opacity-60': isUpdatingShipping}"
+                :aria-busy="isUpdatingShipping"
+              >
                 <div v-if="shipment.name" class="flex flex-wrap items-baseline gap-x-3">
                   <h3 class="text-[22px]">{{ shipment.name }}</h3>
                   <span class="font-extrabold text-muted">{{ whenOf(shipment) }}</span>
                 </div>
-                <p v-if="!shipment.options.length" class="text-lg">
+                <p v-if="!shipment.options.length && !isUpdatingShipping" class="text-lg">
                   {{ t('checkout.noShippingOptions', {email: supportEmail}) }}
                 </p>
                 <div
@@ -298,6 +320,7 @@ async function onPay() {
                       type="radio"
                       :name="`shipping-${shipment.id}`"
                       :value="option.id"
+                      :disabled="isUpdatingShipping"
                       class="size-6.5 flex-none accent-ink"
                     />
                     <span class="flex-1">{{ option.name }}</span>
@@ -315,7 +338,7 @@ async function onPay() {
                 <UButton
                   type="submit"
                   :label="t('checkout.continueToReview')"
-                  :disabled="!hasEveryMethod"
+                  :disabled="!hasEveryMethod || optionsFailed || isUpdatingShipping"
                   :loading="submittingShipping"
                 />
               </div>

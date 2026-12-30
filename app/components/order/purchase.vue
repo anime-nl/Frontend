@@ -42,6 +42,7 @@ const others = computed(() => purchase.filter(({id, shipment: other}) => id !== 
           <span v-if="order.status === 'canceled'" class="block text-muted">
             {{ t('account.orderStatus.canceled') }}
           </span>
+          <span v-else-if="order.shipped" class="block text-muted">{{ t('order.timeline.shipped') }}</span>
           <span v-else-if="order.shipment!.ships_on || order.shipment!.waits_for_stock" class="block text-muted">
             {{ whenOf(order.shipment!) }}
           </span>

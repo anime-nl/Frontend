@@ -1,12 +1,15 @@
 <script lang="ts" setup>
 import {formatReleaseDate} from '#shared/utils/preorder'
 import {formatFreeShippingFrom} from '#shared/utils/shipping'
-import {SHIPS_LATER, SHIPS_NOW, type ShippingMode} from '#shared/utils/shippingPlan'
+import {SHIPS_LATER, SHIPS_NOW, type ShippingChoice, type ShippingMode} from '#shared/utils/shippingPlan'
 
 const emit = defineEmits<{
   /** The shipments changed, so shipping methods and prices have to be loaded again */
   changed: []
 }>()
+
+/** Whether a choice is being saved. Until then the shipments on the page are those of the choice before */
+const saving = defineModel<boolean>('saving', {default: false})
 
 const {t, localeProperties} = useI18n()
 const toast = useToast()
@@ -14,9 +17,19 @@ const cart = useCart()
 const {nameOf, whenOf} = useShipmentTexts()
 
 const plan = cart.shippingPlan
-const saving = ref(false)
 const selectedMode = ref<ShippingMode>()
-watch(plan, (current) => (selectedMode.value = current?.mode), {immediate: true})
+/** What the visitor chose last, until it is sent to the server */
+let unsentChoice: ShippingChoice | undefined
+/** Tells screen readers what a choice did, because the shipments change elsewhere on the page */
+const savedMessage = ref('')
+
+watch(
+  plan,
+  (current) => {
+    if (!unsentChoice) selectedMode.value = current?.mode
+  },
+  {immediate: true}
+)
 
 /** The choice only matters when the items become available at different moments. */
 const isNeeded = computed(() => (plan.value?.moments.length ?? 0) > 1)
@@ -93,27 +106,51 @@ const currentMoments = () =>
   Object.fromEntries(plan.value!.shipments.flatMap(({id, items}) => items.map((item) => [item.id, id])))
 
 /**
- * Saves a choice, and tells the visitor when that fails.
- * @param mode The chosen mode
- * @param shipsWith For `custom`: the shipment of each item. Items that are left out ship as soon as they can
+ * Saves a choice, and tells the visitor when that fails. The arrow keys choose every option they pass, so only the last
+ * choice that was made during saving is saved after it.
+ * @param choice The choice. Items that are left out of `ships_with` ship as soon as they can
  */
-async function choose(mode: ShippingMode, shipsWith: Record<string, string> = {}) {
+async function choose(choice: ShippingChoice) {
+  unsentChoice = choice
+  if (saving.value) return
+
   saving.value = true
+  savedMessage.value = ''
   try {
-    await cart.chooseShipping({mode, ships_with: shipsWith})
+    while (unsentChoice) {
+      const next: ShippingChoice = unsentChoice
+      unsentChoice = undefined
+      await cart.chooseShipping(next)
+    }
+    savedMessage.value = t('shipments.saved', plan.value?.shipments.length ?? 1)
     emit('changed')
   } catch {
+    unsentChoice = undefined
     selectedMode.value = plan.value?.mode
     toast.add({title: t('shipments.error'), color: 'error', icon: 'i-lucide-circle-alert'})
   } finally {
     saving.value = false
   }
 }
+
+const section = useTemplateRef('section')
+
+/**
+ * Moves an item to another shipment. Its select is then drawn again in that shipment, so it gets the focus back.
+ * @param itemId The item
+ * @param moment The shipment it goes with
+ */
+async function moveItem(itemId: string, moment: string) {
+  await choose({mode: 'custom', ships_with: {...currentMoments(), [itemId]: moment}})
+  await nextTick()
+  section.value?.querySelector<HTMLElement>(`[data-item="${itemId}"]`)?.focus()
+}
 </script>
 
 <template>
   <section
     v-if="isNeeded"
+    ref="section"
     aria-labelledby="shipping-choice-heading"
     class="flex flex-col gap-5 rounded-[28px] border-3 border-mist p-[clamp(16px,2.5vw,26px)]"
   >
@@ -122,7 +159,7 @@ async function choose(mode: ShippingMode, shipsWith: Record<string, string> = {}
       <p class="text-[17px]">{{ t('shipments.intro') }}</p>
     </div>
 
-    <fieldset :disabled="saving" class="flex flex-col gap-3" aria-labelledby="shipping-choice-heading">
+    <fieldset class="flex flex-col gap-3" aria-labelledby="shipping-choice-heading">
       <label
         v-for="option in options"
         :key="option.mode"
@@ -134,7 +171,7 @@ async function choose(mode: ShippingMode, shipsWith: Record<string, string> = {}
           name="shipping-mode"
           :value="option.mode"
           class="size-6.5 flex-none accent-ink"
-          @change="choose(option.mode)"
+          @change="choose({mode: option.mode, ships_with: {}})"
         />
         <span>
           <span class="block text-lg/tight font-black">{{ option.title }}</span>
@@ -142,6 +179,8 @@ async function choose(mode: ShippingMode, shipsWith: Record<string, string> = {}
         </span>
       </label>
     </fieldset>
+
+    <p role="status" class="sr-only">{{ savedMessage }}</p>
 
     <ol class="flex flex-col gap-3" :aria-busy="saving">
       <li
@@ -176,10 +215,11 @@ async function choose(mode: ShippingMode, shipsWith: Record<string, string> = {}
               :model-value="shipment.id"
               :items="line.can_ship.map((moment) => ({label: shipmentAt(moment), value: moment}))"
               :disabled="saving"
+              :data-item="line.id"
               :aria-label="t('shipments.shipsWithLabel', {title: line.title})"
               class="w-72 max-w-full"
               :ui="{value: 'text-left whitespace-normal'}"
-              @update:model-value="(moment) => choose('custom', {...currentMoments(), [line.id]: moment})"
+              @update:model-value="(moment) => moveItem(line.id, moment)"
             />
           </li>
         </ul>

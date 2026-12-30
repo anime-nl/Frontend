@@ -30,6 +30,8 @@ const split: ShippingPlan = {
 let plan: ShippingPlan | null
 let savedChoice: unknown
 let saveShouldFail = false
+/** Lets the answer of the server wait until a test is ready for it. */
+let serverReady: Promise<void> | undefined
 
 registerEndpoint('/api/cart', () => ({
     cart: {
@@ -45,6 +47,7 @@ registerEndpoint('/api/cart/shipping-choice', {
     method: 'POST',
     handler: async (event) => {
         if (saveShouldFail) throw createError({statusCode: 500})
+        await serverReady
         savedChoice = await readBody(event)
         plan = {...split, mode: (savedChoice as ShippingPlan).mode}
         return {shipping_plan: plan}
@@ -55,7 +58,7 @@ let wrapper: Awaited<ReturnType<typeof mountSuspended>> | undefined
 
 /** Mounts the choice and waits until the cart has been loaded. */
 async function mountChoice() {
-    const choice = await mountSuspended(ShippingChoice)
+    const choice = await mountSuspended(ShippingChoice, {attachTo: document.body})
     wrapper = choice
     await vi.waitFor(() => expect(useNuxtData('cart').data.value).toBeTruthy())
     return choice
@@ -73,6 +76,7 @@ beforeEach(() => {
     plan = together
     savedChoice = undefined
     saveShouldFail = false
+    serverReady = undefined
     clearNuxtData()
     useToast().clear()
 })
@@ -175,6 +179,47 @@ describe('shipping choice', () => {
         const choice = await mountChoice()
 
         expect(choice.findAll('input[type="radio"]')).toHaveLength(2)
+    })
+
+    it('keeps the focus and saves the last choice when somebody walks through the options with the keyboard', async () => {
+        let answer = () => {}
+        serverReady = new Promise((resolve) => (answer = resolve))
+        const choice = await mountChoice()
+        const custom = choice.find('input[value="custom"]')
+
+        await choice.find('input[value="split"]').setValue()
+        ;(custom.element as HTMLInputElement).focus()
+        await custom.setValue()
+        expect(document.activeElement).toBe(custom.element)
+        answer()
+
+        await vi.waitFor(() => expect(savedChoice).toEqual({mode: 'custom', ships_with: {}}))
+        await vi.waitFor(() => expect(choice.emitted('changed')).toHaveLength(1))
+        expect(checkedMode(choice)).toBe('custom')
+        expect(document.activeElement).toBe(custom.element)
+    })
+
+    it('returns the focus to an item that moved to another shipment', async () => {
+        plan = {...split, mode: 'custom', shipments: [shipment(MARCH, mug, figure), shipment(DECEMBER, plush)]}
+        const choice = await mountChoice()
+
+        choice.findAllComponents({name: 'USelect'})[0]!.vm.$emit('update:modelValue', 'now')
+
+        await vi.waitFor(() => expect(shipmentTexts(choice)).toHaveLength(3))
+        await vi.waitFor(() =>
+            expect(document.activeElement?.getAttribute('aria-label')).toBe('Met welke zending gaat Een mug mee?')
+        )
+    })
+
+    it('tells screen readers what the choice did', async () => {
+        const choice = await mountChoice()
+        expect(choice.find('[role="status"]').text()).toBe('')
+
+        await choice.find('input[value="split"]').setValue()
+
+        await vi.waitFor(() =>
+            expect(choice.find('[role="status"]').text()).toBe('Je keuze is opgeslagen. Je krijgt 3 zendingen.')
+        )
     })
 
     it('goes back to the saved choice and says so when saving fails', async () => {

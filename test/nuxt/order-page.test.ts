@@ -166,6 +166,15 @@ describe('order page', () => {
             expect(page.text()).not.toContain('Verwacht vanaf 31 maart 2999')
         })
 
+        it('says that the other order has shipped, and no longer when it is expected', async () => {
+            orderResponse = {order: baseOrder, purchase: [purchase[0], {...other, shipped: true}]}
+            const page = await mountOrderPage()
+
+            const link = page.find('a[href="/orders/order_2?token=tok2"]')
+            expect(link.element.parentElement!.textContent).toContain('Verzonden')
+            expect(page.text()).not.toContain('Verwacht vanaf 31 december 2999')
+        })
+
         it('says when the other order was cancelled', async () => {
             orderResponse = {order: baseOrder, purchase: [purchase[0], {...other, status: 'canceled'}]}
             const page = await mountOrderPage()

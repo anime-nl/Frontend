@@ -54,7 +54,7 @@ describe('GET /api/orders/:id', () => {
     it('adds the orders that were paid together, each with a token for its own page', async () => {
         getQuery.mockReturnValue({token: signOrderId('order_1', 'test-secret')})
         const shipment = {number: 2, count: 2, ships_on: '2027-03-31', combined: false}
-        mockMedusa([{id: 'order_2', display_id: 43, status: 'pending', total: 10, shipment}])
+        mockMedusa([{id: 'order_2', display_id: 43, status: 'pending', total: 10, shipped: true, shipment}])
 
         await expect(callRoute()).resolves.toEqual({
             order,
@@ -63,6 +63,7 @@ describe('GET /api/orders/:id', () => {
                     id: 'order_2',
                     display_id: 43,
                     status: 'pending',
+                    shipped: true,
                     shipment,
                     token: signOrderId('order_2', 'test-secret')
                 }

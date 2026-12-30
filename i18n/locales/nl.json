@@ -149,6 +149,8 @@
     "title": "Afrekenen",
     "addressError": "Er ging iets mis bij het opslaan van je adres. Probeer het opnieuw.",
     "shippingError": "Er ging iets mis bij het instellen van je verzendmethode. Probeer het opnieuw.",
+    "shippingLoadError": "De verzendmethodes konden niet worden geladen.",
+    "retry": "Opnieuw proberen",
     "paymentError": "Er ging iets mis bij het starten van je betaling. Probeer het opnieuw.",
     "changedError": "Er is iets veranderd in je mandje of in wat op voorraad is. Controleer je verzending en ga daarna verder.",
     "continueToShipping": "Door naar verzending",
@@ -617,6 +619,7 @@
     "inStock": "Op voorraad",
     "backorder": "Op nabestelling",
     "released": "Verschijnt {date}",
-    "error": "Je keuze kon niet worden opgeslagen. Probeer het opnieuw."
+    "error": "Je keuze kon niet worden opgeslagen. Probeer het opnieuw.",
+    "saved": "Je keuze is opgeslagen. Je krijgt alles in één zending. | Je keuze is opgeslagen. Je krijgt {count} zendingen."
   }
 }

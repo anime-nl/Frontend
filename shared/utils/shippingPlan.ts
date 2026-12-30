@@ -57,6 +57,7 @@ export interface OrderInPurchase {
     id: string
     display_id: number
     status: string
+    shipped?: boolean
     /** Opens the order page without an account */
     token?: string
     /** Null for orders from before split shipping */

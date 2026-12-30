@@ -49,7 +49,8 @@ let cart: typeof cartWithItems | {items: []}
 let customer: {email: string; first_name: string; last_name: string} | null
 let lastAddressBody: unknown
 
-registerEndpoint('/api/cart', () => ({cart, shipping_plan: plan}))
+let planShouldFail = false
+registerEndpoint('/api/cart', () => ({cart, shipping_plan: planShouldFail ? null : plan}))
 registerEndpoint('/api/account/me', () => {
     if (!customer) throw createError({statusCode: 401})
     return {customer}
@@ -66,12 +67,19 @@ registerEndpoint('/api/checkout/address', {
         return {cart}
     }
 })
-registerEndpoint('/api/checkout/shipping-options', () => ({
-    shipments: plan.shipments.map(({id, item_total}) => ({
-        id,
-        options: shippingOptions.map((option) => ({...option, amount: item_total >= 100 ? 0 : option.amount}))
-    }))
-}))
+let optionsShouldFail = false
+/** Lets the shipping options wait until a test is ready for them. */
+let optionsReady: Promise<void> | undefined
+registerEndpoint('/api/checkout/shipping-options', async () => {
+    await optionsReady
+    if (optionsShouldFail) throw createError({statusCode: 502})
+    return {
+        shipments: plan.shipments.map(({id, item_total}) => ({
+            id,
+            options: shippingOptions.map((option) => ({...option, amount: item_total >= 100 ? 0 : option.amount}))
+        }))
+    }
+})
 registerEndpoint('/api/cart/shipping-choice', {
     method: 'POST',
     handler: () => {
@@ -157,6 +165,9 @@ beforeEach(() => {
     customer = null
     lastAddressBody = undefined
     addressShouldFail = false
+    planShouldFail = false
+    optionsShouldFail = false
+    optionsReady = undefined
     shippingMethodError = undefined
     paymentSessionError = undefined
     changeBeforePaying = () => {}
@@ -344,6 +355,70 @@ describe('checkout page', () => {
         await wrapper.find('form').trigger('submit')
         await vi.waitFor(() => expect(wrapper!.text()).toContain('Controleer je bestelling'))
         expect(lastMethodsBody).toEqual([{shipment_id: 'later', option_id: 'so_standard'}])
+    })
+
+    describe('while the shipping options are not up to date', () => {
+        const continueButton = () => wrapper!.findAll('button').find((button) => button.text().includes('Door naar'))!
+        const optionInputs = () => wrapper!.findAll('[role="radiogroup"] input')
+
+        /** Goes to the shipping step of a cart with two shipments, and combines them. */
+        async function combineShipments() {
+            plan = splitPlan
+            wrapper = await mountCheckout()
+            await fillAddress(wrapper)
+            await submitAddress(wrapper)
+            await vi.waitFor(() => expect(optionInputs()).toHaveLength(4))
+        }
+
+        it('does not let the visitor choose or continue', async () => {
+            await combineShipments()
+            let answer = () => {}
+            optionsReady = new Promise((resolve) => (answer = resolve))
+
+            await wrapper!.find('input[value="together"]').setValue()
+
+            await vi.waitFor(() => expect(plan.mode).toBe('together'))
+            expect(continueButton().attributes('disabled')).toBeDefined()
+            expect(optionInputs().every((input) => input.attributes('disabled') !== undefined)).toBe(true)
+            answer()
+            await vi.waitFor(() => expect(continueButton().attributes('disabled')).toBeUndefined())
+            expect(optionInputs()).toHaveLength(2)
+        })
+
+        it('offers to try again when they cannot be loaded', async () => {
+            await combineShipments()
+            optionsShouldFail = true
+            await wrapper!.find('input[value="together"]').setValue()
+
+            await vi.waitFor(() => expect(wrapper!.text()).toContain('verzendmethodes konden niet worden geladen'))
+            expect(optionInputs()).toHaveLength(0)
+            expect(wrapper!.text()).not.toContain('Voor dit adres is geen verzendmethode beschikbaar')
+            expect(continueButton().attributes('disabled')).toBeDefined()
+
+            optionsShouldFail = false
+            await wrapper!
+                .findAll('button')
+                .find((button) => button.text() === 'Opnieuw proberen')!
+                .trigger('click')
+            await vi.waitFor(() => expect(optionInputs()).toHaveLength(2))
+            expect(wrapper!.text()).not.toContain('verzendmethodes konden niet worden geladen')
+        })
+    })
+
+    it('offers to try again when Medusa could not divide the cart over shipments', async () => {
+        planShouldFail = true
+        wrapper = await mountCheckout()
+        await fillAddress(wrapper)
+        await submitAddress(wrapper)
+        await vi.waitFor(() => expect(wrapper!.text()).toContain('verzendmethodes konden niet worden geladen'))
+
+        planShouldFail = false
+        await wrapper
+            .findAll('button')
+            .find((button) => button.text() === 'Opnieuw proberen')!
+            .trigger('click')
+
+        await vi.waitFor(() => expect(wrapper!.text()).toContain('Express'))
     })
 
     it('loads the shipments again when one changed on the shipping step', async () => {
