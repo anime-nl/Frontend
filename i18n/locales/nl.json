@@ -607,7 +607,9 @@
       "title": "Zelf indelen",
       "text": "Kies per artikel met welke zending het meegaat."
     },
-    "shipsWithLabel": "Wanneer verzenden we {title}?",
+    "shipsWithLabel": "Met welke zending gaat {title} mee?",
+    "shipsWithNow": "Directe zending",
+    "shipsWithDate": "Zending van {date}",
     "inStock": "Op voorraad",
     "released": "Verschijnt {date}",
     "error": "Je keuze kon niet worden opgeslagen. Probeer het opnieuw."

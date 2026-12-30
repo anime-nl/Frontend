@@ -142,6 +142,19 @@ describe('shipping choice', () => {
         )
     })
 
+    it('names the shipments an item can go with', async () => {
+        plan = {...split, mode: 'custom'}
+        const choice = await mountChoice()
+        const [mugSelect] = choice.findAllComponents({name: 'USelect'})
+
+        expect(mugSelect!.props('items').map(({label}: {label: string}) => label)).toEqual([
+            'Directe zending',
+            'Zending van 31 maart 2999',
+            'Zending van 31 december 2999'
+        ])
+        expect(choice.find('[role="combobox"]').attributes('aria-label')).toBe('Met welke zending gaat Een mug mee?')
+    })
+
     it('does not offer choosing per item for two items, where it adds nothing', async () => {
         plan = {mode: 'together', moments: ['now', MARCH], shipments: [shipment(MARCH, mug, figure)]}
         const choice = await mountChoice()

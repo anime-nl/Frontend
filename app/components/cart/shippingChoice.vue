@@ -30,9 +30,10 @@ const momentText = (moment: string) =>
 
 /**
  * @param moment `now` or a release date
- * @returns When a shipment at that moment leaves
+ * @returns The name of the shipment at that moment, e.g. "Zending van 31 januari 2027"
  */
-const departureText = (moment: string) => whenOf(moment === SHIPS_NOW ? null : moment)
+const shipmentAt = (moment: string) =>
+  moment === SHIPS_NOW ? t('shipments.shipsWithNow') : t('shipments.shipsWithDate', {date: momentText(moment)})
 
 const options = computed(() => {
   const {mode, moments} = plan.value!
@@ -157,10 +158,11 @@ async function choose(mode: ShippingMode, moved: Record<string, string> = {}) {
             <USelect
               v-if="plan!.mode === 'custom' && line.can_ship.length > 1"
               :model-value="shipment.id"
-              :items="line.can_ship.map((moment) => ({label: departureText(moment), value: moment}))"
+              :items="line.can_ship.map((moment) => ({label: shipmentAt(moment), value: moment}))"
               :disabled="saving"
               :aria-label="t('shipments.shipsWithLabel', {title: line.title})"
-              class="max-w-full"
+              class="w-72 max-w-full"
+              :ui="{value: 'text-left whitespace-normal'}"
               @update:model-value="(moment) => choose('custom', {[line.id]: moment})"
             />
           </li>

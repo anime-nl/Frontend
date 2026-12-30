@@ -607,7 +607,9 @@
       "title": "Choose per item",
       "text": "Choose which shipment each item goes with."
     },
-    "shipsWithLabel": "When do we ship {title}?",
+    "shipsWithLabel": "Which shipment does {title} go with?",
+    "shipsWithNow": "Immediate shipment",
+    "shipsWithDate": "Shipment of {date}",
     "inStock": "In stock",
     "released": "Released {date}",
     "error": "Your choice could not be saved. Please try again."
