@@ -590,14 +590,15 @@
   "shipments": {
     "name": "Sendung {number} von {count}",
     "single": "Eine Sendung",
-    "now": "jetzt",
     "shipsNow": "In 2 bis 3 Werktagen bei Ihnen",
     "shipsOn": "Voraussichtlich ab {date}",
+    "shipsLater": "Sobald alles auf Lager ist",
     "heading": "Zusammen oder getrennt versenden?",
     "intro": "Die Artikel in Ihrem Warenkorb sind nicht alle gleichzeitig lieferbar. Sie bezahlen immer nur einmal.",
     "together": {
       "title": "Alles zusammen in einem Paket",
-      "text": "Wir bewahren alles auf, bis der letzte Artikel da ist, voraussichtlich ab {date}. Sie zahlen nur einmal Versandkosten."
+      "text": "Wir bewahren alles auf, bis der letzte Artikel da ist, voraussichtlich ab {date}. Sie zahlen nur einmal Versandkosten.",
+      "textLater": "Wir bewahren alles auf, bis der letzte Artikel auf Lager ist. Sie zahlen nur einmal Versandkosten."
     },
     "split": {
       "title": "Alles so schnell wie möglich",
@@ -610,7 +611,9 @@
     "shipsWithLabel": "Mit welcher Sendung kommt {title}?",
     "shipsWithNow": "Sofortige Sendung",
     "shipsWithDate": "Sendung vom {date}",
+    "shipsWithLater": "Sendung, sobald es auf Lager ist",
     "inStock": "Auf Lager",
+    "backorder": "Nachbestellung",
     "released": "Erscheint {date}",
     "error": "Ihre Auswahl konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
   }

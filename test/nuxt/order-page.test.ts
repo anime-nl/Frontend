@@ -161,6 +161,15 @@ describe('order page', () => {
         })
     })
 
+    it('says that a backorder ships once everything is in stock', async () => {
+        const shipment = {number: 1, count: 1, ships_on: null, waits_for_stock: true, combined: false}
+        orderResponse = {order: baseOrder, purchase: [{id: 'order_1', display_id: 42, status: 'pending', shipment}]}
+        const page = await mountOrderPage()
+
+        expect(page.text()).toContain('Zodra alles op voorraad is.')
+        expect(page.text()).not.toContain('werkdagen')
+    })
+
     it('shows nothing about shipments for an ordinary order', async () => {
         const shipment = {number: 1, count: 1, ships_on: null, combined: false}
         orderResponse = {order: baseOrder, purchase: [{id: 'order_1', display_id: 42, status: 'pending', shipment}]}

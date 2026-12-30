@@ -590,14 +590,15 @@
   "shipments": {
     "name": "Shipment {number} of {count}",
     "single": "One shipment",
-    "now": "now",
     "shipsNow": "Delivered within 2 to 3 business days",
     "shipsOn": "Expected from {date}",
+    "shipsLater": "Once everything is in stock",
     "heading": "Ship together or separately?",
     "intro": "The items in your cart do not all become available at the same time. You always pay once.",
     "together": {
       "title": "Everything together in one parcel",
-      "text": "We keep everything until the last item is in, expected from {date}. You pay for shipping once."
+      "text": "We keep everything until the last item is in, expected from {date}. You pay for shipping once.",
+      "textLater": "We keep everything until the last item is in stock. You pay for shipping once."
     },
     "split": {
       "title": "Everything as soon as possible",
@@ -610,7 +611,9 @@
     "shipsWithLabel": "Which shipment does {title} go with?",
     "shipsWithNow": "Immediate shipment",
     "shipsWithDate": "Shipment of {date}",
+    "shipsWithLater": "Shipment once it is in stock",
     "inStock": "In stock",
+    "backorder": "On backorder",
     "released": "Released {date}",
     "error": "Your choice could not be saved. Please try again."
   }

@@ -590,14 +590,15 @@
   "shipments": {
     "name": "Zending {number} van {count}",
     "single": "Eén zending",
-    "now": "nu",
     "shipsNow": "Binnen 2 tot 3 werkdagen in huis",
     "shipsOn": "Verwacht vanaf {date}",
+    "shipsLater": "Zodra alles op voorraad is",
     "heading": "Samen of los verzenden?",
     "intro": "De artikelen in je mandje zijn niet allemaal tegelijk leverbaar. Je betaalt altijd in één keer.",
     "together": {
       "title": "Alles samen in één pakket",
-      "text": "We bewaren alles tot het laatste artikel binnen is, verwacht vanaf {date}. Je betaalt één keer verzendkosten."
+      "text": "We bewaren alles tot het laatste artikel binnen is, verwacht vanaf {date}. Je betaalt één keer verzendkosten.",
+      "textLater": "We bewaren alles tot het laatste artikel op voorraad is. Je betaalt één keer verzendkosten."
     },
     "split": {
       "title": "Alles zo snel mogelijk",
@@ -610,7 +611,9 @@
     "shipsWithLabel": "Met welke zending gaat {title} mee?",
     "shipsWithNow": "Directe zending",
     "shipsWithDate": "Zending van {date}",
+    "shipsWithLater": "Zending zodra het op voorraad is",
     "inStock": "Op voorraad",
+    "backorder": "Op nabestelling",
     "released": "Verschijnt {date}",
     "error": "Je keuze kon niet worden opgeslagen. Probeer het opnieuw."
   }

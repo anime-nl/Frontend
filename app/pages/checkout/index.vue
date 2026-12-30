@@ -256,7 +256,7 @@ async function onPay() {
               <section v-for="shipment in shipments" :key="shipment.id" class="flex flex-col gap-3">
                 <div v-if="shipment.name" class="flex flex-wrap items-baseline gap-x-3">
                   <h3 class="text-[22px]">{{ shipment.name }}</h3>
-                  <span class="font-extrabold text-muted">{{ whenOf(shipment.ships_on) }}</span>
+                  <span class="font-extrabold text-muted">{{ whenOf(shipment) }}</span>
                 </div>
                 <p v-if="!shipment.options.length" class="text-lg">
                   {{ t('checkout.noShippingOptions', {email: supportEmail}) }}
@@ -319,8 +319,11 @@ async function onPay() {
                   <ul class="flex flex-1 flex-col gap-2">
                     <li v-for="shipment in shipments" :key="shipment.id">
                       <span v-if="shipment.name" class="block font-black">{{ shipment.name }}</span>
-                      <span v-if="shipment.name || shipment.ships_on" class="block text-muted">
-                        {{ whenOf(shipment.ships_on) }}
+                      <span
+                        v-if="shipment.name || shipment.ships_on || shipment.waits_for_stock"
+                        class="block text-muted"
+                      >
+                        {{ whenOf(shipment) }}
                       </span>
                       {{ shipment.shipping_method?.name }}
                     </li>

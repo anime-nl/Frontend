@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {formatReleaseDate} from '#shared/utils/preorder'
 import {formatFreeShippingFrom} from '#shared/utils/shipping'
-import {SHIPS_NOW, type ShippingMode} from '#shared/utils/shippingPlan'
+import {SHIPS_LATER, SHIPS_NOW, type ShippingMode} from '#shared/utils/shippingPlan'
 
 const emit = defineEmits<{
   /** The shipments changed, so shipping methods and prices have to be loaded again */
@@ -22,18 +22,34 @@ watch(plan, (current) => (selectedMode.value = current?.mode), {immediate: true}
 const isNeeded = computed(() => (plan.value?.moments.length ?? 0) > 1)
 
 /**
- * @param moment `now` or a release date
- * @returns The moment as the visitor reads it, e.g. "31 januari 2027"
+ * Picks the text for a moment, because two of them have no date.
+ * @param moment `now`, a release date or `later`
+ * @param texts The translation keys for right away, for a date (with `{date}`) and for once it is in stock
+ * @returns The translated text
  */
-const momentText = (moment: string) =>
-  moment === SHIPS_NOW ? t('shipments.now') : formatReleaseDate(moment, localeProperties.value.language!)
+function textAt(moment: string, texts: {now: string; date: string; later: string}) {
+  if (moment === SHIPS_NOW) return t(texts.now)
+  if (moment === SHIPS_LATER) return t(texts.later)
+  return t(texts.date, {date: formatReleaseDate(moment, localeProperties.value.language!)})
+}
 
 /**
- * @param moment `now` or a release date
+ * @param moment `now`, a release date or `later`
  * @returns The name of the shipment at that moment, e.g. "Zending van 31 januari 2027"
  */
 const shipmentAt = (moment: string) =>
-  moment === SHIPS_NOW ? t('shipments.shipsWithNow') : t('shipments.shipsWithDate', {date: momentText(moment)})
+  textAt(moment, {
+    now: 'shipments.shipsWithNow',
+    date: 'shipments.shipsWithDate',
+    later: 'shipments.shipsWithLater'
+  })
+
+/**
+ * @param moment The moment an item becomes available
+ * @returns Its availability, e.g. "Op voorraad"
+ */
+const availabilityAt = (moment: string) =>
+  textAt(moment, {now: 'shipments.inStock', date: 'shipments.released', later: 'shipments.backorder'})
 
 const options = computed(() => {
   const {mode, moments} = plan.value!
@@ -41,7 +57,11 @@ const options = computed(() => {
     {
       mode: 'together',
       title: t('shipments.together.title'),
-      text: t('shipments.together.text', {date: momentText(moments.at(-1)!)})
+      text: textAt(moments.at(-1)!, {
+        now: 'shipments.together.textLater',
+        date: 'shipments.together.text',
+        later: 'shipments.together.textLater'
+      })
     },
     {
       mode: 'split',
@@ -132,7 +152,7 @@ async function choose(mode: ShippingMode, shipsWith: Record<string, string> = {}
       >
         <div class="flex flex-wrap items-baseline justify-between gap-x-4">
           <h3 class="text-xl">{{ shipment.name }}</h3>
-          <span class="font-extrabold">{{ whenOf(shipment.ships_on) }}</span>
+          <span class="font-extrabold">{{ whenOf(shipment) }}</span>
         </div>
         <ul class="flex flex-col gap-2.5">
           <li v-for="line in shipment.lines" :key="line.id" class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -148,11 +168,7 @@ async function choose(mode: ShippingMode, shipsWith: Record<string, string> = {}
                 {{ line.item.quantity }} × {{ line.title }}
               </span>
               <span class="text-[15px] text-muted">
-                {{
-                  line.available_from === SHIPS_NOW
-                    ? t('shipments.inStock')
-                    : t('shipments.released', {date: momentText(line.available_from)})
-                }}
+                {{ availabilityAt(line.available_from) }}
               </span>
             </span>
             <USelect

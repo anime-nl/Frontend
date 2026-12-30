@@ -1,4 +1,5 @@
 import {formatReleaseDate} from '#shared/utils/preorder'
+import type {ShipmentTiming} from '#shared/utils/shippingPlan'
 
 /**
  * The texts that describe a shipment, so the cart, checkout and order pages say the same.
@@ -15,13 +16,15 @@ export function useShipmentTexts() {
     const nameOf = (number: number, count: number) => t('shipments.name', {number, count})
 
     /**
-     * @param shipsOn The release date the shipment waits for (YYYY-MM-DD), or null when it ships right away
+     * @param shipment A shipment
      * @returns When it ships, e.g. "Verwacht vanaf 31 januari 2027"
      */
-    const whenOf = (shipsOn: string | null) =>
-        shipsOn
-            ? t('shipments.shipsOn', {date: formatReleaseDate(shipsOn, localeProperties.value.language!)})
+    const whenOf = ({ships_on, waits_for_stock}: ShipmentTiming) => {
+        if (waits_for_stock) return t('shipments.shipsLater')
+        return ships_on
+            ? t('shipments.shipsOn', {date: formatReleaseDate(ships_on, localeProperties.value.language!)})
             : t('shipments.shipsNow')
+    }
 
     return {nameOf, whenOf}
 }

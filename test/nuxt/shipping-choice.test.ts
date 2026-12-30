@@ -13,7 +13,8 @@ const plush = {id: 'plush', available_from: DECEMBER, can_ship: [DECEMBER]}
 
 const shipment = (id: string, ...items: (typeof mug)[]) => ({
     id,
-    ships_on: id === 'now' ? null : id,
+    ships_on: id === 'now' || id === 'later' ? null : id,
+    waits_for_stock: id === 'later',
     item_total: 50,
     items,
     shipping_method: null
@@ -111,6 +112,23 @@ describe('shipping choice', () => {
         expect(second).toContain('Verwacht vanaf 31 maart 2999')
         expect(second).toContain('Een figure')
         expect(choice.emitted('changed')).toHaveLength(1)
+    })
+
+    it('says that a backorder ships once it is in stock, without a date', async () => {
+        const backorder = {id: 'figure', available_from: 'later', can_ship: ['later']}
+        const both = ['now', 'later']
+        plan = {
+            mode: 'custom',
+            moments: both,
+            shipments: [shipment('now', {...mug, can_ship: both}), shipment('later', backorder)]
+        }
+        const choice = await mountChoice()
+
+        const [, second] = shipmentTexts(choice)
+        expect(second).toContain('Zodra alles op voorraad is')
+        expect(second).toContain('Op nabestelling')
+        expect(choice.text()).toContain('We bewaren alles tot het laatste artikel op voorraad is.')
+        expect(choice.text()).not.toContain('Invalid Date')
     })
 
     it('starts choosing per item with as many shipments as possible, also after keeping everything together', async () => {
