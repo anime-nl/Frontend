@@ -94,11 +94,11 @@ countSeries(entries, includeMature): {name: string; count: number}[]
 relatedProducts(entries, id, limit, includeMature): {series: string | null; products: CatalogProduct[]}
 ```
 
-- [ ] Tests for `series`: `['MegaHouse','Frieren','Fern']` gives `Frieren`; `['Taito','Hatsune Miku']` gives `Hatsune Miku`; only a maker gives `null`; `Mature` and `Original Character` are never a series; a maker unknown to the list is recognised by `heo_safety` company `TAITO CORPORATION`.
-- [ ] Tests for `entry`: stock 3 is `in_stock` with `stock: 3`; release date tomorrow with backorder is `preorder` with stock hidden; **release date today is not a preorder** (Review 1); zero stock with backorder is `backorder`; without is `sold_out`; unmanaged is `in_stock` with `stock: null`; cheapest variant sets the price; **two variants give `variant_id: null`** (Review 3); missing price gives `null`.
-- [ ] Tests for `query`: every filter; `q` matches all words, ignores case and accents, title matches come before tag matches; recommended order is in stock, pre-order, backorder, sold out, newest first in each; **paging a list of ties two at a time returns every product once** (Review 5); **invalid values are ignored, limit is capped at 100** (Review 4); mature entries are left out and counted in `hidden_mature`.
-- [ ] Tests for `groups`: months ascending, `perMonth` caps products but not `count`; **series counts, months and related leave out mature** (Review 2); related prefers the same series, falls back to the same type, never contains the product itself.
-- [ ] Run `npm run test:unit`, see them fail, implement, see them pass, commit in the submodule.
+- [x] Tests for `series`: `['MegaHouse','Frieren','Fern']` gives `Frieren`; `['Taito','Hatsune Miku']` gives `Hatsune Miku`; only a maker gives `null`; `Mature` and `Original Character` are never a series; a maker unknown to the list is recognised by `heo_safety` company `TAITO CORPORATION`.
+- [x] Tests for `entry`: stock 3 is `in_stock` with `stock: 3`; release date tomorrow with backorder is `preorder` with stock hidden; **release date today is not a preorder** (Review 1); zero stock with backorder is `backorder`; without is `sold_out`; unmanaged is `in_stock` with `stock: null`; cheapest variant sets the price; **two variants give `variant_id: null`** (Review 3); missing price gives `null`.
+- [x] Tests for `query`: every filter; `q` matches all words, ignores case and accents, title matches come before tag matches; recommended order is in stock, pre-order, backorder, sold out, newest first in each; **paging a list of ties two at a time returns every product once** (Review 5); **invalid values are ignored, limit is capped at 100** (Review 4); mature entries are left out and counted in `hidden_mature`.
+- [x] Tests for `groups`: months ascending, `perMonth` caps products but not `count`; **series counts, months and related leave out mature** (Review 2); related prefers the same series, falls back to the same type, never contains the product itself.
+- [x] Run `npm run test:unit`, see them fail, implement, see them pass, commit in the submodule.
 
 ### Task 2: Medusa catalog routes
 
@@ -106,9 +106,9 @@ relatedProducts(entries, id, limit, includeMature): {series: string | null; prod
 
 **Interfaces, produces:** `loadCatalog(req): Promise<CatalogEntry[]>`; `GET /store/catalog/products?q&type&category&tag&availability&on_sale&min_price&max_price&added_within_days&release_month&sort&limit&offset&include_mature`; `GET /store/catalog/preorders?months&per_month&include_mature`; `GET /store/catalog/series?include_mature`; `GET /store/catalog/products/:id/related?limit&include_mature`
 
-- [ ] Tests: the index is built once for simultaneous requests, again after 60 seconds, separately per sales channel, and a failed build is not kept; routes pass their params on and answer in the shapes of Task 1; only published products of the key's sales channel are listed.
-- [ ] Implement, run, commit.
-- [ ] Run a real Medusa (Postgres and Redis from `.devcontainer`, seeded with `dev/seed.ts`) and check all four routes, prices and stock against `/store/products`.
+- [x] Tests: the index is built once for simultaneous requests, again after 60 seconds, separately per sales channel, and a failed build is not kept; routes pass their params on and answer in the shapes of Task 1; only published products of the key's sales channel are listed.
+- [x] Implement, run, commit.
+- [x] Run a real Medusa (Postgres and Redis from `.devcontainer`, seeded with `dev/seed.ts`) and check all four routes, prices and stock against `/store/products`.
 
 ### Task 3: Nitro catalog routes
 
@@ -116,8 +116,8 @@ relatedProducts(entries, id, limit, includeMature): {series: string | null; prod
 
 **Interfaces, produces:** `fetchCatalog<T>(event, path, query): Promise<T>`; `/api/catalog/products` takes `section` handles (`category=figures|nendoroids`) and turns them into Medusa's `type` or `category`; `shopSections: ShopSection[]` with `{slug, type, labelKey, inMenu, children: {slug, category, labelKey}[]}`; `findShopCategory(slug)`; `describeSafety(metadata): {warnings: {key: string; params?: object; text?: string}[]; manufacturers: string[]; distributors: string[]} | null`; `formatReleaseMonth('2027-06', 'nl-NL')` is `juni 2027`
 
-- [ ] Tests: `include_mature` is only sent when the page asks for it with `mature=true` (see Task 12) and **unknown params are not passed on** (Review 2); unknown params are dropped; a Medusa failure answers 502 without details; the sitemap holds products, categories and `/preorders` per locale without mature figures.
-- [ ] Implement, delete the replaced routes and their tests, commit.
+- [x] Tests: `include_mature` is only sent when the page asks for it with `mature=true` (see Task 12) and **unknown params are not passed on** (Review 2); unknown params are dropped; a Medusa failure answers 502 without details; the sitemap holds products, categories and `/preorders` per locale without mature figures.
+- [x] Implement, delete the replaced routes and their tests, commit.
 
 ### Task 4: Theme, header, footer, page parts
 
@@ -125,8 +125,8 @@ relatedProducts(entries, id, limit, includeMature): {series: string | null; prod
 
 **Interfaces, produces:** `<PageBand :crumbs :title :subtitle? :sticker? :compact-title? />`, `<PageNotice :sticker :title :text tone="cloud|butter|mist">` with an actions slot, header with search form (GET `/search?q=`), cart count, sign-in or account link, menu; `<PageBand hide-search>` is `definePageMeta({headerSearch: false})` for the search page
 
-- [ ] Tests: the menu links and marks the current section with `aria-current`; the search form opens `/search?q=`; the badge shows the number of items; footer links point at the support topics; language links keep the current page; a 404 shows the notice with a way home.
-- [ ] Implement, check at 1280, 390 and 360, commit.
+- [x] Tests: the menu links and marks the current section with `aria-current`; the search form opens `/search?q=`; the badge shows the number of items; footer links point at the support topics; language links keep the current page; a 404 shows the notice with a way home.
+- [x] Implement, check at 1280, 390 and 360, commit.
 
 ### Task 5: Product card and lists
 
@@ -134,59 +134,59 @@ relatedProducts(entries, id, limit, includeMature): {series: string | null; prod
 
 **Interfaces, produces:** `useCatalogList(query: () => CatalogQuery)` returns `{products, count, hiddenMature, hasMore, loading, failed, loadMore}` and renders on the server; `useAddToCart()` returns `{add(variantId, quantity, title), adding}`
 
-- [ ] Tests: status texts per availability ("Pre-order, juni 2027", "3 op voorraad"); the plus button adds one and shows a message; **no plus button without `variant_id`**; the old price is struck through; "Meer producten laden" appends and disappears at the end; a failed load shows a message with retry.
-- [ ] Implement, commit.
+- [x] Tests: status texts per availability ("Pre-order, juni 2027", "3 op voorraad"); the plus button adds one and shows a message; **no plus button without `variant_id`**; the old price is struck through; "Meer producten laden" appends and disappears at the end; a failed load shows a message with retry.
+- [x] Implement, commit.
 
 ### Task 6: Home, categories, pre-orders
 
 **Files:** `pages/index.vue`, `pages/products/index.vue`, `pages/products/[section]/index.vue`, `pages/products/[section]/[sub].vue`, `components/catalog/CategoryPage.vue`, `pages/preorders.vue`; delete the old static category pages; tests `test/nuxt/{home-page,category-page,preorders-page}.test.ts`, `test/e2e/category-pages.test.ts`
 
-- [ ] Tests: home shows twelve series with "Meer", four category tiles, eight products in stock and the next four release months; a category page filters on availability and sort through the URL; every old category URL answers 200 and an unknown one 404; the pre-orders page filters per month and loads the rest of a month; `/products` sends visitors to `/search`.
-- [ ] Implement, commit.
+- [x] Tests: home shows twelve series with "Meer", four category tiles, eight products in stock and the next four release months; a category page filters on availability and sort through the URL; every old category URL answers 200 and an unknown one 404; the pre-orders page filters per month and loads the rest of a month; `/products` sends visitors to `/search`.
+- [x] Implement, commit.
 
 ### Task 7: Search
 
 **Files:** `pages/search/index.vue`, `utils/search.ts`; tests `test/nuxt/search-page.test.ts`, `test/unit/search.test.ts`
 
-- [ ] Tests: filters come from and go to the URL (400 ms debounce, `replace`); **invalid values fall back** (Review 4); a tag that is not a series still shows in the dropdown; the results are in the server's HTML; "Filters wissen" clears all; the filter panel folds on phones.
-- [ ] Implement, commit.
+- [x] Tests: filters come from and go to the URL (400 ms debounce, `replace`); **invalid values fall back** (Review 4); a tag that is not a series still shows in the dropdown; the results are in the server's HTML; "Filters wissen" clears all; the filter panel folds on phones.
+- [x] Implement, commit.
 
 ### Task 8: Product page
 
 **Files:** `pages/product/[id]/index.vue`, `components/product/**`; tests `test/nuxt/product-page.test.ts`
 
-- [ ] Tests: everything the current product test covers (variants, stock limits, pre-order, backorder, JSON-LD, 404) plus: thumbnails switch the photo; the safety block translates known warnings and shows unknown ones as written; related products and "Alles van <serie>" show.
-- [ ] Implement, commit.
+- [x] Tests: everything the current product test covers (variants, stock limits, pre-order, backorder, JSON-LD, 404) plus: thumbnails switch the photo; the safety block translates known warnings and shows unknown ones as written; related products and "Alles van <serie>" show.
+- [x] Implement, commit.
 
 ### Task 9: Cart, checkout, return, order
 
 **Files:** `pages/{cart/index,checkout/index,checkout/return,orders/[id]}.vue`, `components/{cart,order}/**`, `server/utils/cart.ts` (adds product metadata for the pre-order label); tests `test/nuxt/{cart-page,checkout-page,checkout-return-page,order-page}.test.ts`
 
-- [ ] Tests: all behaviour the current tests cover, plus: a pre-order line shows its release date; the quantity stops at the stock; checkout shows the order summary in every step; finished steps are marked; the return page polls and shows each of its four states; an order links to the return form.
-- [ ] Implement, commit.
+- [x] Tests: all behaviour the current tests cover, plus: a pre-order line shows its release date; a quantity Medusa refuses, for example without enough stock, gives a message; checkout shows the order summary in every step; finished steps are marked; the return page polls and shows each of its four states; an order links to the return form.
+- [x] Implement, commit.
 
 ### Task 10: Account, login, support
 
 **Files:** `pages/account/**`, `pages/support/**`; tests `test/nuxt/{account-*,support-*}.test.ts`
 
-- [ ] Tests: the current behaviour, plus: `/support/returns?order=1042` fills in the order number; the order history shows date, status and total.
-- [ ] Implement, commit.
+- [x] Tests: the current behaviour, plus: `/support/returns?order=1042` fills in the order number; the order history shows date, status and total.
+- [x] Implement, commit.
 
 ### Task 11: Finish
 
-- [ ] Remove unused components, composables, translation keys and icon packages; a unit test fails when a key is unused or missing in one of the three languages.
-- [ ] Update `AGENTS.md`, `README.md`, `docs/known-issues.md`; commit the submodule pointer.
-- [ ] `bun run check` passes; Medusa `npm run test:unit` passes.
-- [ ] Walk through the shop against the real local Medusa: search, add, change, check out up to the payment step, order page, sign-in page, support form, all three languages.
-- [ ] Compare every page with its board at 1280 and 390 px, and check for overflow at 360 and 768 px.
+- [x] Remove unused components, composables, translation keys and icon packages; a unit test fails when a key is unused or missing in one of the three languages.
+- [x] Update `AGENTS.md`, `README.md`, `docs/known-issues.md`; commit the submodule pointer.
+- [x] `bun run check` passes; Medusa `npm run test:unit` passes.
+- [x] Walk through the shop against the real local Medusa: search, add, change, check out up to the payment step, order page, sign-in page, support form, all three languages.
+- [x] Compare every page with its board at 1280 and 390 px, and check for overflow at 360 and 768 px.
 
 ### Task 12: Added by the shop owner during the build
 
 **Files:** `medusa/src/utils/free-shipping.ts`, `medusa/src/migration-scripts/free-shipping.ts`, `shared/utils/shipping.ts`, `components/cart/freeShippingBar.vue`, `composables/useMatureChoice.ts`, `server/utils/matureProducts.ts`; tests `medusa/src/utils/__tests__/free-shipping.unit.spec.ts`, `test/unit/shipping.test.ts`, `test/nuxt/{free-shipping-bar,mature-figures}.test.ts`
 
-- [ ] Shipping is free from €100: Medusa gives every shipping option a €0 price from that cart total, once, for the options that exist.
-- [ ] A progress bar in the cart, at checkout and after adding a product says how much more to spend; home, product page and support mention the amount.
-- [ ] Choosing to see mature figures is not saved; only the choice to keep them hidden is. A saved `show` from the old site is ignored.
+- [x] Shipping is free from €100: Medusa gives every shipping option a €0 price from that cart total, once, for the options that exist.
+- [x] A progress bar in the cart, at checkout and after adding a product says how much more to spend; home, product page and support mention the amount.
+- [x] Choosing to see mature figures is not saved; only the choice to keep them hidden is. A saved `show` from the old site is ignored.
 
 ## Going live
 
