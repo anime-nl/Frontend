@@ -1,6 +1,6 @@
 import type {StoreCart} from '@medusajs/types'
 import {CART_ID_COOKIE} from '../../utils/cart'
-import {buildPaymentDescription, buildPaymentMetadata, MOLLIE_PROVIDER_ID} from '../../utils/payment'
+import {buildPaymentDescription, buildPaymentMetadata, buildReturnPath, MOLLIE_PROVIDER_ID} from '../../utils/payment'
 
 /** The subset of a Medusa payment session this route reads. `data` is the Mollie plugin's own response shape, which Medusa does not type. */
 interface PaymentSession {
@@ -11,7 +11,8 @@ interface PaymentSession {
 /**
  * POST /api/checkout/payment-session - starts a Mollie payment session for the cart and returns
  * the hosted checkout URL to redirect the browser to. The body holds the `total` that the visitor agreed to pay: when
- * the cart costs something else by now, for example after a change in another tab, no payment is started.
+ * the cart costs something else by now, for example after a change in another tab, no payment is started. Its `locale` is
+ * the language of the page Mollie sends the visitor back to.
  * @returns The Mollie checkout redirect URL
  */
 export default defineEventHandler(async (event) => {
@@ -20,7 +21,7 @@ export default defineEventHandler(async (event) => {
         throw createError({statusCode: 400, statusMessage: 'No cart'})
     }
 
-    const {total} = (await readBody<{total?: unknown} | undefined>(event)) ?? {}
+    const {total, locale} = (await readBody<{total?: unknown; locale?: unknown} | undefined>(event)) ?? {}
 
     // Medusa itself prices shipping for the whole cart whenever the cart changes, while it is free per shipment.
     // This prices every shipment again, and fails when one has no shipping method.
@@ -68,7 +69,11 @@ export default defineEventHandler(async (event) => {
                 method: 'POST',
                 body: {
                     provider_id: MOLLIE_PROVIDER_ID,
-                    data: {description: buildPaymentDescription(cart), metadata: buildPaymentMetadata(cart)}
+                    data: {
+                        description: buildPaymentDescription(cart),
+                        metadata: buildPaymentMetadata(cart),
+                        return_path: buildReturnPath(locale)
+                    }
                 }
             }
         )

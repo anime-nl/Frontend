@@ -331,7 +331,7 @@ describe('checkout page', () => {
         await vi.waitFor(() =>
             expect(navigateToMock).toHaveBeenCalledWith('https://mollie.example/checkout/abc', {external: true})
         )
-        expect(lastPaymentBody).toEqual({total: 26.75})
+        expect(lastPaymentBody).toEqual({total: 26.75, locale: 'nl'})
     })
 
     it.each([

@@ -109,7 +109,9 @@ To enable it:
 3. Re-seed (`cd medusa && npx medusa exec ./dev/seed.ts`, or reset the dev database per the "Local development environment" section above) so the region picks up `pp_mollie-hosted-checkout_mollie` — or add it to an existing region's `payment_providers` in the Medusa admin.
 4. Pay for a test order in Mollie's sandbox mode and confirm the order and payment appear in the Medusa admin.
 
-The plugin's `package.json` pins its `@medusajs/*` peer dependencies to `2.5.1`, well behind the Medusa version in use — there is an [open upstream issue](https://github.com/variablevic/mollie-payments-medusa/issues/7) reporting a provider-not-found error on 2.7.0 because of it. Verified locally against a throwaway Medusa 2.21.1 instance that the provider still registers correctly and reaches Mollie's real API (see `docs/known-issues.md`), but re-check `GET /store/payment-providers?region_id=<id>` after any Medusa or plugin version bump.
+Locally Mollie cannot reach Medusa, so payments are made without a webhook and the order is created when you come back from Mollie. To test the webhook as well, run a tunnel to port 9000 (such as `ngrok http 9000`) and set its URL as `MEDUSA_PUBLIC_URL` in `.devcontainer/.env`.
+
+The plugin's `package.json` pins its `@medusajs/*` peer dependencies to `2.5.1`, well behind the Medusa version in use. It works anyway: `medusa/src/modules/mollie-payment/__tests__/plugin.unit.spec.ts` runs the real plugin on the installed Medusa, so run Medusa's unit tests after any Medusa or plugin version bump.
 
 ### Order confirmation and order page
 

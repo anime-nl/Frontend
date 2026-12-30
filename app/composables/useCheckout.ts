@@ -7,6 +7,8 @@ import type {ShipmentOptions} from '#shared/utils/shippingPlan'
  * @returns The checkout action methods
  */
 export function useCheckout() {
+    const {locale} = useI18n()
+
     /**
      * Validates and sets the cart's email and address.
      * @param address Address to set
@@ -34,14 +36,14 @@ export function useCheckout() {
     }
 
     /**
-     * Creates a Mollie payment session for the cart.
+     * Creates a Mollie payment session for the cart. Mollie sends the customer back to the page in their own language.
      * @param total The total the customer sees. The server refuses when the cart costs something else by now
      * @returns The URL to redirect the customer to for payment
      */
     async function startPayment(total: number): Promise<string> {
         const {redirect_url} = await $fetch<{redirect_url: string}>('/api/checkout/payment-session', {
             method: 'POST',
-            body: {total}
+            body: {total, locale: locale.value}
         })
         return redirect_url
     }

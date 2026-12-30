@@ -10,10 +10,9 @@ interface PlacedOrder {
 const FINAL_FAILED_MOLLIE_STATUSES = ['failed', 'canceled', 'expired']
 
 /**
- * Reads the Mollie payment status out of the error Medusa returns when the Mollie plugin rejects an
- * unpaid payment during cart completion. The plugin throws "Payment is not authorized: current status
- * is <status>" and offers no other way to learn the status, so this is the only signal available
- * without giving the Nuxt server its own Mollie API key.
+ * Reads the Mollie payment status out of the error Medusa returns for a cart that has not been paid. Our own Mollie
+ * provider writes it: "Payment is not authorized: current status is <status>", see `sharePayment` in
+ * medusa/src/modules/mollie-payment/service.ts.
  * @param error Error thrown by the Medusa request
  * @returns The Mollie status named in the error message, or undefined if the message has none
  */

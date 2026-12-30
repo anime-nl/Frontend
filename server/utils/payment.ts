@@ -1,10 +1,18 @@
 import type {StoreCart} from '@medusajs/types'
+import {DEFAULT_LOCALE, isSupportedLocale} from '#shared/utils/i18n'
 
-/** The provider id Medusa registers @variablevic/mollie-payments-medusa's hosted-checkout service under (module id `mollie` + provider identifier `mollie-hosted-checkout`, verified against a running dev Medusa; see docs/known-issues.md). */
+/** The provider id Medusa registers @variablevic/mollie-payments-medusa's hosted-checkout service under (module id `mollie` + provider identifier `mollie-hosted-checkout`). */
 export const MOLLIE_PROVIDER_ID = 'pp_mollie-hosted-checkout_mollie'
 
 /** Mollie rejects payment metadata larger than 1 kB, so we stay a little below it. */
 const MAX_METADATA_BYTES = 1000
+
+/**
+ * @param locale - The language the customer reads the website in
+ * @returns The path of the page to come back to after paying, the Dutch one for a language the website does not have
+ */
+export const buildReturnPath = (locale: unknown) =>
+    isSupportedLocale(locale) && locale !== DEFAULT_LOCALE ? `/${locale}/checkout/return` : '/checkout/return'
 
 /**
  * Builds the text Mollie shows the customer for a payment. The order does not exist yet while paying,
