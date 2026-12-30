@@ -21,18 +21,12 @@ Format: **title** (where): what is wrong. Mark anything not yet reproduced as _u
 
 - **The Mollie payment-return flow always lands the customer on the unprefixed (Dutch) page, regardless of their chosen locale** (`server/api/checkout/payment-session.post.ts`, `medusa/medusa-config.ts`): the redirect URL Mollie sends the customer back to is `this.options_.redirectUrl` inside `@variablevic/mollie-payments-medusa`'s `initiatePayment` (`mollie-base.js:109`) — a single static value, read from the plugin's own config options (`redirectUrl: process.env.MOLLIE_REDIRECT_URL` in `medusa-config.ts`), never from any per-request `context`/`data` our `payment-session.post.ts` could pass when creating the session. The plugin does read a per-request `redirectUrl` from `input.data` (`mollie-base.js:355`), but only inside `updatePayment`, a different code path Medusa's standard checkout flow never calls. Unlike the OAuth callback fix above, there is no cookie-based workaround possible here: the return page is server-rendered fresh, so by the time it loads there is no client-side "locale from before" to read back from — only whatever the URL itself encodes. Fixing this for real needs forking the plugin so `initiatePayment` accepts a per-session `redirectUrl` override (the same "Step B scope" already deferred for the plugin's pending-vs-failed status issue above), or confirming Mollie's own API allows updating `redirectUrl` on an already-created, not-yet-paid payment (unverified — no live Mollie/Medusa backend available in this environment to test either approach).
 
-- **Pre-order dates in the admin card and the emails follow the date at the time of the order** (`medusa/src/utils/shipments/orders.ts`): when a release is postponed, orders that were already placed keep saying the old date.
-
-The next five are planned in [the plugin plan](superpowers/plans/2026-12-30-split-shipping-plugins.md):
-
-- **The PostNL plugin reads every order total as €0** (`postnl`, `src/postnl/order-loader.ts`): parcels above €40 do not start with insurance, and "Order total" insures €0. Reproduced locally with 0.1.2, not checked in the live shop.
-- **An order with letterbox and parcel products cannot be fulfilled** (`postnl`, `src/postnl/medusa-shipper.ts`): Medusa refuses it because the shipping profiles differ, after the label was bought.
-- **An order that waits for a pre-order can be shipped without a warning** (`postnl`): stock then goes below zero.
-- **An item on backorder without a release date counts as in stock** (`medusa/src/utils/shipments/cart.ts`): the cart offers no split and promises 2 to 3 business days.
-- **Finance counts the fixed payment fee per order, and real shipping costs only for orders of the last 30 days** (`finance`, `src/finance/sales/`): a split order is paid once, and a pre-order often ships later than that.
-
 ## Fixed
 
+- **An item on backorder without a release date counted as in stock** (`medusa/src/utils/shipments/cart.ts`): the cart offered no split and promised 2 to 3 business days. It now ships last, "once everything is in stock".
+- **Orders kept the old date when a pre-order moved** (`medusa/src/jobs/release-dates.ts`): a daily job now updates open orders and emails the customer.
+- **The PostNL plugin read every order total as €0**, **refused orders with letterbox and parcel products after buying the label**, and **shipped waiting orders without a warning** (`postnl`, branch `split-shipping`, not released yet).
+- **Finance counted the fixed payment fee per order, and real shipping costs only for orders of the last 30 days** (`finance`, branch `split-shipping`, not released yet).
 - **A cart with both letterbox and parcel products was paid but never became an order** (`medusa`, completing a cart): Medusa refused it afterwards, because the parcel method does not match the letterbox profile. Our own `/complete-shipments` accepts it.
 - **Refunding a part of a Mollie payment refunded all of it** (`@variablevic/mollie-payments-medusa`): our provider in `medusa/src/modules/mollie-payment` refunds the amount that was asked.
 - **The price, stock and sale filters got slower as the catalog grew** (`server/utils/filteredProducts.ts`, removed): every filtered request read the price or stock of every matching product. Medusa now has its own `/store/catalog/*` routes, which filter and sort a list of all products that is rebuilt at most once a minute.

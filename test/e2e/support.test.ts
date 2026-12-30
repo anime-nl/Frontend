@@ -114,6 +114,15 @@ describe('POST /api/support', () => {
         expect(smtp.messages[0]!.raw).toContain('Subject: [Retourneren en terugbetalen]')
     })
 
+    it('sends an HTML version in the look of the shop, with the text of the visitor escaped', async () => {
+        await postSupport({...validRequest, message: '<b>Please</b> help'})
+
+        const mail = decodeMimeMessage(smtp.messages[0]!.raw)
+        expect(mail).toContain('Content-Type: text/html')
+        expect(mail).toContain('/logo-email.png"')
+        expect(mail).toContain('&lt;b&gt;Please&lt;/b&gt; help')
+    })
+
     it('accepts a payments request without an order number', async () => {
         const response = await postSupport({
             ...validRequest,

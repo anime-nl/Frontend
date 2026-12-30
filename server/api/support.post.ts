@@ -1,7 +1,8 @@
 import nodemailer from 'nodemailer'
-import {findSupportTopic, normalizeSupportRequest, validateSupportRequest} from '#shared/utils/support'
-import {DEFAULT_LOCALE, isSupportedLocale, translate} from '#shared/utils/i18n'
+import {normalizeSupportRequest, validateSupportRequest} from '#shared/utils/support'
+import {DEFAULT_LOCALE, isSupportedLocale} from '#shared/utils/i18n'
 import {isRateLimited} from '../utils/rateLimit'
+import {renderSupportEmail} from '../utils/supportEmail'
 
 const SUPPORT_RATE_LIMIT = {limit: 5, windowMs: 10 * 60 * 1000}
 
@@ -27,24 +28,9 @@ export default defineEventHandler(async (event) => {
     }
 
     const config = useRuntimeConfig(event)
-    const topic = findSupportTopic(body.topic)!
     const requestedLocale = getRequestHeader(event, 'x-site-locale')
     const locale = isSupportedLocale(requestedLocale) ? requestedLocale : DEFAULT_LOCALE
-    const topicTitle = translate(locale, `support.topics.${topic.slug}.title`)
-    const reasonText = translate(locale, `support.topics.${topic.slug}.reasons.${body.reason}`)
-    const orderPrefix = body.orderNumber
-        ? `${translate(locale, 'support.email.subjectOrderPrefix', {orderNumber: body.orderNumber})} - `
-        : ''
-    const subject = `[${topicTitle}] ${orderPrefix}${reasonText}`
-    const text = [
-        `${translate(locale, 'support.email.topicLabel')} ${topicTitle}`,
-        `${translate(locale, 'support.email.reasonLabel')} ${reasonText}`,
-        `${translate(locale, 'support.email.orderNumberLabel')} ${body.orderNumber || '-'}`,
-        `${translate(locale, 'support.email.nameLabel')} ${body.name}`,
-        `${translate(locale, 'support.email.emailLabel')} ${body.email}`,
-        '',
-        body.message
-    ].join('\n')
+    const {subject, html, text} = renderSupportEmail(body, locale, getSiteConfig(event).url)
 
     if (!config.smtpHost) {
         if (import.meta.dev) {
@@ -67,6 +53,7 @@ export default defineEventHandler(async (event) => {
             to: config.public.supportEmail,
             replyTo: {name: body.name.replace(/["<>]/g, ''), address: body.email},
             subject,
+            html,
             text
         })
     } catch (error) {

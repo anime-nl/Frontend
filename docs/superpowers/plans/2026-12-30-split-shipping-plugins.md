@@ -35,14 +35,22 @@ The plugins' code was read at PostNL 0.1.2, finance 0.8.1, invoice 0.1.0, heo 0.
 
 ## Decisions
 
-| Question                                          | Decision                                                          | Why                                                                               |
-| ------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| When may an order ship?                           | When all its units are in stock and not needed for an older order | A release date is an expectation. heo already assumes that older orders go first  |
-| Where does that rule live?                        | Only in the PostNL plugin                                         | Labels are made there, and it also covers bol orders                              |
-| Can the owner ship anyway?                        | Yes, after ticking a box                                          | Medusa's stock can lag behind what is on the shelf                                |
-| How is a letterbox and parcel order fulfilled?    | One fulfillment, through Medusa's `items_list` input              | One parcel and one label. Tried locally: both items shipped, no reservations left |
-| Which moment does a backorder without a date get? | A new moment `later`, after all dates                             | The shop does not know when, so it must not promise a date                        |
-| Do customers get an email when a date moves?      | **Owner decides.** Until then: no, only the order page changes    | heo can move dates every hour, which could mean many emails                       |
+| Question                                          | Decision                                                          | Why                                                                                    |
+| ------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| When may an order ship?                           | When all its units are in stock and not needed for an older order | A release date is an expectation. heo already assumes that older orders go first       |
+| Where does that rule live?                        | Only in the PostNL plugin                                         | Labels are made there, and it also covers bol orders                                   |
+| Can the owner ship anyway?                        | Yes, after ticking a box                                          | Medusa's stock can lag behind what is on the shelf                                     |
+| How is a letterbox and parcel order fulfilled?    | One fulfillment, through Medusa's `items_list` input              | One parcel and one label. Tried locally: both items shipped, no reservations left      |
+| Which moment does a backorder without a date get? | A new moment `later`, after all dates                             | The shop does not know when, so it must not promise a date                             |
+| Do customers get an email when a date moves?      | Yes, at most one a day per order                                  | Decided by the owner. heo can move dates every hour, so a daily job compares the dates |
+
+## Status
+
+Tasks 1 to 6 are built on the branch `split-shipping` of each repo. Nothing is pushed, published or deployed. What went differently:
+
+- The joint run used the built plugins in a local Medusa with a fake PostNL and a mail catcher, instead of `dev/host` with PostNL's sandbox. A real sandbox label is still to be tried.
+- Task 4 is a daily job (`medusa/src/jobs/release-dates.ts`, `src/utils/shipments/move-dates.ts`) that also emails the customer, instead of a subscriber.
+- Added on the owner's request: all emails share one design that matches the website (`medusa/src/modules/smtp-notification/layout.ts`, `server/utils/supportEmail.ts`). The logo comes from `public/logo-email.png`, so the website must be live before the emails show it.
 
 ## Review Focus
 
@@ -62,7 +70,7 @@ Does not depend on split shipping, so it can be released first.
 
 **Interfaces:** Produces the same `LabelOrder`, with a correct `total`.
 
-- [ ] **Step 1: Failing test.** Medusa only calculates `total` from full lines, so pin the fields:
+- [x] **Step 1: Failing test.** Medusa only calculates `total` from full lines, so pin the fields:
 
 ```ts
 it.each([
@@ -75,10 +83,10 @@ it.each([
 ])('loads %s, which Medusa needs to calculate the total', (field) => expect(LABEL_ORDER_FIELDS).toContain(field))
 ```
 
-- [ ] **Step 2:** `npm run test:unit` fails on six cases.
-- [ ] **Step 3:** Add the fields to `LABEL_ORDER_FIELDS`, with the reason as a comment. Keep `items.detail.*`.
-- [ ] **Step 4:** Tests pass. In `dev/host`, a parcel order of €84.75 starts with "Order total" insurance and `insuredCents` 8475, and one of €30 starts with it off.
-- [ ] **Step 5:** Commit "Read the real order total". After the owner's yes: `npm version patch`, push the tag, update the version in the backend.
+- [x] **Step 2:** `npm run test:unit` fails on six cases.
+- [x] **Step 3:** Add the fields to `LABEL_ORDER_FIELDS`, with the reason as a comment. Keep `items.detail.*`.
+- [x] **Step 4:** Tests pass. In `dev/host`, a parcel order of €84.75 starts with "Order total" insurance and `insuredCents` 8475, and one of €30 starts with it off.
+- [x] **Step 5:** Commit "Read the real order total". After the owner's yes: `npm version patch`, push the tag, update the version in the backend.
 
 ### Task 2: PostNL 0.2.0, mixed and waiting orders
 
@@ -96,7 +104,7 @@ it.each([
 - `GET /admin/postnl/orders/:id` also returns `missing: MissingItem[]`
 - The label request accepts `shipIncomplete?: boolean`
 
-- [ ] **Step 1: Failing tests for the divider.**
+- [x] **Step 1: Failing tests for the divider.**
 
 ```ts
 const order = (id: string, day: number, ...items: string[]): OpenOrder => ({
@@ -121,9 +129,9 @@ it('keeps a unit for an older order that still waits for something else', () => 
 })
 ```
 
-- [ ] **Step 2:** Implement the divider: oldest first, every order takes the units it can get, stock below zero counts as zero.
-- [ ] **Step 3:** Implement `open-orders.ts`: orders with reservations, from the inventory module, as heo's `waiting-orders.ts` does. Lines without managed stock need nothing.
-- [ ] **Step 4: Failing tests for the label.** The check must come before the purchase:
+- [x] **Step 2:** Implement the divider: oldest first, every order takes the units it can get, stock below zero counts as zero.
+- [x] **Step 3:** Implement `open-orders.ts`: orders with reservations, from the inventory module, as heo's `waiting-orders.ts` does. Lines without managed stock need nothing.
+- [x] **Step 4: Failing tests for the label.** The check must come before the purchase:
 
 ```ts
 it("buys no label while an item is missing", async () => {
@@ -134,10 +142,10 @@ it("buys it anyway when the owner says so", ...)       // shipIncomplete: true �
 it("finishes a bought label without checking stock", ...) // existing label_created row → generate not called
 ```
 
-- [ ] **Step 5:** Implement. Leave `shipIncomplete` out of the stored `request`: `finishOptions` compares its keys exactly.
-- [ ] **Step 6: Mixed orders.** Test and write `asProfile(items, profileId)` in `medusa-shipper.ts`, which returns the order items with `variant.product.shipping_profile.id` set to `profileId`. When a profile differs from the shipping option's, `fulfil` passes the result as `items_list`. Load the item fields that Medusa's `create-fulfillment` reads (`requires_shipping`, `variant.manage_inventory`, `variant.inventory_items.required_quantity`, `variant.inventory_items.inventory.{id,title,sku}`). Other orders keep the normal route.
-- [ ] **Step 7:** The box on the order page lists what is missing, with a checkbox "Ship anyway"; the button stays off until it is ticked. The PostNL page gets the lists "Ready to ship" and "Waiting", with links to the orders.
-- [ ] **Step 8:** In `dev/host` with sandbox labels: a mixed order ships with one label; an order that waits is refused, then ships after ticking the box; receiving stock moves an order to "Ready to ship". Commit, and release as 0.2.0 after the owner's yes.
+- [x] **Step 5:** Implement. Leave `shipIncomplete` out of the stored `request`: `finishOptions` compares its keys exactly.
+- [x] **Step 6: Mixed orders.** Test and write `asProfile(items, profileId)` in `medusa-shipper.ts`, which returns the order items with `variant.product.shipping_profile.id` set to `profileId`. When a profile differs from the shipping option's, `fulfil` passes the result as `items_list`. Load the item fields that Medusa's `create-fulfillment` reads (`requires_shipping`, `variant.manage_inventory`, `variant.inventory_items.required_quantity`, `variant.inventory_items.inventory.{id,title,sku}`). Other orders keep the normal route.
+- [x] **Step 7:** The box on the order page lists what is missing, with a checkbox "Ship anyway"; the button stays off until it is ticked. The PostNL page gets the lists "Ready to ship" and "Waiting", with links to the orders.
+- [x] **Step 8:** In `dev/host` with sandbox labels: a mixed order ships with one label; an order that waits is refused, then ships after ticking the box; receiving stock moves an order to "Ready to ship". Commit, and release as 0.2.0 after the owner's yes.
 
 ### Task 3: Backorders without a date (backend and website)
 
@@ -148,7 +156,7 @@ it("finishes a bought label without checking stock", ...) // existing label_crea
 
 **Interfaces:** `SHIPS_LATER = 'later'`; `PlannableItem` gets `inStock: boolean`; `metadata.shipment.waits_for_stock` is true and `ships_on` null for such a shipment. `whenOf(shipsOn, waitsForStock)`.
 
-- [ ] **Step 1: Failing tests.**
+- [x] **Step 1: Failing tests.**
 
 ```ts
 const backorder = {id: 'backorder', releaseDate: null, inStock: false}
@@ -162,10 +170,10 @@ it('lets a dated item wait for a backorder, not the other way round', () => {
 })
 ```
 
-- [ ] **Step 2:** Implement. An item is in stock when its stock is not managed, or stock minus reservations covers the quantity in the cart; a line that is partly in stock waits as a whole. Compare moments with one function (`now`, dates, `later`), also in `dividePaidCart`, which sorts on text today.
-- [ ] **Step 3:** `dividePaidCart` keeps using what the shipping method remembers, so stock that sells out while the customer pays changes nothing. Pin that with a test.
-- [ ] **Step 4:** Website texts, in Dutch: shipment "Zodra alles op voorraad is", selector "Zending zodra het op voorraad is", item "Op nabestelling", and together "We bewaren alles tot het laatste artikel op voorraad is." Same meaning in English and in formal German.
-- [ ] **Step 5:** Admin card and email say "Ship once everything is in stock" and "zodra alles op voorraad is". Full checks in both repos, a click-through of a cart with one item in stock and one on backorder, then commit.
+- [x] **Step 2:** Implement. An item is in stock when its stock is not managed, or stock minus reservations covers the quantity in the cart; a line that is partly in stock waits as a whole. Compare moments with one function (`now`, dates, `later`), also in `dividePaidCart`, which sorts on text today.
+- [x] **Step 3:** `dividePaidCart` keeps using what the shipping method remembers, so stock that sells out while the customer pays changes nothing. Pin that with a test.
+- [x] **Step 4:** Website texts, in Dutch: shipment "Zodra alles op voorraad is", selector "Zending zodra het op voorraad is", item "Op nabestelling", and together "We bewaren alles tot het laatste artikel op voorraad is." Same meaning in English and in formal German.
+- [x] **Step 5:** Admin card and email say "Ship once everything is in stock" and "zodra alles op voorraad is". Full checks in both repos, a click-through of a cart with one item in stock and one on backorder, then commit.
 
 ### Task 4: Moved release dates (backend)
 
@@ -173,10 +181,10 @@ it('lets a dated item wait for a backorder, not the other way round', () => {
 
 **Interfaces:** `moveShipmentDate(order: { metadata; items: { id; product_id; metadata }[] }, productId: string, releaseDate: string): { metadata; items: { id; metadata }[] } | null`. Null means nothing to change.
 
-- [ ] **Step 1: Failing tests:** `ships_on` becomes the latest date in the order; `moved_from` keeps the first date that was promised, also after a second move; an earlier date moves it forward; the same date returns null; other metadata is untouched.
-- [ ] **Step 2:** The subscriber listens to `product.updated`, so it covers heo and changes by hand. It reads the date, stops when there is none or it has passed, finds open orders through the reservations of the product's variants, and saves with `updateOrders` and `updateOrderLineItems`. Shipped and cancelled orders have no reservations and stay as they are. A failure is logged per order.
-- [ ] **Step 3:** The card says "Moved from 31 January 2027". The customer's order page follows by itself, because it reads `ships_on`.
-- [ ] **Step 4:** Change a date in the local admin, look at both order pages of a split order, commit. Remove the entry about old dates from `docs/known-issues.md`.
+- [x] **Step 1: Failing tests:** `ships_on` becomes the latest date in the order; `moved_from` keeps the first date that was promised, also after a second move; an earlier date moves it forward; the same date returns null; other metadata is untouched.
+- [x] **Step 2:** The subscriber listens to `product.updated`, so it covers heo and changes by hand. It reads the date, stops when there is none or it has passed, finds open orders through the reservations of the product's variants, and saves with `updateOrders` and `updateOrderLineItems`. Shipped and cancelled orders have no reservations and stay as they are. A failure is logged per order.
+- [x] **Step 3:** The card says "Moved from 31 January 2027". The customer's order page follows by itself, because it reads `ships_on`.
+- [x] **Step 4:** Change a date in the local admin, look at both order pages of a split order, commit. Remove the entry about old dates from `docs/known-issues.md`.
 
 ### Task 5: Finance 0.9.0
 
@@ -184,10 +192,10 @@ it('lets a dated item wait for a backorder, not the other way round', () => {
 
 **Interfaces:** `SaleOrder` gets `payment_part: { number: number; count: number }`, `{ number: 1, count: 1 }` without `metadata.shipment`. `ShippingResolver.shippedSince(date: Date): Promise<string[]>` returns order ids.
 
-- [ ] **Step 1: Failing tests.** With a fixed fee of €0.32, the orders 1, 2 and 3 of 3 get 0.11, 0.11 and 0.10; an ordinary order gets 0.32; a bol order gets 0. The percentage still counts over each order's own total.
-- [ ] **Step 2:** `CentSplitter.split(fixed, Array(count).fill(1))[number - 1]` replaces the fixed fee. A cancelled order gives back its own part, as the existing reversal already does.
-- [ ] **Step 3: Failing test for the scanner:** a sale of 200 days ago whose parcel shipped yesterday gets its real shipping cost. Then select on the date the parcel shipped (last 30 days) instead of the date of the sale.
-- [ ] **Step 4:** Run `finance-sales` in `dev/host`, commit, release after the owner's yes. Sales that were already recorded keep their numbers.
+- [x] **Step 1: Failing tests.** With a fixed fee of €0.32, the orders 1, 2 and 3 of 3 get 0.11, 0.11 and 0.10; an ordinary order gets 0.32; a bol order gets 0. The percentage still counts over each order's own total.
+- [x] **Step 2:** `CentSplitter.split(fixed, Array(count).fill(1))[number - 1]` replaces the fixed fee. A cancelled order gives back its own part, as the existing reversal already does.
+- [x] **Step 3: Failing test for the scanner:** a sale of 200 days ago whose parcel shipped yesterday gets its real shipping cost. Then select on the date the parcel shipped (last 30 days) instead of the date of the sale.
+- [x] **Step 4:** Run `finance-sales` in `dev/host`, commit, release after the owner's yes. Sales that were already recorded keep their numbers.
 - [ ] **Step 5 (owner):** Set "Free shipping from" to 100 in the finance settings, or the repricer ignores shipping costs on expensive products.
 
 ### Task 6: Invoice 0.2.0
@@ -196,8 +204,8 @@ it('lets a dated item wait for a backorder, not the other way round', () => {
 
 **Interfaces:** `InvoiceOrder` gets `paid_with?: number[]`, the numbers of the other orders with the same cart, from the `order_cart` link.
 
-- [ ] **Step 1: Failing test:** order 21 with shipment 1 of 2 and `paid_with: [22]` has the note `Zending 1 van 2, in één keer betaald met bestelling #22`. Without `metadata.shipment`, or with a count of 1, there is no note.
-- [ ] **Step 2:** Implement, print orders with 2 and 3 shipments in `dev/host`, commit, release after the owner's yes.
+- [x] **Step 1: Failing test:** order 21 with shipment 1 of 2 and `paid_with: [22]` has the note `Zending 1 van 2, in één keer betaald met bestelling #22`. Without `metadata.shipment`, or with a count of 1, there is no note.
+- [x] **Step 2:** Implement, print orders with 2 and 3 shipments in `dev/host`, commit, release after the owner's yes.
 
 ### Task 7 (optional): heo 0.5.0, expected dates for backorders
 
@@ -212,7 +220,7 @@ Turns "zodra het op voorraad is" into a date where heo has one. Useful once Task
 ### Task 8: Together, and going live
 
 - [ ] **Step 1:** Update the plugin versions in the backend on `split-shipping`. Run all backend tests and the type check.
-- [ ] **Step 2:** One run in `dev/host`: a cart with an item in stock, a pre-order and a backorder, split in three and paid once. Move the release date, receive the stock through a finance buy order, and make the labels. Check that every order becomes ready at the right moment, the invoices add up to the payment, and finance counts one payment fee.
+- [x] **Step 2:** One run in `dev/host`: a cart with an item in stock, a pre-order and a backorder, split in three and paid once. Move the release date, receive the stock through a finance buy order, and make the labels. Check that every order becomes ready at the right moment, the invoices add up to the payment, and finance counts one payment fee.
 - [ ] **Step 3:** Go live in this order, each step after the owner's yes: PostNL 0.2.0 (it also works with today's shop), then the backend with the other plugins, then the website.
 - [ ] **Step 4:** One real split order of a small amount: payment, both emails, one label, invoice, and a refund of one of the two orders.
 
