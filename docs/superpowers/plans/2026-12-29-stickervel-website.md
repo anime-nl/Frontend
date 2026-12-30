@@ -4,7 +4,7 @@
 
 **Goal:** Rebuild the AnimeNL storefront from scratch in the chosen "Stickervel" design, on catalog routes in Medusa that can filter, sort and group the whole catalog.
 
-**Architecture:** Medusa gets four `/store/catalog/*` routes that answer from one in-memory index of the catalog (prices and stock through Medusa's own modules, rebuilt at most once a minute). Nitro forwards them to the browser as `/api/catalog/*` and adds the visitor's mature choice from the cookie. The Nuxt app is rebuilt page by page on themed Nuxt UI components; cart, checkout, auth, order links, support mail and i18n keep their server code and URLs.
+**Architecture:** Medusa gets four `/store/catalog/*` routes that answer from one in-memory index of the catalog (prices and stock through Medusa's own modules, rebuilt at most once a minute). Nitro forwards them to the browser as `/api/catalog/*` and passes on whether the visitor asked for mature figures. The Nuxt app is rebuilt page by page on themed Nuxt UI components; cart, checkout, auth, order links, support mail and i18n keep their server code and URLs.
 
 **Tech Stack:** Nuxt 4, Nuxt UI 4, Tailwind 4, @nuxtjs/i18n, Medusa 2.12.6, Vitest, Jest (Medusa).
 
@@ -116,7 +116,7 @@ relatedProducts(entries, id, limit, includeMature): {series: string | null; prod
 
 **Interfaces, produces:** `fetchCatalog<T>(event, path, query): Promise<T>`; `/api/catalog/products` takes `section` handles (`category=figures|nendoroids`) and turns them into Medusa's `type` or `category`; `shopSections: ShopSection[]` with `{slug, type, labelKey, inMenu, children: {slug, category, labelKey}[]}`; `findShopCategory(slug)`; `describeSafety(metadata): {warnings: {key: string; params?: object; text?: string}[]; manufacturers: string[]; distributors: string[]} | null`; `formatReleaseMonth('2027-06', 'nl-NL')` is `juni 2027`
 
-- [ ] Tests: `include_mature` is only sent with the cookie `show` and **cannot be set from the URL** (Review 2); unknown params are dropped; a Medusa failure answers 502 without details; the sitemap holds products, categories and `/preorders` per locale without mature figures.
+- [ ] Tests: `include_mature` is only sent when the page asks for it with `mature=true` (see Task 12) and **unknown params are not passed on** (Review 2); unknown params are dropped; a Medusa failure answers 502 without details; the sitemap holds products, categories and `/preorders` per locale without mature figures.
 - [ ] Implement, delete the replaced routes and their tests, commit.
 
 ### Task 4: Theme, header, footer, page parts
@@ -180,7 +180,15 @@ relatedProducts(entries, id, limit, includeMature): {series: string | null; prod
 - [ ] Walk through the shop against the real local Medusa: search, add, change, check out up to the payment step, order page, sign-in page, support form, all three languages.
 - [ ] Compare every page with its board at 1280 and 390 px, and check for overflow at 360 and 768 px.
 
+### Task 12: Added by the shop owner during the build
+
+**Files:** `medusa/src/utils/free-shipping.ts`, `medusa/src/migration-scripts/free-shipping.ts`, `shared/utils/shipping.ts`, `components/cart/freeShippingBar.vue`, `composables/useMatureChoice.ts`, `server/utils/matureProducts.ts`; tests `medusa/src/utils/__tests__/free-shipping.unit.spec.ts`, `test/unit/shipping.test.ts`, `test/nuxt/{free-shipping-bar,mature-figures}.test.ts`
+
+- [ ] Shipping is free from €100: Medusa gives every shipping option a €0 price from that cart total, once, for the options that exist.
+- [ ] A progress bar in the cart, at checkout and after adding a product says how much more to spend; home, product page and support mention the amount.
+- [ ] Choosing to see mature figures is not saved; only the choice to keep them hidden is. A saved `show` from the old site is ignored.
+
 ## Going live
 
-1. Deploy the Medusa branch first: the new site needs `/store/catalog/*`; the old site ignores it.
+1. Deploy the Medusa branch first: the new site needs `/store/catalog/*`; the old site ignores it. Its `medusa db:migrate` also makes shipping free from €100, which applies to the old site right away.
 2. Then deploy the website. No new environment variables.

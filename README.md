@@ -123,9 +123,20 @@ After paying, `/checkout/return` completes the cart (asking again every few seco
 
 A product with the tag `Mature` (Medusa admin, capitals do not matter) stays hidden until a visitor says they want to see mature figures. No deploy is needed; a change shows within a minute.
 
-- The server leaves hidden products out of every list, the homepage and search (`server/utils/matureProducts.ts`). They are never in the sitemap.
+- Medusa's catalog routes leave them out of every list, the homepage and search, and only say how many were left out. They are never in the sitemap.
 - A list that hides something asks the question above it, and a direct link to a hidden product asks it first. The search filters have a switch to change the choice.
-- The choice is in the cookie `mature-figures` (`show` or `hide`) for a year. It is a preference, not an age check.
+- Choosing to see them is not saved: they are hidden again after the page is reloaded. Only the choice to keep them hidden is saved, for a year, in the cookie `mature-figures`, so the question is not asked again. It is a preference, not an age check.
+
+### Product lists
+
+The website needs the `/store/catalog/*` routes of the Medusa repo (`medusa/src/api/store/catalog`), so deploy Medusa first when they change. They answer from a list of all products that is rebuilt at most once a minute, so a change in the admin shows up within a minute.
+
+### Free shipping
+
+Shipping is free from €100 (items including VAT, after discounts). Medusa applies it: each shipping option has an extra price of €0 with the rule "cart total of at least 100".
+
+- `medusa db:migrate` adds that price once to the shipping options that exist (`medusa/src/migration-scripts/free-shipping.ts`), except return options. Add it by hand to an option created later, under the option's conditional prices in the Medusa admin.
+- The website shows the amount and a progress bar in the cart and at checkout. That amount is `FREE_SHIPPING_FROM` in `shared/utils/shipping.ts`; change it together with the prices in Medusa.
 
 ### Pre-orders
 
