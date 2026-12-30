@@ -187,7 +187,7 @@ describe('checkout return page', () => {
         it('keeps the pending message and tells the customer an email follows after giving up', async () => {
             wrapper = await mountSuspended(CheckoutReturnPage)
 
-            await vi.waitFor(() => expect(wrapper!.text()).toContain('e-mail'))
+            await vi.waitFor(() => expect(wrapper!.text()).toContain('Het duurt langer dan verwacht'))
             expect(wrapper!.text()).not.toContain('mislukt')
             expect(completeCallCount).toBe(21)
             expect(cartFetchCount).toBe(1)

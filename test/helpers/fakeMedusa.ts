@@ -1,5 +1,6 @@
 import {createServer} from 'node:http'
 import type {AddressInfo} from 'node:net'
+import {catalogProduct} from '../fixtures/catalogProduct'
 
 export interface FakeMedusaProduct {
     id: string
@@ -9,8 +10,15 @@ export interface FakeMedusaProduct {
 }
 
 /**
- * Starts a small stand-in for Medusa's store API, for tests that render real product pages. It supports the
- * filters the shop uses to find mature figures: products by id and tag, and tags by part of their name.
+ * @param product A product in the store
+ * @returns The same product as the catalog routes list it
+ */
+const toCatalogProduct = ({id, title, thumbnail}: FakeMedusaProduct) =>
+    catalogProduct({id, title, thumbnail, type: 'Figures', series: null})
+
+/**
+ * Starts a small stand-in for Medusa's store API, for tests that render real product pages. Like the real one, its
+ * catalog routes leave out products tagged "Mature" unless asked for them.
  * @param catalog The products in the store
  * @returns The server's base URL, as MEDUSA_SERVER_URL expects it, and a function to stop it
  */
@@ -23,7 +31,20 @@ export async function startFakeMedusa(catalog: FakeMedusaProduct[]) {
         const all = (name: string) =>
             [...searchParams].filter(([key]) => key === name || key.startsWith(`${name}[`)).map(([, value]) => value)
 
-        if (path === 'regions') return {regions: [{id: 'reg_nl', currency_code: 'eur'}]}
+        if (path === 'regions') {
+            return {regions: [{id: 'reg_nl', currency_code: 'eur', countries: [{iso_2: 'nl'}]}]}
+        }
+        if (path.startsWith('catalog/')) {
+            const mature = catalog.filter((product) => product.tags.some(({value}) => value === 'Mature'))
+            const withMature = searchParams.get('include_mature') === 'true'
+            const shown = catalog.filter((product) => withMature || !mature.includes(product)).map(toCatalogProduct)
+            const hidden_mature = withMature ? 0 : mature.length
+
+            if (path === 'catalog/products') return {products: shown, count: shown.length, offset: 0, hidden_mature}
+            if (path === 'catalog/preorders') return {months: [], hidden_mature}
+            if (path === 'catalog/series') return {series: []}
+            return {products: shown, series: null}
+        }
         if (path === 'product-types') return {product_types: [{id: 'ptyp_figures', value: 'Figures'}]}
         if (path === 'product-categories') return {product_categories: []}
         if (path === 'collections') return {collections: []}

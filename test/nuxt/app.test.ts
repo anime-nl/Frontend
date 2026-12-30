@@ -17,16 +17,18 @@ afterEach(() => {
 })
 
 describe('app', () => {
-    it('shows the navbar and the under-construction banner', async () => {
+    it('shows the header and footer around the page', async () => {
         wrapper = await mountSuspended(App, {attachTo: document.body, route: '/'})
 
-        expect(wrapper.find('a[href="/support"]').exists()).toBe(true)
-        expect(wrapper.text()).toContain('nog in ontwikkeling')
+        expect(wrapper.find('header a[href="/support"]').exists()).toBe(true)
+        expect(wrapper.find('footer a[href="/support/orders"]').exists()).toBe(true)
     })
 
-    it('does not show a payment issues banner', async () => {
+    it('starts with a link to skip the menu', async () => {
         wrapper = await mountSuspended(App, {attachTo: document.body, route: '/'})
 
-        expect(wrapper.text()).not.toContain('betaalsystemen')
+        const target = wrapper.find('a').attributes('href')!
+        expect(wrapper.find('a').text()).toBe('Naar de inhoud')
+        expect(wrapper.find(target).element.tagName).toBe('MAIN')
     })
 })

@@ -97,7 +97,7 @@ describe('order page', () => {
         const page = await mountOrderPage()
 
         expect(page.text()).toContain('Verzonden op')
-        expect(page.find('a[href="https://track.example/3S123"]').text()).toBe('3S123')
+        expect(page.find('a[href="https://track.example/3S123"]').text()).toBe('Volg je pakket (3S123)')
     })
 
     it('shows the tracking number as plain text when there is no link', async () => {
@@ -107,6 +107,12 @@ describe('order page', () => {
 
         expect(page.text()).toContain('3S123')
         expect(page.find('a[href*="3S123"]').exists()).toBe(false)
+    })
+
+    it('starts a return with the order number filled in', async () => {
+        const page = await mountOrderPage()
+
+        expect(page.find('a[href="/support/returns?order=42"]').text()).toBe('Retour aanmelden')
     })
 
     it('hides the shipments section before anything is shipped', async () => {

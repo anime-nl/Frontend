@@ -3,16 +3,13 @@ import type {H3Event} from 'h3'
 
 const medusaFetch = vi.fn()
 let query: Record<string, unknown>
-let matureCookie: string | undefined
 
 beforeEach(() => {
     query = {}
-    matureCookie = undefined
     medusaFetch.mockResolvedValue({products: []})
     vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
     vi.stubGlobal('getQuery', () => query)
     vi.stubGlobal('getRouterParam', () => 'prod_1')
-    vi.stubGlobal('getCookie', () => matureCookie)
     vi.stubGlobal('createError', (input: object) => Object.assign(new Error(), input))
     vi.stubGlobal('medusaFetch', medusaFetch)
 })
@@ -83,8 +80,8 @@ describe.each(Object.keys(routes) as (keyof typeof routes)[])('mature figures in
         expect(medusaFetch.mock.calls[0]![2].query).not.toHaveProperty('include_mature')
     })
 
-    it('are included once the visitor chose to see them', async () => {
-        matureCookie = 'show'
+    it('are included once the visitor asked for them on this page', async () => {
+        query = {mature: 'true'}
         await call(route)
         expect(medusaFetch.mock.calls[0]![2].query).toMatchObject({include_mature: true})
     })

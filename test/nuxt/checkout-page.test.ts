@@ -1,7 +1,7 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {flushPromises} from '@vue/test-utils'
 import {mockNuxtImport, mountSuspended, registerEndpoint} from '@nuxt/test-utils/runtime'
 import {createError, readBody} from 'h3'
+import OrderSummary from '~/components/cart/orderSummary.vue'
 import CheckoutPage from '~/pages/checkout/index.vue'
 
 const navigateToMock = vi.hoisted(() => vi.fn())
@@ -19,7 +19,8 @@ const cartWithItems = {
     total: 21.8,
     promotions: [] as {id: string; code: string | null}[],
     items: [{id: 'item_1', title: 'Acrylic Zhongli Keychain', quantity: 2, unit_price: 10.9}],
-    shipping_methods: [] as {id: string; name: string; amount: number}[]
+    shipping_methods: [] as {id: string; name: string; amount: number}[],
+    shipping_total: 0
 }
 
 const shippingOptions = [
@@ -30,30 +31,8 @@ const shippingOptions = [
 let cart: typeof cartWithItems | {items: []}
 let customer: {email: string; first_name: string; last_name: string} | null
 let lastAddressBody: unknown
-let lastPromotionBody: unknown
-let applyShouldFail = false
 
 registerEndpoint('/api/cart', () => ({cart}))
-registerEndpoint('/api/cart/promotions', {
-    method: 'POST',
-    handler: async (event) => {
-        lastPromotionBody = await readBody(event)
-        if (applyShouldFail) throw createError({statusCode: 400, statusMessage: 'That promo code is not valid.'})
-        cart = {
-            ...(cart as typeof cartWithItems),
-            promotions: [{id: 'promo_1', code: (lastPromotionBody as {code: string}).code}]
-        }
-        return {cart}
-    }
-})
-registerEndpoint('/api/cart/promotions', {
-    method: 'DELETE',
-    handler: async (event) => {
-        lastPromotionBody = await readBody(event)
-        cart = {...(cart as typeof cartWithItems), promotions: []}
-        return {cart}
-    }
-})
 registerEndpoint('/api/account/me', () => {
     if (!customer) throw createError({statusCode: 401})
     return {customer}
@@ -66,7 +45,7 @@ registerEndpoint('/api/checkout/address', {
     handler: async (event) => {
         lastAddressBody = await readBody(event)
         if (addressShouldFail) throw createError({statusCode: 500})
-        cart = {...cartWithItems, promotions: (cart as typeof cartWithItems).promotions}
+        cart = cartWithItems
         return {cart}
     }
 })
@@ -79,8 +58,9 @@ registerEndpoint('/api/checkout/shipping-method', {
         const option = shippingOptions.find((o) => o.id === option_id)!
         cart = {
             ...cartWithItems,
-            promotions: (cart as typeof cartWithItems).promotions,
             shipping_methods: [{id: 'sm_1', name: option.name, amount: option.amount}],
+            shipping_total: option.amount,
+            tax_total: 4.66,
             total: cartWithItems.item_total + option.amount
         }
         return {cart}
@@ -96,6 +76,12 @@ registerEndpoint('/api/checkout/payment-session', {
 })
 
 const eur = (amount: number) => new Intl.NumberFormat('nl-NL', {style: 'currency', currency: 'EUR'}).format(amount)
+
+/** @returns The amounts in the order summary by their label */
+const summaryRows = () =>
+    Object.fromEntries(
+        wrapper!.findAll('dt').map((label) => [label.text(), label.element.nextElementSibling?.textContent?.trim()])
+    )
 const mountCheckout = (route = '/checkout') => mountSuspended(CheckoutPage, {route})
 
 const validAddress = {
@@ -128,8 +114,6 @@ beforeEach(() => {
     addressShouldFail = false
     shippingMethodShouldFail = false
     paymentSessionError = undefined
-    lastPromotionBody = undefined
-    applyShouldFail = false
     navigateToMock.mockClear()
 })
 
@@ -214,16 +198,11 @@ describe('checkout page', () => {
         wrapper = await mountCheckout()
         await fillAddress(wrapper)
         await submitAddress(wrapper)
-        await vi.waitFor(() => expect(wrapper!.findComponent({name: 'URadioGroup'}).exists()).toBe(true))
+        await vi.waitFor(() => expect(wrapper!.find('input[type="radio"]').exists()).toBe(true))
 
-        const radioGroup = wrapper.findComponent({name: 'URadioGroup'})
-        await radioGroup.vm.$emit('update:modelValue', 'so_express')
-        await flushPromises()
+        await wrapper.find('input[value="so_express"]').setValue()
 
-        const continueButton = wrapper
-            .findAllComponents({name: 'UButton'})
-            .find((button) => button.text() === 'Door naar controleren')
-        await continueButton!.trigger('click')
+        await wrapper.find('form').trigger('submit')
         await vi.waitFor(() => expect(wrapper!.text()).toContain('Controleer je bestelling'))
 
         expect(wrapper.text()).toContain('Acrylic Zhongli Keychain')
@@ -247,7 +226,7 @@ describe('checkout page', () => {
         wrapper = await mountCheckout()
         await fillAddress(wrapper)
         await submitAddress(wrapper)
-        await vi.waitFor(() => expect(wrapper!.findComponent({name: 'URadioGroup'}).exists()).toBe(true))
+        await vi.waitFor(() => expect(wrapper!.find('input[type="radio"]').exists()).toBe(true))
 
         const backButton = wrapper.findAllComponents({name: 'UButton'}).find((button) => button.text() === 'Terug')
         await backButton!.trigger('click')
@@ -260,14 +239,10 @@ describe('checkout page', () => {
         wrapper = await mountCheckout()
         await fillAddress(wrapper)
         await submitAddress(wrapper)
-        await vi.waitFor(() => expect(wrapper!.findComponent({name: 'URadioGroup'}).exists()).toBe(true))
+        await vi.waitFor(() => expect(wrapper!.find('input[type="radio"]').exists()).toBe(true))
 
-        await wrapper.findComponent({name: 'URadioGroup'}).vm.$emit('update:modelValue', 'so_standard')
-        await flushPromises()
-        const continueButton = wrapper
-            .findAllComponents({name: 'UButton'})
-            .find((button) => button.text() === 'Door naar controleren')
-        await continueButton!.trigger('click')
+        await wrapper.find('input[value="so_standard"]').setValue()
+        await wrapper.find('form').trigger('submit')
 
         await vi.waitFor(() =>
             expect(wrapper!.text()).toContain(
@@ -280,18 +255,14 @@ describe('checkout page', () => {
     async function reachReviewStep(w: Awaited<ReturnType<typeof mountCheckout>>) {
         await fillAddress(w)
         await submitAddress(w)
-        await vi.waitFor(() => expect(w.findComponent({name: 'URadioGroup'}).exists()).toBe(true))
-        await w.findComponent({name: 'URadioGroup'}).vm.$emit('update:modelValue', 'so_standard')
-        await flushPromises()
-        const continueButton = w
-            .findAllComponents({name: 'UButton'})
-            .find((button) => button.text() === 'Door naar controleren')
-        await continueButton!.trigger('click')
+        await vi.waitFor(() => expect(w.find('input[type="radio"]').exists()).toBe(true))
+        await w.find('input[value="so_standard"]').setValue()
+        await w.find('form').trigger('submit')
         await vi.waitFor(() => expect(w.text()).toContain('Controleer je bestelling'))
     }
 
     function findPayButton(w: Awaited<ReturnType<typeof mountCheckout>>) {
-        return w.findAllComponents({name: 'UButton'}).find((button) => button.text() === 'Betalen')
+        return w.findAllComponents({name: 'UButton'}).find((button) => button.text().startsWith('Betalen, '))
     }
 
     it('paying redirects the browser to the Mollie checkout URL', async () => {
@@ -323,44 +294,63 @@ describe('checkout page', () => {
         const backButton = wrapper.findAllComponents({name: 'UButton'}).find((button) => button.text() === 'Terug')
         await backButton!.trigger('click')
 
-        expect(wrapper.findComponent({name: 'URadioGroup'}).exists()).toBe(true)
+        expect(wrapper.find('input[type="radio"]').exists()).toBe(true)
     })
 
-    it('the review step shows the VAT breakdown, and the subtotal excludes shipping while the total includes it', async () => {
+    it('shows the items, the chosen shipping and the VAT in the total', async () => {
         wrapper = await mountCheckout()
         await reachReviewStep(wrapper)
 
-        expect(wrapper.text()).toContain('Prijs excl. btw')
-        expect(wrapper.text()).toContain(eur(18.0))
-        expect(wrapper.text()).toContain('Btw')
-        expect(wrapper.text()).toContain(eur(3.8))
-        // Subtotal is items-only (no shipping yet); Total adds the chosen Standard shipping (4.95).
-        expect(wrapper.text()).toContain('Subtotaal')
-        expect(wrapper.text()).toContain(eur(21.8))
-        expect(wrapper.text()).toContain('Totaal')
-        expect(wrapper.text()).toContain(eur(26.75))
+        expect(summaryRows()).toEqual({
+            Subtotaal: eur(21.8),
+            Verzending: eur(4.95),
+            'Waarvan btw': eur(4.66),
+            Totaal: eur(26.75)
+        })
+        expect(findPayButton(wrapper)!.text()).toBe(`Betalen, ${eur(26.75)}`)
     })
 
-    it('the review step lists already-applied promo codes with a remove option', async () => {
-        cart = {...cartWithItems, promotions: [{id: 'promo_1', code: 'WELCOME10'}]}
+    it('does not guess the shipping costs before a method is chosen', async () => {
         wrapper = await mountCheckout()
-        await reachReviewStep(wrapper)
 
-        expect(wrapper.text()).toContain('WELCOME10')
-        expect(
-            wrapper.findAllComponents({name: 'UButton'}).some((button) => button.props('icon') === 'i-lucide-x')
-        ).toBe(true)
+        expect(summaryRows()).toMatchObject({Verzending: 'volgende stap', Totaal: eur(21.8)})
     })
 
-    it('applying a promo code on the review step adds it to the cart', async () => {
+    it('shows the cheapest shipping method first and chooses it', async () => {
+        shippingOptions.reverse()
         wrapper = await mountCheckout()
-        await reachReviewStep(wrapper)
+        await fillAddress(wrapper)
+        await submitAddress(wrapper)
+        await vi.waitFor(() => expect(wrapper!.find('input[type="radio"]').exists()).toBe(true))
+        shippingOptions.reverse()
 
-        await wrapper.find('input[placeholder="Promocode"]').setValue('WELCOME10')
-        const applyButton = wrapper.findAllComponents({name: 'UButton'}).find((button) => button.text() === 'Toepassen')
-        await applyButton!.trigger('click')
+        const radios = wrapper.findAll('input[type="radio"]')
+        expect(radios.map((radio) => radio.attributes('value'))).toEqual(['so_standard', 'so_express'])
+        expect((radios[0]!.element as HTMLInputElement).checked).toBe(true)
+    })
 
-        await vi.waitFor(() => expect(lastPromotionBody).toEqual({code: 'WELCOME10'}))
-        await vi.waitFor(() => expect(wrapper!.text()).toContain('WELCOME10'))
+    describe('with free shipping', () => {
+        beforeEach(() => {
+            cart = {...cartWithItems, item_total: 100, total: 100}
+        })
+
+        it('says so before the shipping step', async () => {
+            wrapper = await mountCheckout()
+
+            expect(summaryRows()).toMatchObject({Verzending: 'Gratis'})
+        })
+
+        it('still shows the price of a shipping method that is not free', async () => {
+            cart = {
+                ...cartWithItems,
+                item_total: 100,
+                shipping_total: 9.95,
+                total: 109.95,
+                shipping_methods: [{id: 'sm_1', name: 'Express', amount: 9.95}]
+            }
+            wrapper = await mountSuspended(OrderSummary, {props: {shippingChosen: true}})
+
+            await vi.waitFor(() => expect(summaryRows()).toMatchObject({Verzending: eur(9.95), Totaal: eur(109.95)}))
+        })
     })
 })

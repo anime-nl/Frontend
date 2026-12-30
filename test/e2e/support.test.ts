@@ -51,14 +51,14 @@ describe('support pages', () => {
     it('renders the form of a topic on the server, in the default (Dutch) locale', async () => {
         const html = await $fetch<string>('/support/returns')
 
-        expect(html).toContain('Retourneren &amp; terugbetalen')
+        expect(html).toContain('Retourneren en terugbetalen')
         expect(html).toContain('Ik wil een artikel retourneren')
     })
 
     it('renders the form of a topic in English when prefixed with /en', async () => {
         const html = await $fetch<string>('/en/support/returns')
 
-        expect(html).toContain('Returns &amp; refunds')
+        expect(html).toContain('Returns and refunds')
         expect(html).toContain('I want to return an item')
     })
 
@@ -73,13 +73,13 @@ describe('POST /api/support', () => {
     it.each([
         [
             'nl',
-            'Subject: [Retourneren & terugbetalen] Bestelling 1001 - Ik wil een artikel retourneren',
+            'Subject: [Retourneren en terugbetalen] Bestelling 1001 - Ik wil een artikel retourneren',
             'Bestelnummer: 1001'
         ],
-        ['en', 'Subject: [Returns & refunds] Order 1001 - I want to return an item', 'Order number: 1001'],
+        ['en', 'Subject: [Returns and refunds] Order 1001 - I want to return an item', 'Order number: 1001'],
         [
             'de',
-            'Subject: [Rücksendungen & Rückerstattungen] Bestellung 1001 - Ich möchte einen Artikel zurücksenden',
+            'Subject: [Rücksendungen und Rückerstattungen] Bestellung 1001 - Ich möchte einen Artikel zurücksenden',
             'Bestellnummer: 1001'
         ]
     ] as const)(
@@ -104,14 +104,14 @@ describe('POST /api/support', () => {
         const response = await postSupport(validRequest)
 
         expect(response.status).toBe(200)
-        expect(smtp.messages[0]!.raw).toContain('Subject: [Retourneren & terugbetalen]')
+        expect(smtp.messages[0]!.raw).toContain('Subject: [Retourneren en terugbetalen]')
     })
 
     it('defaults to Dutch when the locale header is not a supported locale', async () => {
         const response = await postSupport(validRequest, undefined, 'fr')
 
         expect(response.status).toBe(200)
-        expect(smtp.messages[0]!.raw).toContain('Subject: [Retourneren & terugbetalen]')
+        expect(smtp.messages[0]!.raw).toContain('Subject: [Retourneren en terugbetalen]')
     })
 
     it('accepts a payments request without an order number', async () => {
