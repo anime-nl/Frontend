@@ -22,7 +22,8 @@ const shipping = computed(() => {
           v-if="item.thumbnail"
           :src="item.thumbnail"
           alt=""
-          class="size-15 flex-none rounded-[14px] bg-white object-contain"
+          class="size-15 flex-none rounded-[14px] bg-white"
+          :class="photoFit(item.product_type)"
         />
         <span class="line-clamp-3 min-w-0 flex-1 leading-tight font-extrabold wrap-break-word">
           {{ item.quantity }} × {{ item.product_title ?? item.title }}

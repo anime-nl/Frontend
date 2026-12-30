@@ -31,7 +31,6 @@
   },
   "devDependencies": {
     "@iconify-json/lucide": "^1.2.148",
-    "@iconify-json/simple-icons": "^1.2.101",
     "@medusajs/types": "2.21.2",
     "@nuxt/eslint": "^1.17.0",
     "@nuxt/test-utils": "^4.3.4",

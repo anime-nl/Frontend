@@ -36,7 +36,8 @@ const totals = computed(() => [
               v-if="item.thumbnail"
               :src="item.thumbnail"
               alt=""
-              class="size-18 flex-none rounded-2xl bg-white object-contain max-sm:hidden"
+              class="size-18 flex-none rounded-2xl bg-white max-sm:hidden"
+              :class="photoFit(item.product_type)"
             />
             <span class="leading-tight wrap-anywhere">{{ item.product_title ?? item.title }}</span>
           </span>

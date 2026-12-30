@@ -41,12 +41,15 @@ async function signIn(providerId: string) {
           <UButton
             v-for="provider in oauthProviders"
             :key="provider.id"
-            :icon="provider.icon"
             :loading="signingIn === provider.id"
-            size="xl"
+            class="min-h-15 pl-3.5"
             :label="t(`account.oauth.${provider.id}`)"
             @click="signIn(provider.id)"
-          />
+          >
+            <template v-if="signingIn !== provider.id" #leading>
+              <img :src="provider.logo" alt="" class="size-8.5" />
+            </template>
+          </UButton>
           <p class="text-muted">{{ t('account.signInOptional') }}</p>
           <NuxtLinkLocale to="/" class="text-link">{{ t('account.continueAsGuest') }}</NuxtLinkLocale>
         </div>

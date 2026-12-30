@@ -6,6 +6,8 @@ defineProps<{
   parents?: {label: string; to: string}[]
   /** Name of a file in public/stickers, without extension */
   sticker?: string
+  /** For long titles, which would break in the middle of a word on a phone */
+  compact?: boolean
 }>()
 const {t} = useI18n()
 </script>
@@ -19,7 +21,9 @@ const {t} = useI18n()
           :items="[...(parents ?? [{label: t('nav.home'), to: '/'}]), {label: title}]"
           separator-icon="i-lucide-slash"
         />
-        <h1 class="text-title/[1.06] wrap-break-word">{{ title }}</h1>
+        <h1 class="wrap-break-word" :class="compact ? 'text-title-compact/[1.06]' : 'text-title/[1.06]'">
+          {{ title }}
+        </h1>
         <p v-if="subtitle" class="max-w-[34em] text-[clamp(16px,1.5vw,19px)]">{{ subtitle }}</p>
         <slot />
       </div>

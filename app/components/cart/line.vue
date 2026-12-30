@@ -25,7 +25,8 @@ const variantTitle = computed(() =>
         v-if="item.thumbnail"
         :src="item.thumbnail"
         alt=""
-        class="aspect-square w-[clamp(84px,11vw,124px)] rounded-[18px] bg-white object-contain"
+        class="aspect-square w-[clamp(84px,11vw,124px)] rounded-[18px] bg-white"
+        :class="photoFit(item.product_type)"
       />
     </NuxtLinkLocale>
 

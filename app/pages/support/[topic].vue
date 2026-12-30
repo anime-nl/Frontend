@@ -69,6 +69,7 @@ async function onSubmit() {
 <template>
   <div>
     <PageBand
+      compact
       :title="topicTitle"
       :subtitle="topicIntro"
       :parents="[

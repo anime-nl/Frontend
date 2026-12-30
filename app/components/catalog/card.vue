@@ -43,7 +43,7 @@ const onSale = computed(() => (product.price ?? 0) < (product.original_price ?? 
       <CatalogImage :product="product" class="w-full rounded-[18px]" />
     </NuxtLinkLocale>
 
-    <div class="flex flex-1 flex-col gap-0.5 px-2 pb-1.5 pt-3">
+    <div class="flex flex-1 flex-col gap-0.5 px-1 pb-1.5 pt-3 sm:px-2">
       <span v-if="product.series" class="truncate text-sm text-muted">{{ product.series }}</span>
       <NuxtLinkLocale
         :to="`/product/${product.id}`"
@@ -54,7 +54,7 @@ const onSale = computed(() => (product.price ?? 0) < (product.original_price ?? 
       </NuxtLinkLocale>
       <span class="pt-1 text-sm" :class="statusColors[product.availability]">{{ status }}</span>
 
-      <div class="mt-auto flex min-h-14.5 items-end justify-between gap-2 pt-2.5">
+      <div class="mt-auto flex min-h-14.5 flex-wrap items-end justify-between gap-1 pt-2.5">
         <span v-if="product.price === null" class="self-center text-sm text-muted">
           {{ t('catalog.priceUnavailable') }}
         </span>
@@ -69,7 +69,7 @@ const onSale = computed(() => (product.price ?? 0) < (product.original_price ?? 
           v-if="product.variant_id && product.price !== null"
           color="secondary"
           icon="i-lucide-plus"
-          class="size-12 min-h-0 flex-none p-0"
+          class="ml-auto size-11 min-h-0 flex-none p-0 sm:size-12"
           :ui="{leadingIcon: 'size-7 [&_*]:stroke-[3.5]'}"
           :aria-label="t('catalog.addToCart', {title: product.title})"
           :loading="adding"

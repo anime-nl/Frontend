@@ -58,7 +58,7 @@ function onSearch() {
         v-if="search"
         role="search"
         :action="localePath('/search')"
-        class="order-4 flex flex-[1_1_280px] rounded-full border-3 border-ink bg-white p-1 has-[input:focus-visible]:outline-4 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-sun md:order-none"
+        class="order-4 flex min-w-0 flex-[1_1_280px] rounded-full border-3 border-ink bg-white p-1 has-[input:focus-visible]:outline-4 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-sun md:order-none"
         @submit.prevent="onSearch"
       >
         <input

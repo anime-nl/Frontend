@@ -47,11 +47,17 @@ const price = (product: CatalogProduct) =>
     <div class="bg-azure">
       <section class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-3 px-5 pt-5">
         <div class="flex min-w-0 flex-[1_1_380px] flex-col gap-5.5 pb-10">
-          <h1 class="text-hero/[1.04] text-balance wrap-break-word hyphens-auto">{{ t('home.heroTitle') }}</h1>
+          <h1 class="text-hero/[1.04] text-balance wrap-break-word">{{ t('home.heroTitle') }}</h1>
           <p class="max-w-[30em] text-[19px]">{{ t('home.heroText') }}</p>
-          <div class="flex flex-wrap gap-3">
-            <UButton to="#in-stock" external :label="t('home.inStock')" />
-            <UButton to="/preorders" :label="t('nav.preorders')" color="neutral" variant="outline" />
+          <div class="flex flex-wrap gap-2.5">
+            <UButton class="max-sm:px-6" to="#in-stock" external :label="t('home.inStock')" />
+            <UButton
+              class="max-sm:px-6"
+              to="/preorders"
+              :label="t('nav.preorders')"
+              color="neutral"
+              variant="outline"
+            />
           </div>
         </div>
         <PageHeroStickers class="-mb-8.5 min-w-0 flex-[1.35_1_440px] max-md:flex-[1_1_100%]" />
@@ -109,7 +115,7 @@ const price = (product: CatalogProduct) =>
     <section v-if="stock?.products.length" id="in-stock" class="scroll-mt-4 bg-mist px-5 py-16">
       <div class="wrap flex flex-col gap-6.5">
         <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2.5">
-          <h2 class="text-[38px]">{{ t('home.inStock') }}</h2>
+          <h2 class="text-[clamp(30px,4vw,38px)]">{{ t('home.inStock') }}</h2>
           <NuxtLinkLocale :to="{path: '/search', query: {in_stock: 'true'}}" class="text-link">
             {{ t('home.allInStock') }}
           </NuxtLinkLocale>
@@ -124,7 +130,7 @@ const price = (product: CatalogProduct) =>
       <div class="wrap flex flex-col gap-7">
         <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4.5">
           <div class="flex min-w-0 flex-[1_1_300px] flex-col gap-2">
-            <h2 class="text-[38px]">{{ t('home.preordersHeading') }}</h2>
+            <h2 class="text-[clamp(30px,4vw,38px)]">{{ t('home.preordersHeading') }}</h2>
             <p class="max-w-[38em] text-lg text-faint">{{ t('preorders.description') }}</p>
           </div>
           <UButton to="/preorders" color="secondary" :label="t('home.allPreorders')" />

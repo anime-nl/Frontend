@@ -33,7 +33,7 @@ const faq = computed<AccordionItem[]>(() =>
               v-for="topic in supportTopics"
               :key="topic.slug"
               :to="`/support/${topic.slug}`"
-              class="group flex items-start gap-4.5 rounded-[32px] bg-cloud p-6 even:bg-butter"
+              class="group flex items-start gap-4.5 rounded-[32px] bg-butter p-6 first:bg-cloud last:bg-cloud"
             >
               <UIcon :name="topic.icon" class="size-11 flex-none" />
               <span class="flex min-w-0 flex-col gap-1">

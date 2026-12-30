@@ -22,6 +22,7 @@
 
   --text-hero: clamp(38px, 5vw, 62px);
   --text-title: clamp(34px, 4.4vw, 54px);
+  --text-title-compact: clamp(28px, 4.4vw, 54px);
   --text-product: clamp(30px, 3.6vw, 46px);
   --text-heading: clamp(25px, 2.6vw, 32px);
   --text-price: clamp(18px, 1.8vw, 22px);
@@ -133,10 +134,11 @@
 
   & thead {
     font-weight: 900;
-    background: var(--color-mist);
+    color: white;
+    background: var(--color-ink);
   }
 
-  & tbody tr:not(:first-child) :is(th, td) {
+  & :is(tbody tr:not(:first-child), tfoot tr:first-child) :is(th, td) {
     border-top: 3px solid var(--color-mist);
   }
 

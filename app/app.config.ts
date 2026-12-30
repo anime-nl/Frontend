@@ -107,6 +107,7 @@ export default defineAppConfig({
                 linkLabel: 'whitespace-normal overflow-visible',
                 separatorIcon: 'size-3.5 text-ink'
             },
+            variants: {active: {false: {link: 'text-ink font-extrabold'}}},
             compoundVariants: [
                 {disabled: false, active: false, to: true, class: {link: 'underline underline-offset-4'}},
                 {color: 'primary', active: true, class: {link: 'text-ink font-extrabold'}}
@@ -117,7 +118,7 @@ export default defineAppConfig({
                 root: 'flex flex-col gap-2.5',
                 item: 'border-0 rounded-3xl bg-mist',
                 trigger: 'min-h-15 px-5.5 py-3.5 text-lg/tight font-black cursor-pointer',
-                trailingIcon: 'size-6 group-data-[state=open]:rotate-45',
+                trailingIcon: 'size-6 group-data-[state=open]:rotate-45 [&_*]:stroke-[3.5]',
                 body: 'px-5.5 pb-5 text-[17px] max-w-[42em]'
             }
         }

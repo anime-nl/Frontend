@@ -26,7 +26,7 @@ const current = ref(0)
       v-if="images.length > 1"
       role="group"
       :aria-label="t('product.photos')"
-      class="flex flex-wrap gap-2.5 md:gap-3"
+      class="flex gap-2.5 max-md:-mx-5 max-md:overflow-x-auto max-md:px-5 md:flex-wrap md:gap-3"
     >
       <button
         v-for="(image, index) in images"
@@ -34,7 +34,7 @@ const current = ref(0)
         type="button"
         :aria-label="t('product.showPhoto', {number: index + 1})"
         :aria-pressed="index === current"
-        class="size-18 cursor-pointer overflow-hidden rounded-[22px] border-4 border-mist bg-white aria-pressed:border-ink md:size-24"
+        class="size-18 flex-none cursor-pointer overflow-hidden rounded-[22px] border-4 border-mist bg-white aria-pressed:border-ink md:size-24"
         @click="current = index"
       >
         <img :src="image" alt="" loading="lazy" class="size-full object-contain" />

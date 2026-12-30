@@ -84,8 +84,10 @@ export default defineNuxtConfig({
         ]
     },
     icon: {
+        // As images from CSS the icons cannot get the thicker lines of the design
+        mode: 'svg',
         serverBundle: {
-            collections: ['lucide', 'simple-icons']
+            collections: ['lucide']
         }
     },
     runtimeConfig: {

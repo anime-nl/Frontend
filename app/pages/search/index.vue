@@ -216,7 +216,7 @@ function clearFilters() {
           <UButton variant="link" class="self-start" :label="t('search.clearFilters')" @click="clearFilters" />
         </aside>
 
-        <CatalogList :list="list" class="min-w-0 flex-1 [--card-width:17vw]">
+        <CatalogList :list="list" class="min-w-0 flex-1 [--card-width:16vw]">
           <template #empty>
             <div class="flex flex-col items-center gap-4 pb-10 pt-6 text-center">
               <img src="/stickers/chopper.webp" alt="" class="h-auto w-47.5" />
