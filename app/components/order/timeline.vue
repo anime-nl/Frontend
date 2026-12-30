@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {getOrderTimeline} from '#shared/utils/orderTimeline'
 
-const {paymentStatus, fulfillmentStatus} = defineProps<{
+const {paymentStatus = undefined, fulfillmentStatus = undefined} = defineProps<{
   paymentStatus?: string
   fulfillmentStatus?: string
 }>()

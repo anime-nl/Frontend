@@ -1,5 +1,6 @@
 import type {StoreCart, StoreCartPromotion} from '@medusajs/types'
 import {formatCurrency} from '#shared/utils/currency'
+import {FREE_SHIPPING_FROM} from '#shared/utils/shipping'
 
 /**
  * The visitor's cart, identified server-side by the cart_id cookie. Shared across every consumer via the 'cart' key.
@@ -37,6 +38,7 @@ export function useCart() {
         cart.value?.shipping_total != null ? format(cart.value.shipping_total) : null
     )
     const totalTax = computed(() => (cart.value?.tax_total != null ? format(cart.value.tax_total) : null))
+    const untilFreeShipping = computed(() => Math.max(0, FREE_SHIPPING_FROM - (cart.value?.item_total ?? 0)))
     const promotions = computed<StoreCartPromotion[]>(() => cart.value?.promotions ?? [])
 
     /**
@@ -87,6 +89,7 @@ export function useCart() {
         subtotalInclTax,
         shippingTotal,
         totalTax,
+        untilFreeShipping,
         promotions,
         format,
         pending,

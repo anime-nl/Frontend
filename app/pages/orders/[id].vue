@@ -89,7 +89,9 @@ useSeoMeta({
             <section class="flex flex-col items-start gap-1.5">
               <h2 class="text-2xl">{{ t('order.problemTitle') }}</h2>
               <p>{{ t('order.problemText') }}</p>
-              <NuxtLinkLocale to="/support/returns" class="text-link">{{ t('order.startReturn') }}</NuxtLinkLocale>
+              <NuxtLinkLocale :to="{path: '/support/returns', query: {order: order.display_id}}" class="text-link">{{
+                t('order.startReturn')
+              }}</NuxtLinkLocale>
             </section>
           </div>
         </div>

@@ -3,6 +3,7 @@ import type {StoreProduct, StoreProductVariant} from '@medusajs/types'
 import {formatCurrency} from '#shared/utils/currency'
 import {formatReleaseDate, getPreorderReleaseDate} from '#shared/utils/preorder'
 import {describeSafety} from '#shared/utils/productSafety'
+import {formatFreeShippingFrom} from '#shared/utils/shipping'
 import {shopSections} from '#shared/utils/shopSections'
 
 const props = defineProps<{product: StoreProduct}>()
@@ -267,9 +268,11 @@ useHead({
             <span class="font-black text-stock">{{ t('product.addedToCartTitle') }}</span>
             <NuxtLinkLocale to="/cart" class="text-link">{{ t('product.toCart') }}</NuxtLinkLocale>
           </div>
+          <CartFreeShippingBar v-if="added" class="border-3 border-mist" />
 
           <ul class="flex flex-col gap-1 text-muted">
             <li v-if="stock.purchasable && !isPreorder && !isBackorder">{{ t('product.shippingNote') }}</li>
+            <li>{{ t('product.freeShippingNote', {amount: formatFreeShippingFrom(localeProperties.language!)}) }}</li>
             <li>{{ t('product.returnsNote') }}</li>
             <li>{{ t('product.paymentNote') }}</li>
           </ul>

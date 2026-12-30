@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type {AccordionItem} from '@nuxt/ui'
+import {formatFreeShippingFrom} from '#shared/utils/shipping'
 import {supportTopics, TRUSTPILOT_URL} from '#shared/utils/support'
 
-const {t} = useI18n()
+const {t, localeProperties} = useI18n()
 
 useSeoMeta({
   title: t('support.breadcrumb'),
@@ -14,7 +15,7 @@ const {supportEmail} = useRuntimeConfig().public
 const faq = computed<AccordionItem[]>(() =>
   [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({
     label: t(`support.faq.${n}.question`),
-    content: t(`support.faq.${n}.answer`)
+    content: t(`support.faq.${n}.answer`, {amount: formatFreeShippingFrom(localeProperties.value.language!)})
   }))
 )
 </script>

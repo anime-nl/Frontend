@@ -2,6 +2,7 @@
 import type {CatalogPage, CatalogProduct, PreorderMonths, Series} from '#shared/utils/catalog'
 import {formatCurrency} from '#shared/utils/currency'
 import {formatReleaseMonth} from '#shared/utils/preorder'
+import {formatFreeShippingFrom} from '#shared/utils/shipping'
 import {TRUSTPILOT_URL} from '#shared/utils/support'
 
 const SERIES_COUNT = 12
@@ -158,7 +159,7 @@ const price = (product: CatalogProduct) =>
       <ul class="wrap grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-x-8 gap-y-6">
         <li v-for="service in services" :key="service" class="flex flex-col gap-0.5">
           <strong class="font-display text-[22px]/[1.15] font-normal">{{ t(`home.service.${service}.title`) }}</strong>
-          <span>{{ t(`home.service.${service}.text`) }}</span>
+          <span>{{ t(`home.service.${service}.text`, {amount: formatFreeShippingFrom(language)}) }}</span>
         </li>
         <li>
           <a :href="TRUSTPILOT_URL" target="_blank" rel="noopener" class="group flex flex-col gap-0.5">

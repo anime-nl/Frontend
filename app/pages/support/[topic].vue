@@ -28,7 +28,7 @@ const state = reactive<SupportRequest>({
   topic: topic.slug,
   name: '',
   email: '',
-  orderNumber: '',
+  orderNumber: firstValue(route.query.order),
   reason: topic.reasons[0]!,
   message: '',
   website: ''

@@ -65,7 +65,7 @@ async function changeLine(itemId: string, change: () => Promise<void>) {
             <CartTotalRow :label="t('cart.total')" :amount="cart.subtotalInclTax.value" />
           </dl>
           <CartFreeShippingBar />
-          <p class="text-muted">{{ t('cart.shippingLater') }}</p>
+          <p v-if="cart.untilFreeShipping.value > 0" class="text-muted">{{ t('cart.shippingLater') }}</p>
           <UButton to="/checkout" size="xl" :label="t('cart.checkoutButton')" />
           <NuxtLinkLocale to="/" class="text-link self-center">{{ t('cart.continueShopping') }}</NuxtLinkLocale>
         </section>

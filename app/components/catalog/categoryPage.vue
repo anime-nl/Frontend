@@ -2,7 +2,7 @@
 import type {CatalogSort} from '#shared/utils/catalog'
 import type {ShopCategory, ShopSection} from '#shared/utils/shopSections'
 
-const {section, category} = defineProps<{
+const {section, category = undefined} = defineProps<{
   section: ShopSection
   /** The part of the section to show, or nothing for all of it */
   category?: ShopCategory

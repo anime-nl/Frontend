@@ -62,7 +62,8 @@
       "under36Months": "Waarschuwing: niet geschikt voor kinderen jonger dan 36 maanden.",
       "manufacturer": "Fabrikant: {company}",
       "distributor": "Distributeur: {company}"
-    }
+    },
+    "freeShippingNote": "Gratis verzending vanaf {amount}"
   },
   "mature": {
     "label": "Volwassen figuren",
@@ -118,7 +119,6 @@
     "logOut": "Uitloggen",
     "orderHistory": "Bestelgeschiedenis",
     "noOrders": "Je hebt nog geen bestellingen.",
-    "orderNumber": "Bestelling #{number}",
     "orderStatus": {
       "pending": "In behandeling",
       "completed": "Afgerond",
@@ -214,7 +214,7 @@
     "faq": {
       "1": {
         "question": "Hoe lang duurt de verzending?",
-        "answer": "Verzending duurt meestal 2 tot 3 werkdagen vanaf het moment dat je je bestelling plaatst. Duurt je bestelling langer, neem dan contact met ons op met je bestelnummer en we zoeken het voor je uit."
+        "answer": "Verzending duurt meestal 2 tot 3 werkdagen vanaf het moment dat je je bestelling plaatst. Duurt je bestelling langer, neem dan contact met ons op met je bestelnummer en we zoeken het voor je uit. Vanaf {amount} is de verzending gratis."
       },
       "2": {
         "question": "Welke betaalmethoden accepteren jullie?",
@@ -346,7 +346,6 @@
     "shippingAddress": "Bezorgadres",
     "shippingMethod": "Verzendmethode",
     "shipments": "Zending",
-    "shippedOn": "Verzonden op {date}",
     "notFoundTitle": "Bestelling niet gevonden",
     "notFoundBody": "Gebruik de link uit je bevestigingsmail of log in op je account.",
     "item": "Artikel",
@@ -533,7 +532,7 @@
     "service": {
       "shipping": {
         "title": "2 tot 3 werkdagen",
-        "text": "Levertijd voor alles op voorraad"
+        "text": "Gratis verzending vanaf {amount}"
       },
       "returns": {
         "title": "14 dagen retour",

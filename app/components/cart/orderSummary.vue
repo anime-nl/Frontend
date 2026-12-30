@@ -1,10 +1,15 @@
 <script lang="ts" setup>
-defineProps<{
+const {shippingChosen} = defineProps<{
   /** Whether a shipping method has been chosen, so its price can be shown */
   shippingChosen: boolean
 }>()
 const {t} = useI18n()
 const cart = useCart()
+
+const shipping = computed(() => {
+  if (shippingChosen) return cart.cart.value?.shipping_total ? cart.shippingTotal.value : t('checkout.free')
+  return t(cart.untilFreeShipping.value === 0 ? 'checkout.free' : 'checkout.shippingNextStep')
+})
 </script>
 
 <template>
@@ -28,10 +33,7 @@ const cart = useCart()
     <dl class="flex flex-col gap-1.5 border-t-3 border-white pt-3.5">
       <CartTotalRow :label="t('cart.discount')" :amount="cart.discountTotal.value && `-${cart.discountTotal.value}`" />
       <CartTotalRow :label="t('checkout.subtotal')" :amount="cart.subtotalInclTax.value" />
-      <CartTotalRow
-        :label="t('checkout.shipping')"
-        :amount="shippingChosen ? cart.shippingTotal.value : t('checkout.shippingNextStep')"
-      />
+      <CartTotalRow :label="t('checkout.shipping')" :amount="shipping" />
       <CartTotalRow class="text-muted" :label="t('checkout.includedVat')" :amount="cart.totalTax.value" />
     </dl>
     <dl class="text-2xl font-black">

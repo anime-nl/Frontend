@@ -15,7 +15,7 @@ const price = (amount: number) => formatCurrency(amount, order.currency_code, lo
 const totals = computed(() => [
   {label: t('order.subtotal'), amount: price(order.original_item_total)},
   ...(order.discount_total ? [{label: t('order.discount'), amount: `-${price(order.discount_total)}`}] : []),
-  {label: t('order.shipping'), amount: price(order.shipping_total)}
+  {label: t('order.shipping'), amount: order.shipping_total ? price(order.shipping_total) : t('checkout.free')}
 ])
 </script>
 

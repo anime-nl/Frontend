@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-const {tone = 'mist'} = defineProps<{
+const {text = '', tone = 'mist'} = defineProps<{
   title: string
   text?: string
   /** Name of a file in public/stickers, without extension */

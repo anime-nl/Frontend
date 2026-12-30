@@ -62,7 +62,8 @@
       "under36Months": "Achtung: nicht für Kinder unter 36 Monaten geeignet.",
       "manufacturer": "Hersteller: {company}",
       "distributor": "Vertrieb: {company}"
-    }
+    },
+    "freeShippingNote": "Kostenloser Versand ab {amount}"
   },
   "mature": {
     "label": "Figuren für Erwachsene",
@@ -118,7 +119,6 @@
     "logOut": "Abmelden",
     "orderHistory": "Bestellverlauf",
     "noOrders": "Sie haben noch keine Bestellungen.",
-    "orderNumber": "Bestellung #{number}",
     "orderStatus": {
       "pending": "Ausstehend",
       "completed": "Abgeschlossen",
@@ -214,7 +214,7 @@
     "faq": {
       "1": {
         "question": "Wie lange dauert der Versand?",
-        "answer": "Der Versand dauert in der Regel 2 bis 3 Werktage ab Bestelleingang. Wenn Ihre Bestellung länger dauert, kontaktieren Sie uns mit Ihrer Bestellnummer und wir kümmern uns darum."
+        "answer": "Der Versand dauert in der Regel 2 bis 3 Werktage ab Bestelleingang. Wenn Ihre Bestellung länger dauert, kontaktieren Sie uns mit Ihrer Bestellnummer und wir kümmern uns darum. Ab {amount} ist der Versand kostenlos."
       },
       "2": {
         "question": "Welche Zahlungsmethoden akzeptieren Sie?",
@@ -346,7 +346,6 @@
     "shippingAddress": "Lieferadresse",
     "shippingMethod": "Versandart",
     "shipments": "Sendung",
-    "shippedOn": "Versendet am {date}",
     "notFoundTitle": "Bestellung nicht gefunden",
     "notFoundBody": "Nutzen Sie den Link aus Ihrer Bestätigungs-E-Mail oder melden Sie sich in Ihrem Konto an.",
     "item": "Artikel",
@@ -533,7 +532,7 @@
     "service": {
       "shipping": {
         "title": "2 bis 3 Werktage",
-        "text": "Lieferzeit für alles auf Lager"
+        "text": "Kostenloser Versand ab {amount}"
       },
       "returns": {
         "title": "14 Tage Rückgabe",

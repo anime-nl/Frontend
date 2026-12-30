@@ -5,10 +5,9 @@ const {t} = useI18n()
 const cart = useCart()
 
 const orderValue = computed(() => cart.cart.value?.item_total ?? 0)
-const remaining = computed(() => Math.max(0, FREE_SHIPPING_FROM - orderValue.value))
 const message = computed(() =>
-  remaining.value > 0
-    ? t('cart.freeShippingRemaining', {amount: cart.format(remaining.value)})
+  cart.untilFreeShipping.value > 0
+    ? t('cart.freeShippingRemaining', {amount: cart.format(cart.untilFreeShipping.value)})
     : t('cart.freeShippingReached')
 )
 const width = computed(() => `${Math.min(100, (orderValue.value / FREE_SHIPPING_FROM) * 100)}%`)

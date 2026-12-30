@@ -62,7 +62,8 @@
       "under36Months": "Warning: not suitable for children under 36 months.",
       "manufacturer": "Manufacturer: {company}",
       "distributor": "Distributor: {company}"
-    }
+    },
+    "freeShippingNote": "Free shipping from {amount}"
   },
   "mature": {
     "label": "Mature figures",
@@ -118,7 +119,6 @@
     "logOut": "Log out",
     "orderHistory": "Order history",
     "noOrders": "You have no orders yet.",
-    "orderNumber": "Order #{number}",
     "orderStatus": {
       "pending": "Pending",
       "completed": "Completed",
@@ -214,7 +214,7 @@
     "faq": {
       "1": {
         "question": "How long does shipping take?",
-        "answer": "Shipping usually takes 2 to 3 business days from when you place your order. If your order is taking longer, contact us with your order number and we will look into it."
+        "answer": "Shipping usually takes 2 to 3 business days from when you place your order. If your order is taking longer, contact us with your order number and we will look into it. Shipping is free from {amount}."
       },
       "2": {
         "question": "Which payment methods do you accept?",
@@ -346,7 +346,6 @@
     "shippingAddress": "Shipping address",
     "shippingMethod": "Shipping method",
     "shipments": "Shipment",
-    "shippedOn": "Shipped on {date}",
     "notFoundTitle": "Order not found",
     "notFoundBody": "Use the link from your confirmation email or sign in to your account.",
     "item": "Item",
@@ -533,7 +532,7 @@
     "service": {
       "shipping": {
         "title": "2 to 3 business days",
-        "text": "Delivery time for everything in stock"
+        "text": "Free shipping from {amount}"
       },
       "returns": {
         "title": "14-day returns",
