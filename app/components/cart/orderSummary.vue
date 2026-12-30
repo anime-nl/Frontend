@@ -43,5 +43,6 @@ const shipping = computed(() => {
         :amount="shippingChosen ? cart.total.value : cart.subtotalInclTax.value"
       />
     </dl>
+    <CartPreorderShippingNote />
   </section>
 </template>

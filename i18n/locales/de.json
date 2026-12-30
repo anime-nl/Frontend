@@ -96,6 +96,7 @@
     "emptyTitle": "Ihr Warenkorb ist leer",
     "summary": "Übersicht",
     "shippingLater": "Die Versandkosten sehen Sie an der Kasse.",
+    "preorderShipping": "Die Versandkosten einer Vorbestellung können sich noch ändern. Werden sie niedriger, erstatten wir Ihnen die Differenz.",
     "promoCode": "Gutscheincode",
     "preorderLine": "Vorbestellung, erscheint am {date}",
     "updateError": "Ihr Warenkorb konnte nicht geändert werden. Bitte versuchen Sie es erneut.",

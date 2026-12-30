@@ -48,6 +48,13 @@ export function useCart() {
         () => shippingPlan.value?.shipments.map(({item_total}) => item_total) ?? [cart.value?.item_total ?? 0]
     )
     const isShippingFree = computed(() => shipmentTotals.value.every((itemTotal) => itemTotal >= FREE_SHIPPING_FROM))
+    /** Shipping costs of a pre-order can still change until it is released. */
+    const paysPreorderShipping = computed(
+        () =>
+            shippingPlan.value?.shipments.some(
+                ({ships_on, item_total}) => ships_on && item_total < FREE_SHIPPING_FROM
+            ) ?? false
+    )
     const promotions = computed<StoreCartPromotion[]>(() => cart.value?.promotions ?? [])
 
     /**
@@ -110,6 +117,7 @@ export function useCart() {
         totalTax,
         shipmentTotals,
         isShippingFree,
+        paysPreorderShipping,
         promotions,
         format,
         pending,

@@ -25,6 +25,15 @@ beforeEach(() => {
     vi.stubGlobal('getCookie', getCookie)
 })
 
+const regions = [
+    {id: 'reg_nl', countries: [{iso_2: 'nl'}]},
+    {id: 'reg_be', countries: [{iso_2: 'be'}]}
+]
+
+/** Answers as Medusa does: with the regions, or with the cart. */
+const answer = async (_event: H3Event, path: string) =>
+    path === 'regions' ? {regions} : {cart: {id: 'cart_1', email: validBody.email}}
+
 afterEach(() => {
     vi.unstubAllGlobals()
     medusaFetch.mockReset()
@@ -54,7 +63,7 @@ describe('POST /api/checkout/address', () => {
 
     it('sets the shipping and billing address on the cart', async () => {
         getCookie.mockReturnValue('cart_1')
-        medusaFetch.mockResolvedValue({cart: {id: 'cart_1', email: validBody.email}})
+        medusaFetch.mockImplementation(answer)
 
         await expect(callRoute()).resolves.toEqual({cart: {id: 'cart_1', email: validBody.email}})
 
@@ -71,5 +80,19 @@ describe('POST /api/checkout/address', () => {
             body: {email: 'jan@example.nl', shipping_address: expectedAddress, billing_address: expectedAddress},
             query: {fields: expect.stringContaining('shipping_address')}
         })
+    })
+
+    it('moves the cart to the region of the address first, because Medusa refuses an address outside it', async () => {
+        getCookie.mockReturnValue('cart_1')
+        body = {...validBody, postalCode: '1000', city: 'Brussel', country: 'BE'}
+        medusaFetch.mockImplementation(answer)
+
+        await callRoute()
+
+        const cartUpdates = medusaFetch.mock.calls.filter(([, path]) => path === 'carts/cart_1')
+        expect(cartUpdates.map(([, , options]) => options.body)).toEqual([
+            {region_id: 'reg_be'},
+            expect.objectContaining({shipping_address: expect.objectContaining({country_code: 'be'})})
+        ])
     })
 })

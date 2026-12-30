@@ -96,6 +96,7 @@
     "emptyTitle": "Je mandje is leeg",
     "summary": "Overzicht",
     "shippingLater": "Verzendkosten zie je bij het afrekenen.",
+    "preorderShipping": "De verzendkosten van een pre-order kunnen nog veranderen. Worden ze lager, dan krijg je het verschil terug.",
     "promoCode": "Promocode",
     "preorderLine": "Pre-order, verschijnt {date}",
     "updateError": "Je mandje kon niet worden aangepast. Probeer het opnieuw.",
