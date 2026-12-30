@@ -4,7 +4,6 @@ import type {StoreProduct, StoreProductVariant} from '@medusajs/types'
 import {formatCurrency} from '#shared/utils/currency'
 import {formatReleaseDate, getPreorderReleaseDate} from '#shared/utils/preorder'
 import {describeSafety} from '#shared/utils/productSafety'
-import {formatFreeShippingFrom} from '#shared/utils/shipping'
 import {shopSections} from '#shared/utils/shopSections'
 
 const props = defineProps<{product: StoreProduct}>()
@@ -13,6 +12,7 @@ const product = computed(() => props.product)
 const requestUrl = useRequestURL()
 const {adding, addToCart} = useAddToCart()
 const {t, localeProperties} = useI18n()
+const {formatted: freeShippingFrom} = useFreeShipping()
 
 const images = computed(() => listProductPhotos(product.value))
 
@@ -269,7 +269,7 @@ useHead({
 
           <ul class="flex flex-col gap-1 text-muted">
             <li v-if="stock.purchasable && !isPreorder && !isBackorder">{{ t('product.shippingNote') }}</li>
-            <li>{{ t('product.freeShippingNote', {amount: formatFreeShippingFrom(localeProperties.language!)}) }}</li>
+            <li>{{ t('product.freeShippingNote', {amount: freeShippingFrom}) }}</li>
             <li v-if="isPreorder">{{ t('product.preorderShippingNote') }}</li>
             <li>{{ t('product.returnsNote') }}</li>
             <li>{{ t('product.paymentNote') }}</li>

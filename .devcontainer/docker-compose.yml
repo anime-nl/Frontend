@@ -72,7 +72,8 @@ services:
       GOOGLE_CALLBACK_URL: http://localhost:3000/account/callback/google
       MOLLIE_API_KEY: ${MOLLIE_API_KEY}
       MOLLIE_REDIRECT_URL: http://localhost:3000/checkout/return
-      MEDUSA_URL: http://localhost:9000
+      # Mollie sends no webhooks to localhost. The order is then made when you come back from Mollie
+      MEDUSA_URL: ${MEDUSA_PUBLIC_URL:-http://localhost:9000}
       # Order confirmation emails are caught by mailpit; links point at the local storefront
       SMTP_HOST: mailpit
       SMTP_PORT: '1025'

@@ -9,6 +9,9 @@ registerEndpoint('/api/cart', () => ({
     shipping_plan: shipmentTotals && {shipments: shipmentTotals.map((item_total) => ({item_total}))}
 }))
 
+let freeShippingFrom = 100
+registerEndpoint('/api/free-shipping', () => ({from: freeShippingFrom}))
+
 let wrapper: Awaited<ReturnType<typeof mountSuspended>> | undefined
 
 const mountBar = async (total: number) => {
@@ -21,6 +24,7 @@ const mountBar = async (total: number) => {
 
 beforeEach(() => {
     shipmentTotals = undefined
+    freeShippingFrom = 100
     clearNuxtData()
 })
 afterEach(() => wrapper?.unmount())
@@ -39,6 +43,15 @@ describe('free shipping bar', () => {
         expect(bar.text()).toContain('We verzenden je bestelling gratis.')
         expect(bar.find('[role="progressbar"]').attributes('aria-valuenow')).toBe('100')
     })
+
+    it('follows the amount that is set in Medusa', async () => {
+        freeShippingFrom = 75
+        const bar = await mountBar(60)
+
+        await vi.waitFor(() => expect(bar.find('[role="progressbar"]').attributes('aria-valuemax')).toBe('75'))
+        expect(bar.text().replaceAll('\u00A0', ' ')).toContain('Besteed nog € 15,00 voor gratis verzending')
+    })
+
     it('counts per shipment: two shipments of 50 euros are not free', async () => {
         shipmentTotals = [50, 50]
         const bar = await mountBar(100)

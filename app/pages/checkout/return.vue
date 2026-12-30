@@ -25,10 +25,8 @@ const polled = ref<CompleteResponse | null>(null)
 const cartGone = ref(false)
 const timedOut = ref(false)
 
-// The complete route (and the Mollie provider behind it) cannot always tell "still processing" apart
-// from "genuinely failed" — see docs/known-issues.md. Only a confident 'failed' response from the API
-// is shown as failed; every other error defaults to 'pending' rather than risk telling a customer
-// their successful payment failed. A 400 means there was no cart_id cookie at all (a stale bookmark,
+// Only a confident 'failed' response from the API is shown as failed; every other error defaults to
+// 'pending' rather than risk telling a customer their successful payment failed. A 400 means there was no cart_id cookie at all (a stale bookmark,
 // or a reload after the cart was already cleared on a completed order) - nothing to report either way.
 const status = computed<CompleteResponse['status'] | 'idle'>(() => {
   if (cartGone.value) return 'idle'

@@ -7,6 +7,10 @@ describe('formatFreeShippingFrom', () => {
         ['en-GB', '€100'],
         ['de-DE', '100 €']
     ])('writes the amount without decimals in %s', (language, expected) => {
-        expect(formatFreeShippingFrom(language).replaceAll('\u00A0', ' ')).toBe(expected)
+        expect(formatFreeShippingFrom(100, language).replaceAll('\u00A0', ' ')).toBe(expected)
+    })
+
+    it('keeps the cents of an amount that has them', () => {
+        expect(formatFreeShippingFrom(75.5, 'nl-NL').replaceAll('\u00A0', ' ')).toBe('€ 75,50')
     })
 })

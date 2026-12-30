@@ -88,11 +88,39 @@ describe('POST /api/checkout/payment-session', () => {
                     provider_id: 'pp_mollie-hosted-checkout_mollie',
                     data: {
                         description: expect.stringMatching(/^AnimeNL bestelling /),
-                        metadata: expect.objectContaining({cart_id: 'cart_1'})
+                        metadata: expect.objectContaining({cart_id: 'cart_1'}),
+                        return_path: '/checkout/return'
                     }
                 }
             }
         )
+    })
+
+    it.each([
+        ['en', '/en/checkout/return'],
+        ['nl', '/checkout/return'],
+        ['//evil.example', '/checkout/return']
+    ])('lets Mollie send a visitor who reads %s back to %s', async (locale, returnPath) => {
+        body = {total: 26.75, locale}
+        getCookie.mockReturnValue('cart_1')
+        medusaFetch
+            .mockResolvedValueOnce({shipping_plan: {}})
+            .mockResolvedValueOnce({cart: {id: 'cart_1', total: 26.75}})
+            .mockResolvedValueOnce({payment_collection: {id: 'pay_col_1'}})
+            .mockResolvedValueOnce({
+                payment_collection: {
+                    payment_sessions: [
+                        {
+                            provider_id: 'pp_mollie-hosted-checkout_mollie',
+                            data: {_links: {checkout: {href: 'https://mollie.example/checkout/abc'}}}
+                        }
+                    ]
+                }
+            })
+
+        await callRoute()
+
+        expect(medusaFetch.mock.calls[3]![2].body.data.return_path).toBe(returnPath)
     })
 
     it.each([{total: 21.8}, {}, undefined])(

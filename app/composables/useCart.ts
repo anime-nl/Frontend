@@ -1,6 +1,5 @@
 import type {StoreCart, StoreCartPromotion} from '@medusajs/types'
 import {formatCurrency} from '#shared/utils/currency'
-import {FREE_SHIPPING_FROM} from '#shared/utils/shipping'
 import type {ShippingChoice, ShippingPlan} from '#shared/utils/shippingPlan'
 
 /**
@@ -10,6 +9,7 @@ import type {ShippingChoice, ShippingPlan} from '#shared/utils/shippingPlan'
 export function useCart() {
     const requestEvent = useRequestEvent()
     const {localeProperties} = useI18n()
+    const {from: freeShippingFrom} = useFreeShipping()
     const {data, pending, refresh} = useFetch<{cart: StoreCart | null; shipping_plan?: ShippingPlan | null}>(
         '/api/cart',
         {
@@ -47,12 +47,14 @@ export function useCart() {
     const shipmentTotals = computed(
         () => shippingPlan.value?.shipments.map(({item_total}) => item_total) ?? [cart.value?.item_total ?? 0]
     )
-    const isShippingFree = computed(() => shipmentTotals.value.every((itemTotal) => itemTotal >= FREE_SHIPPING_FROM))
+    const isShippingFree = computed(() =>
+        shipmentTotals.value.every((itemTotal) => itemTotal >= freeShippingFrom.value)
+    )
     /** Shipping costs of a pre-order can still change until it is released. */
     const paysPreorderShipping = computed(
         () =>
             shippingPlan.value?.shipments.some(
-                ({ships_on, item_total}) => ships_on && item_total < FREE_SHIPPING_FROM
+                ({ships_on, item_total}) => ships_on && item_total < freeShippingFrom.value
             ) ?? false
     )
     const promotions = computed<StoreCartPromotion[]>(() => cart.value?.promotions ?? [])

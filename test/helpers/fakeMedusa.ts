@@ -34,6 +34,7 @@ export async function startFakeMedusa(catalog: FakeMedusaProduct[]) {
         if (path === 'regions') {
             return {regions: [{id: 'reg_nl', currency_code: 'eur', countries: [{iso_2: 'nl'}]}]}
         }
+        if (path === 'free-shipping') return {free_shipping_from: 75}
         if (path.startsWith('catalog/')) {
             const mature = catalog.filter((product) => product.tags.some(({value}) => value === 'Mature'))
             const withMature = searchParams.get('include_mature') === 'true'
