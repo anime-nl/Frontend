@@ -1,21 +1,26 @@
 import type {StoreCart, StoreCartPromotion} from '@medusajs/types'
 import {formatCurrency} from '#shared/utils/currency'
 import {FREE_SHIPPING_FROM} from '#shared/utils/shipping'
+import type {ShippingChoice, ShippingPlan} from '#shared/utils/shippingPlan'
 
 /**
  * The visitor's cart, identified server-side by the cart_id cookie. Shared across every consumer via the 'cart' key.
- * @returns Cart state and totals, plus updateItem/removeItem and the promo code functions to change it
+ * @returns Cart state and totals, plus updateItem/removeItem, the promo code functions and chooseShipping to change it
  */
 export function useCart() {
     const requestEvent = useRequestEvent()
     const {localeProperties} = useI18n()
-    const {data, pending, refresh} = useFetch<{cart: StoreCart | null}>('/api/cart', {
-        key: 'cart',
-        onResponse: ({response}) => forwardSetCookie(requestEvent, response)
-    })
+    const {data, pending, refresh} = useFetch<{cart: StoreCart | null; shipping_plan?: ShippingPlan | null}>(
+        '/api/cart',
+        {
+            key: 'cart',
+            onResponse: ({response}) => forwardSetCookie(requestEvent, response)
+        }
+    )
 
     const cart = computed(() => data.value?.cart ?? null)
     const items = computed(() => cart.value?.items ?? [])
+    const shippingPlan = computed(() => data.value?.shipping_plan ?? null)
     const count = computed(() => items.value.reduce((sum, item) => sum + item.quantity, 0))
 
     const format = (amount: number) => {
@@ -38,7 +43,11 @@ export function useCart() {
         cart.value?.shipping_total != null ? format(cart.value.shipping_total) : null
     )
     const totalTax = computed(() => (cart.value?.tax_total != null ? format(cart.value.tax_total) : null))
-    const untilFreeShipping = computed(() => Math.max(0, FREE_SHIPPING_FROM - (cart.value?.item_total ?? 0)))
+    /** The value of every shipment, because shipping is free per shipment. Without a plan everything ships together. */
+    const shipmentTotals = computed(
+        () => shippingPlan.value?.shipments.map(({item_total}) => item_total) ?? [cart.value?.item_total ?? 0]
+    )
+    const isShippingFree = computed(() => shipmentTotals.value.every((itemTotal) => itemTotal >= FREE_SHIPPING_FROM))
     const promotions = computed<StoreCartPromotion[]>(() => cart.value?.promotions ?? [])
 
     /**
@@ -78,9 +87,19 @@ export function useCart() {
         await refresh()
     }
 
+    /**
+     * Saves which items the visitor wants to receive together and which apart.
+     * @param choice The visitor's choice
+     */
+    async function chooseShipping(choice: ShippingChoice) {
+        await $fetch('/api/cart/shipping-choice', {method: 'POST', body: choice})
+        await refresh()
+    }
+
     return {
         cart,
         items,
+        shippingPlan,
         count,
         subtotal,
         total,
@@ -89,7 +108,8 @@ export function useCart() {
         subtotalInclTax,
         shippingTotal,
         totalTax,
-        untilFreeShipping,
+        shipmentTotals,
+        isShippingFree,
         promotions,
         format,
         pending,
@@ -97,6 +117,7 @@ export function useCart() {
         updateItem,
         removeItem,
         applyPromoCode,
-        removePromoCode
+        removePromoCode,
+        chooseShipping
     }
 }

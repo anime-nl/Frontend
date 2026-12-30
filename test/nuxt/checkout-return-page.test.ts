@@ -55,15 +55,36 @@ afterEach(() => {
 
 describe('checkout return page', () => {
     it('shows the order number on success', async () => {
-        completeResponse = {status: 'completed', order: {id: 'order_1', display_id: 42}}
+        completeResponse = {status: 'completed', orders: [{id: 'order_1', display_id: 42}]}
         wrapper = await mountSuspended(CheckoutReturnPage)
 
         expect(wrapper.text()).toContain('42')
         expect(wrapper.text()).toContain('Bedankt')
     })
 
+    it('names every order when the purchase was split', async () => {
+        completeResponse = {
+            status: 'completed',
+            orders: [
+                {id: 'order_1', display_id: 42},
+                {id: 'order_2', display_id: 43}
+            ]
+        }
+        wrapper = await mountSuspended(CheckoutReturnPage)
+
+        expect(wrapper.text()).toContain('Bestellingen #42 en #43 zijn geplaatst.')
+    })
+
+    it('says the money comes back when the paid cart could not become an order', async () => {
+        completeResponse = {status: 'refunded'}
+        wrapper = await mountSuspended(CheckoutReturnPage)
+
+        expect(wrapper.text()).toContain('Je krijgt je geld automatisch terug')
+        expect(wrapper.find('a[href="/cart"]').exists()).toBe(true)
+    })
+
     it('links to order history when signed in', async () => {
-        completeResponse = {status: 'completed', order: {id: 'order_1', display_id: 42}}
+        completeResponse = {status: 'completed', orders: [{id: 'order_1', display_id: 42}]}
         customer = {email: 'jan@example.nl', first_name: 'Jan', last_name: 'Jansen'}
         wrapper = await mountSuspended(CheckoutReturnPage)
 
@@ -71,21 +92,21 @@ describe('checkout return page', () => {
     })
 
     it('does not link to order history when signed out', async () => {
-        completeResponse = {status: 'completed', order: {id: 'order_1', display_id: 42}}
+        completeResponse = {status: 'completed', orders: [{id: 'order_1', display_id: 42}]}
         wrapper = await mountSuspended(CheckoutReturnPage)
 
         expect(wrapper.find('a[href="/account"]').exists()).toBe(false)
     })
 
     it('shows a pending message when payment needs more action', async () => {
-        completeResponse = {status: 'pending', cart: {id: 'cart_1'}}
+        completeResponse = {status: 'pending'}
         wrapper = await mountSuspended(CheckoutReturnPage)
 
         expect(wrapper.text()).toContain('bevestig')
     })
 
     it('shows a failed message with a link back to the cart', async () => {
-        completeResponse = {status: 'failed', cart: {id: 'cart_1'}}
+        completeResponse = {status: 'failed'}
         wrapper = await mountSuspended(CheckoutReturnPage)
 
         expect(wrapper.text()).toContain('mislukt')
@@ -110,14 +131,14 @@ describe('checkout return page', () => {
     })
 
     it('refetches the cart after a successful completion', async () => {
-        completeResponse = {status: 'completed', order: {id: 'order_1', display_id: 42}}
+        completeResponse = {status: 'completed', orders: [{id: 'order_1', display_id: 42}]}
         wrapper = await mountSuspended(CheckoutReturnPage)
 
         await vi.waitFor(() => expect(cartFetchCount).toBe(2))
     })
 
     it('does not refetch the cart when payment is pending', async () => {
-        completeResponse = {status: 'pending', cart: {id: 'cart_1'}}
+        completeResponse = {status: 'pending'}
         wrapper = await mountSuspended(CheckoutReturnPage)
 
         await vi.waitFor(() => expect(wrapper!.text()).toContain('bevestig'))
@@ -125,7 +146,7 @@ describe('checkout return page', () => {
     })
 
     it('does not refetch the cart when payment fails', async () => {
-        completeResponse = {status: 'failed', cart: {id: 'cart_1'}}
+        completeResponse = {status: 'failed'}
         wrapper = await mountSuspended(CheckoutReturnPage)
 
         await vi.waitFor(() => expect(wrapper!.text()).toContain('mislukt'))
@@ -133,14 +154,14 @@ describe('checkout return page', () => {
     })
 
     it('redirects to the order page with its token once the order is completed', async () => {
-        completeResponse = {status: 'completed', order: {id: 'order_1', display_id: 42}, token: 'tok'}
+        completeResponse = {status: 'completed', orders: [{id: 'order_1', display_id: 42, token: 'tok'}]}
         wrapper = await mountSuspended(CheckoutReturnPage)
 
         expect(currentPath()).toBe('/orders/order_1?token=tok')
     })
 
     it('stays on the confirmation when the order has no link token', async () => {
-        completeResponse = {status: 'completed', order: {id: 'order_1', display_id: 42}}
+        completeResponse = {status: 'completed', orders: [{id: 'order_1', display_id: 42}]}
         wrapper = await mountSuspended(CheckoutReturnPage)
 
         expect(currentPath()).not.toContain('/orders/')
@@ -164,7 +185,7 @@ describe('checkout return page', () => {
         it('keeps asking and redirects to the order page once the order exists', async () => {
             laterCompleteResponses = [
                 {status: 'pending'},
-                {status: 'completed', order: {id: 'order_1', display_id: 42}, token: 'tok'}
+                {status: 'completed', orders: [{id: 'order_1', display_id: 42, token: 'tok'}]}
             ]
             wrapper = await mountSuspended(CheckoutReturnPage)
 

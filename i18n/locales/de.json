@@ -63,7 +63,8 @@
       "manufacturer": "Hersteller: {company}",
       "distributor": "Vertrieb: {company}"
     },
-    "freeShippingNote": "Kostenloser Versand ab {amount}"
+    "freeShippingNote": "Kostenloser Versand ab {amount} pro Sendung",
+    "preorderShippingNote": "Bestellen Sie noch etwas anderes? Im Warenkorb wählen Sie, ob wir alles zusammen oder getrennt versenden"
   },
   "mature": {
     "label": "Figuren für Erwachsene",
@@ -99,7 +100,8 @@
     "preorderLine": "Vorbestellung, erscheint am {date}",
     "updateError": "Ihr Warenkorb konnte nicht geändert werden. Bitte versuchen Sie es erneut.",
     "freeShippingRemaining": "Noch {amount} bis zum kostenlosen Versand",
-    "freeShippingReached": "Der Versand dieser Bestellung ist kostenlos."
+    "freeShippingReached": "Der Versand dieser Bestellung ist kostenlos.",
+    "freeShippingShipment": "Der Versand dieser Sendung ist kostenlos."
   },
   "validation": {
     "required": "Dieses Feld ist erforderlich.",
@@ -170,7 +172,7 @@
     },
     "return": {
       "completedTitle": "Vielen Dank für Ihre Bestellung!",
-      "orderPlaced": "Bestellung #{number} wurde aufgegeben.",
+      "orderPlaced": "Bestellung {numbers} ist aufgegeben. | Bestellungen {numbers} sind aufgegeben.",
       "viewOrders": "Ihre Bestellungen ansehen",
       "pendingTitle": "Zahlung ausstehend",
       "pendingBody": "Wir bestätigen Ihre Bestellung, sobald Ihre Zahlung verarbeitet wurde. Sie müssen nichts tun, Sie erhalten eine Bestätigung per E-Mail.",
@@ -179,7 +181,9 @@
       "backToCart": "Zurück zum Warenkorb",
       "idleTitle": "Hier gibt es nichts zu bestätigen",
       "pendingTimeoutBody": "Das dauert länger als erwartet. Sie müssen nichts tun: Sobald Ihre Zahlung verarbeitet wurde, erhalten Sie eine Bestätigung per E-Mail.",
-      "idleBody": "Für diesen Browser ist keine Zahlung in Bearbeitung."
+      "idleBody": "Für diesen Browser ist keine Zahlung in Bearbeitung.",
+      "refundedTitle": "Bestellung nicht möglich",
+      "refundedBody": "Ein Artikel oder Gutscheincode war gerade nicht mehr verfügbar. Sie erhalten Ihr Geld automatisch zurück. Passen Sie Ihren Warenkorb an und versuchen Sie es erneut."
     },
     "stepsLabel": "Schritte",
     "addressHeading": "Ihre Adresse",
@@ -214,7 +218,7 @@
     "faq": {
       "1": {
         "question": "Wie lange dauert der Versand?",
-        "answer": "Der Versand dauert in der Regel 2 bis 3 Werktage ab Bestelleingang. Wenn Ihre Bestellung länger dauert, kontaktieren Sie uns mit Ihrer Bestellnummer und wir kümmern uns darum. Ab {amount} ist der Versand kostenlos."
+        "answer": "Der Versand dauert in der Regel 2 bis 3 Werktage ab Bestelleingang. Wenn Ihre Bestellung länger dauert, kontaktieren Sie uns mit Ihrer Bestellnummer und wir kümmern uns darum. Ab {amount} pro Sendung ist der Versand kostenlos."
       },
       "2": {
         "question": "Welche Zahlungsmethoden akzeptieren Sie?",
@@ -251,6 +255,10 @@
       "10": {
         "question": "Was ist eine Vorbestellung?",
         "answer": "Eine Vorbestellung ist die Bestellung eines Artikels, der noch nicht erschienen ist. Sie bezahlen jetzt und wir versenden den Artikel, sobald er erscheint. Das Erscheinungsdatum steht auf der Produktseite."
+      },
+      "11": {
+        "question": "Können Vorbestellungen und andere Artikel getrennt versendet werden?",
+        "answer": "Ja. Wenn Ihre Artikel nicht alle gleichzeitig lieferbar sind, wählen Sie im Warenkorb, was wir zusammen und was wir getrennt versenden. Lassen Sie alles zusammen, bewahren wir Ihre Artikel auf, bis der letzte da ist, und Sie zahlen nur einmal Versandkosten. Teilen Sie die Bestellung auf, hat jede Sendung eigene Versandkosten, und ab {amount} ist eine Sendung kostenlos. Sie bezahlen immer nur einmal, und jede Sendung erhält eine eigene Bestellnummer. Nach der Bestellung lässt sich die Aufteilung nicht mehr ändern."
       }
     },
     "sent": {
@@ -355,7 +363,9 @@
     "trackPackage": "Paket verfolgen ({number})",
     "problemTitle": "Stimmt etwas nicht?",
     "problemText": "Sie haben 14 Tage Zeit für eine Rücksendung.",
-    "startReturn": "Rücksendung anmelden"
+    "startReturn": "Rücksendung anmelden",
+    "combined": "Wir bewahren alles für Sie auf und versenden es zusammen in einem Paket.",
+    "paidTogether": "Sie haben diese Sendung zusammen bezahlt mit:"
   },
   "nav": {
     "label": "Hauptmenü",
@@ -554,7 +564,8 @@
       "luffy": "Magnet von Luffy in Gear 5",
       "maomao": "Figur von Maomao aus The Apothecary Diaries",
       "tanjiro": "Glückskatze von Tanjiro aus Demon Slayer"
-    }
+    },
+    "freeShipping": "Kostenloser Versand ab {amount}"
   },
   "preorders": {
     "title": "Vorbestellungen",
@@ -575,5 +586,30 @@
     "title": "Etwas ist schiefgegangen",
     "text": "Bitte versuchen Sie es gleich erneut. Falls es wieder passiert, schreiben Sie uns an {email}.",
     "toShop": "Zum Shop"
+  },
+  "shipments": {
+    "name": "Sendung {number} von {count}",
+    "single": "Eine Sendung",
+    "now": "jetzt",
+    "shipsNow": "In 2 bis 3 Werktagen bei Ihnen",
+    "shipsOn": "Voraussichtlich ab {date}",
+    "heading": "Zusammen oder getrennt versenden?",
+    "intro": "Die Artikel in Ihrem Warenkorb sind nicht alle gleichzeitig lieferbar. Sie bezahlen immer nur einmal.",
+    "together": {
+      "title": "Alles zusammen in einem Paket",
+      "text": "Wir bewahren alles auf, bis der letzte Artikel da ist, voraussichtlich ab {date}. Sie zahlen nur einmal Versandkosten."
+    },
+    "split": {
+      "title": "Alles so schnell wie möglich",
+      "text": "{count} Sendungen, jede mit eigenen Versandkosten. Ab {amount} pro Sendung ist der Versand kostenlos."
+    },
+    "custom": {
+      "title": "Selbst einteilen",
+      "text": "Wählen Sie für jeden Artikel, mit welcher Sendung er kommt."
+    },
+    "shipsWithLabel": "Wann versenden wir {title}?",
+    "inStock": "Auf Lager",
+    "released": "Erscheint {date}",
+    "error": "Ihre Auswahl konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
   }
 }

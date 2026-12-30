@@ -5,8 +5,8 @@ import {fetch, setup} from '@nuxt/test-utils/e2e'
 
 const fakeMedusa = createServer((request, response) => {
     response.setHeader('content-type', 'application/json')
-    if (request.url?.includes('/complete')) {
-        response.end(JSON.stringify({type: 'order', order: {id: 'order_1', display_id: 42}}))
+    if (request.url?.includes('/complete-shipments')) {
+        response.end(JSON.stringify({orders: [{id: 'order_1', display_id: 42}]}))
         return
     }
     response.end(JSON.stringify({cart: null}))

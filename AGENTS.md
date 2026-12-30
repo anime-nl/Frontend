@@ -66,6 +66,7 @@ Test names describe behavior ("rejects a reason that belongs to another topic"),
 - Lists come from Medusa's own `/store/catalog/*` routes (`medusa/src/api/store/catalog`), through `/api/catalog/*`. They can filter and sort on price, stock, release month and series, which Medusa's standard product route cannot. Pages use `useCatalogList`.
 - `shared/utils/shopSections.ts` is the only list of sections and subcategories. The menu, pages, search and sitemap follow it.
 - Mature figures stay out of every list, count and page source until the visitor asks for them. Only the choice to keep them hidden is saved, never the choice to see them (`useMatureChoice`).
+- Items that become available at different moments can be split over shipments (`medusa/src/utils/shipments`, `CartShippingChoice`). Every shipment has its own shipping costs and becomes its own order; the customer pays once. Complete a cart through `/store/carts/:id/complete-shipments`, never Medusa's own `/complete`, which makes one order of everything.
 - Medusa decides whether shipping is free (`medusa/src/utils/free-shipping.ts`). `shared/utils/shipping.ts` holds the same amount for the texts and the progress bar, so change both together.
 
 ## Support forms
@@ -78,7 +79,8 @@ Use these in customer-facing copy; do not invent other policies.
 
 - Dutch webshop, so EU rules apply: 14-day return period.
 - Shipping takes 2 to 3 business days from when the order is placed.
-- Shipping is free from €100 (items including VAT, after discounts).
+- Shipping is free from €100 per shipment (items including VAT, after discounts).
+- Items with different release dates can be kept until everything is in (one parcel, one time shipping costs) or split (shipping costs per shipment). The customer chooses before paying.
 - Returns: the customer pays for return shipping, and the item must be unused and in its original packaging.
 - Payments go through Mollie: iDEAL, credit card and every other method Mollie supports.
 - Support address: `info@animenl.nl`. Trustpilot: https://www.trustpilot.com/review/animenl.nl

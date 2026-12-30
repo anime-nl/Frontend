@@ -63,7 +63,8 @@
       "manufacturer": "Manufacturer: {company}",
       "distributor": "Distributor: {company}"
     },
-    "freeShippingNote": "Free shipping from {amount}"
+    "freeShippingNote": "Free shipping from {amount} per shipment",
+    "preorderShippingNote": "Ordering something else too? In your cart you choose whether we ship everything together or separately"
   },
   "mature": {
     "label": "Mature figures",
@@ -99,7 +100,8 @@
     "preorderLine": "Pre-order, released {date}",
     "updateError": "Your cart could not be updated. Please try again.",
     "freeShippingRemaining": "Spend {amount} more for free shipping",
-    "freeShippingReached": "Shipping is free for this order."
+    "freeShippingReached": "Shipping is free for this order.",
+    "freeShippingShipment": "This shipment ships for free."
   },
   "validation": {
     "required": "This field is required.",
@@ -170,7 +172,7 @@
     },
     "return": {
       "completedTitle": "Thank you for your order!",
-      "orderPlaced": "Order #{number} has been placed.",
+      "orderPlaced": "Order {numbers} has been placed. | Orders {numbers} have been placed.",
       "viewOrders": "View your orders",
       "pendingTitle": "Payment pending",
       "pendingBody": "We'll confirm your order once your payment clears. You don't need to do anything, you'll receive a confirmation by email.",
@@ -179,7 +181,9 @@
       "backToCart": "Back to cart",
       "idleTitle": "Nothing to confirm here",
       "pendingTimeoutBody": "This is taking longer than expected. You don't need to do anything: once your payment is processed, you'll receive a confirmation by email.",
-      "idleBody": "There is no payment in progress for this browser."
+      "idleBody": "There is no payment in progress for this browser.",
+      "refundedTitle": "Order not placed",
+      "refundedBody": "An item or promo code just became unavailable. You will get your money back automatically. Change your cart and try again."
     },
     "stepsLabel": "Steps",
     "addressHeading": "Your address",
@@ -214,7 +218,7 @@
     "faq": {
       "1": {
         "question": "How long does shipping take?",
-        "answer": "Shipping usually takes 2 to 3 business days from when you place your order. If your order is taking longer, contact us with your order number and we will look into it. Shipping is free from {amount}."
+        "answer": "Shipping usually takes 2 to 3 business days from when you place your order. If your order is taking longer, contact us with your order number and we will look into it. Shipping is free from {amount} per shipment."
       },
       "2": {
         "question": "Which payment methods do you accept?",
@@ -251,6 +255,10 @@
       "10": {
         "question": "What is a pre-order?",
         "answer": "A pre-order is an order for an item that has not been released yet. You pay now and we ship the item as soon as it comes out. The release date is shown on the product page."
+      },
+      "11": {
+        "question": "Can you ship pre-orders and other items separately?",
+        "answer": "Yes. If your items do not all become available at the same time, you choose in your cart what we ship together and what separately. If you keep everything together, we hold your items until the last one is in and you pay for shipping once. If you split the order, each shipment has its own shipping costs, and a shipment is free from {amount}. You always pay once, and each shipment gets its own order number. You cannot change this after ordering."
       }
     },
     "sent": {
@@ -355,7 +363,9 @@
     "trackPackage": "Track your parcel ({number})",
     "problemTitle": "Something not right?",
     "problemText": "You have 14 days to return an item.",
-    "startReturn": "Start a return"
+    "startReturn": "Start a return",
+    "combined": "We keep everything for you and ship it together in one parcel.",
+    "paidTogether": "You paid for this shipment together with:"
   },
   "nav": {
     "label": "Main menu",
@@ -554,7 +564,8 @@
       "luffy": "Magnet of Luffy in Gear 5",
       "maomao": "Figure of Maomao from The Apothecary Diaries",
       "tanjiro": "Lucky cat of Tanjiro from Demon Slayer"
-    }
+    },
+    "freeShipping": "Free shipping from {amount}"
   },
   "preorders": {
     "title": "Pre-orders",
@@ -575,5 +586,30 @@
     "title": "Something went wrong",
     "text": "Please try again in a moment. If it keeps happening, let us know at {email}.",
     "toShop": "To the shop"
+  },
+  "shipments": {
+    "name": "Shipment {number} of {count}",
+    "single": "One shipment",
+    "now": "now",
+    "shipsNow": "Delivered within 2 to 3 business days",
+    "shipsOn": "Expected from {date}",
+    "heading": "Ship together or separately?",
+    "intro": "The items in your cart do not all become available at the same time. You always pay once.",
+    "together": {
+      "title": "Everything together in one parcel",
+      "text": "We keep everything until the last item is in, expected from {date}. You pay for shipping once."
+    },
+    "split": {
+      "title": "Everything as soon as possible",
+      "text": "{count} shipments, each with its own shipping costs. Shipping is free from {amount} per shipment."
+    },
+    "custom": {
+      "title": "Choose per item",
+      "text": "Choose which shipment each item goes with."
+    },
+    "shipsWithLabel": "When do we ship {title}?",
+    "inStock": "In stock",
+    "released": "Released {date}",
+    "error": "Your choice could not be saved. Please try again."
   }
 }

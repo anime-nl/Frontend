@@ -122,6 +122,53 @@ describe('order page', () => {
         expect(page.text()).not.toContain('Zendingen')
     })
 
+    describe('for an order that is one of two shipments', () => {
+        const own = {number: 1, count: 2, ships_on: '2999-03-31', combined: true}
+        const other = {
+            id: 'order_2',
+            display_id: 43,
+            status: 'pending',
+            token: 'tok2',
+            shipment: {number: 2, count: 2, ships_on: '2999-12-31', combined: false}
+        }
+        const purchase = [{id: 'order_1', display_id: 42, status: 'pending', token: 'abc', shipment: own}, other]
+
+        it('says which one it is, what it waits for, and links to the other order', async () => {
+            orderResponse = {order: {...baseOrder, fulfillment_status: 'not_fulfilled'}, purchase}
+            const page = await mountOrderPage()
+
+            expect(page.text()).toContain('Zending 1 van 2')
+            expect(page.text()).toContain('Verwacht vanaf 31 maart 2999.')
+            expect(page.text()).toContain('We bewaren alles voor je')
+            expect(page.find('a[href="/orders/order_2?token=tok2"]').text()).toBe('Zending 2 van 2, Bestelling #43')
+            expect(page.text()).toContain('Verwacht vanaf 31 december 2999')
+        })
+
+        it('no longer says when it is expected once it has shipped', async () => {
+            const fulfillments = [{shipped_at: '2999-04-01T09:00:00Z', labels: []}]
+            orderResponse = {order: {...baseOrder, fulfillments}, purchase}
+            const page = await mountOrderPage()
+
+            expect(page.text()).toContain('Zending 1 van 2')
+            expect(page.text()).not.toContain('Verwacht vanaf 31 maart 2999')
+        })
+
+        it('says when the other order was cancelled', async () => {
+            orderResponse = {order: baseOrder, purchase: [purchase[0], {...other, status: 'canceled'}]}
+            const page = await mountOrderPage()
+
+            expect(page.text()).toContain('Geannuleerd')
+        })
+    })
+
+    it('shows nothing about shipments for an ordinary order', async () => {
+        const shipment = {number: 1, count: 1, ships_on: null, combined: false}
+        orderResponse = {order: baseOrder, purchase: [{id: 'order_1', display_id: 42, status: 'pending', shipment}]}
+        const page = await mountOrderPage()
+
+        expect(page.text()).not.toContain('Zending')
+    })
+
     it('shows a not found message when the order cannot be loaded', async () => {
         orderResponse = undefined
         const page = await mountOrderPage()

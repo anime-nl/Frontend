@@ -1,5 +1,6 @@
 import type {StoreOrder} from '@medusajs/types'
-import {isValidOrderToken} from '../../utils/orderToken'
+import type {OrderInPurchase} from '#shared/utils/shippingPlan'
+import {isValidOrderToken, signOrderId} from '../../utils/orderToken'
 import {SESSION_COOKIE} from '../../utils/session'
 
 /** Fields the order page needs on top of Medusa's defaults. */
@@ -27,10 +28,33 @@ async function customerOwnsOrder(event: Parameters<typeof medusaFetch>[0], order
 }
 
 /**
+ * Lists the orders that were paid together. The order page still works without them, so a failure is only logged.
+ * @param event The incoming H3 event
+ * @param orderId One of the orders
+ * @param secret Shared secret, `ORDER_LINK_SECRET`
+ * @returns The orders, the given one included, each with a token for its own order page
+ */
+async function loadPurchase(event: Parameters<typeof medusaFetch>[0], orderId: string, secret: string | undefined) {
+    try {
+        const {orders} = await medusaFetch<{orders: OrderInPurchase[]}>(event, `orders/${orderId}/shipments`)
+        return orders.map(({id, display_id, status, shipment}) => ({
+            id,
+            display_id,
+            status,
+            shipment,
+            ...(secret ? {token: signOrderId(id, secret)} : {})
+        }))
+    } catch (error) {
+        console.error('Could not load the orders that were paid together:', error)
+        return []
+    }
+}
+
+/**
  * GET /api/orders/:id - one order for the order page. Allowed with the signed `token` query parameter
  * from the confirmation email or checkout redirect, or for the signed-in customer who owns the order.
  * Everything else gets a 404, so the response never reveals whether an order id exists.
- * @returns The order with items, address, fulfillments and statuses
+ * @returns The order with items, address, fulfillments and statuses, and `purchase`: the orders that were paid together
  */
 export default defineEventHandler(async (event) => {
     const orderId = getRouterParam(event, 'id') ?? ''
@@ -46,5 +70,9 @@ export default defineEventHandler(async (event) => {
         throw createError({statusCode: 404, statusMessage: 'Order not found'})
     }
 
-    return medusaFetch<{order: StoreOrder}>(event, `orders/${orderId}`, {query: {fields: ORDER_FIELDS}})
+    const [{order}, purchase] = await Promise.all([
+        medusaFetch<{order: StoreOrder}>(event, `orders/${orderId}`, {query: {fields: ORDER_FIELDS}}),
+        loadPurchase(event, orderId, orderLinkSecret)
+    ])
+    return {order, purchase}
 })

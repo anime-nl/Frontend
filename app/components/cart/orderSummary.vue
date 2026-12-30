@@ -8,7 +8,7 @@ const cart = useCart()
 
 const shipping = computed(() => {
   if (shippingChosen) return cart.cart.value?.shipping_total ? cart.shippingTotal.value : t('checkout.free')
-  return t(cart.untilFreeShipping.value === 0 ? 'checkout.free' : 'checkout.shippingNextStep')
+  return t(cart.isShippingFree.value ? 'checkout.free' : 'checkout.shippingNextStep')
 })
 </script>
 

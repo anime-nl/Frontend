@@ -11,16 +11,17 @@ const PAKKET_PROFILE_ID = 'sp_pakket'
 const BRIEVENBUS_OPTION = {
     id: 'so_brievenbus',
     name: 'PostNL Brievenbuspakje',
+    amount: 3.95,
     shipping_profile_id: BRIEVENBUS_PROFILE_ID
 }
-const POSTNL_PAKKET_OPTION = {id: 'so_postnl_pakket', name: 'PostNL Pakket', shipping_profile_id: PAKKET_PROFILE_ID}
-const DPD_OPTION = {id: 'so_dpd', name: 'DPD', shipping_profile_id: PAKKET_PROFILE_ID}
-const ALL_OPTIONS = [BRIEVENBUS_OPTION, POSTNL_PAKKET_OPTION, DPD_OPTION]
-
-/** Builds one cart item + matching `/store/products/shipping-profiles` entry per given profile id. */
-function itemsWithProfiles(...profileIds: string[]) {
-    return profileIds.map((profileId, index) => ({productId: `prod_${index}`, profileId}))
+const POSTNL_PAKKET_OPTION = {
+    id: 'so_postnl_pakket',
+    name: 'PostNL Pakket',
+    amount: 4.95,
+    shipping_profile_id: PAKKET_PROFILE_ID
 }
+const DPD_OPTION = {id: 'so_dpd', name: 'DPD', amount: 5.45, shipping_profile_id: PAKKET_PROFILE_ID}
+const ALL_OPTIONS = [DPD_OPTION, BRIEVENBUS_OPTION, POSTNL_PAKKET_OPTION]
 
 beforeEach(() => {
     vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
@@ -47,23 +48,14 @@ async function callRoute() {
     return (handler as (event: H3Event) => Promise<unknown>)({} as H3Event)
 }
 
-/** Routes the stubbed medusaFetch by path, mirroring what the real Medusa store API returns for each call. */
-function mockMedusa(items: ReturnType<typeof itemsWithProfiles>, options = ALL_OPTIONS) {
-    medusaFetch.mockImplementation((_event: unknown, path: string) => {
-        if (path === 'carts/cart_1') {
-            return Promise.resolve({cart: {items: items.map(({productId}) => ({product_id: productId}))}})
-        }
-        if (path === 'shipping-options') return Promise.resolve({shipping_options: options})
-        if (path === 'products/shipping-profiles') {
-            return Promise.resolve({
-                shipping_profiles: items.map(({productId, profileId}) => ({
-                    product_id: productId,
-                    shipping_profile_id: profileId
-                }))
-            })
-        }
-        throw new Error(`Unexpected medusaFetch path: ${path}`)
-    })
+/** Lets Medusa answer with one shipment whose products have the given shipping profiles. */
+const mockShipment = (...shipping_profile_ids: string[]) =>
+    medusaFetch.mockResolvedValue({shipments: [{id: 'now', shipping_profile_ids, options: ALL_OPTIONS}]})
+
+/** The names of the options per shipment, in the order the customer sees them. */
+async function optionNames() {
+    const {shipments} = (await callRoute()) as {shipments: {id: string; options: {name: string}[]}[]}
+    return shipments.map(({options}) => options.map(({name}) => name))
 }
 
 describe('GET /api/checkout/shipping-options', () => {
@@ -74,63 +66,44 @@ describe('GET /api/checkout/shipping-options', () => {
         expect(medusaFetch).not.toHaveBeenCalled()
     })
 
-    it('returns only the Brievenbus options when every item uses the Brievenbus profile', async () => {
-        mockMedusa(itemsWithProfiles(BRIEVENBUS_PROFILE_ID, BRIEVENBUS_PROFILE_ID))
+    it('offers a letterbox parcel when everything in the shipment fits through the letterbox', async () => {
+        mockShipment(BRIEVENBUS_PROFILE_ID)
 
-        await expect(callRoute()).resolves.toEqual({shipping_options: [BRIEVENBUS_OPTION]})
+        await expect(optionNames()).resolves.toEqual([['PostNL Brievenbuspakje']])
     })
 
-    it('returns only the Pakket options when every item uses the Pakket profile', async () => {
-        mockMedusa(itemsWithProfiles(PAKKET_PROFILE_ID))
+    it.each([
+        ['needs a parcel', [PAKKET_PROFILE_ID]],
+        ['mixes letterbox and parcel products', [BRIEVENBUS_PROFILE_ID, PAKKET_PROFILE_ID]],
+        ['has a product with an unknown profile', [BRIEVENBUS_PROFILE_ID, 'sp_some_other_profile']],
+        ['has no profiles at all', []]
+    ])('offers parcels, the cheapest first, when the shipment %s', async (_reason, profileIds) => {
+        mockShipment(...profileIds)
 
-        await expect(callRoute()).resolves.toEqual({shipping_options: [POSTNL_PAKKET_OPTION, DPD_OPTION]})
+        await expect(optionNames()).resolves.toEqual([['PostNL Pakket', 'DPD']])
     })
 
-    it('returns only the Pakket options when the cart mixes Brievenbus and Pakket items', async () => {
-        mockMedusa(itemsWithProfiles(BRIEVENBUS_PROFILE_ID, PAKKET_PROFILE_ID))
-
-        await expect(callRoute()).resolves.toEqual({shipping_options: [POSTNL_PAKKET_OPTION, DPD_OPTION]})
-    })
-
-    it('returns only Pakket options when an item uses a profile that matches neither configured id', async () => {
-        mockMedusa(itemsWithProfiles('sp_some_other_profile'))
-
-        await expect(callRoute()).resolves.toEqual({shipping_options: [POSTNL_PAKKET_OPTION, DPD_OPTION]})
-    })
-
-    it('returns only Pakket options when the cart mixes a Brievenbus item with an unrecognized profile', async () => {
-        mockMedusa(itemsWithProfiles(BRIEVENBUS_PROFILE_ID, 'sp_some_other_profile'))
-
-        await expect(callRoute()).resolves.toEqual({shipping_options: [POSTNL_PAKKET_OPTION, DPD_OPTION]})
-    })
-
-    it("fetches the cart and each item product's shipping profile to resolve the winning profile", async () => {
-        mockMedusa(itemsWithProfiles(BRIEVENBUS_PROFILE_ID))
-
-        await callRoute()
-
-        expect(medusaFetch).toHaveBeenCalledWith(expect.anything(), 'carts/cart_1', {
-            query: {fields: 'items.product_id'}
+    it('chooses per shipment, with the prices of that shipment', async () => {
+        const free = ALL_OPTIONS.map((option) => ({...option, amount: 0}))
+        medusaFetch.mockResolvedValue({
+            shipments: [
+                {id: 'now', shipping_profile_ids: [BRIEVENBUS_PROFILE_ID], options: ALL_OPTIONS},
+                {id: '2027-03-31', shipping_profile_ids: [PAKKET_PROFILE_ID], options: free}
+            ]
         })
-        expect(medusaFetch).toHaveBeenCalledWith(expect.anything(), 'shipping-options', {
-            query: {cart_id: 'cart_1'}
+
+        await expect(callRoute()).resolves.toEqual({
+            shipments: [
+                {id: 'now', options: [{id: 'so_brievenbus', name: 'PostNL Brievenbuspakje', amount: 3.95}]},
+                {
+                    id: '2027-03-31',
+                    options: [
+                        {id: 'so_dpd', name: 'DPD', amount: 0},
+                        {id: 'so_postnl_pakket', name: 'PostNL Pakket', amount: 0}
+                    ]
+                }
+            ]
         })
-        expect(medusaFetch).toHaveBeenCalledWith(expect.anything(), 'products/shipping-profiles', {
-            query: {id: ['prod_0']}
-        })
-    })
-
-    it('does not look up shipping profiles for an empty cart', async () => {
-        mockMedusa(itemsWithProfiles())
-
-        await callRoute()
-
-        expect(medusaFetch).not.toHaveBeenCalledWith(expect.anything(), 'products/shipping-profiles', expect.anything())
-    })
-
-    it('returns every option unfiltered for an empty cart instead of only Brievenbus options', async () => {
-        mockMedusa(itemsWithProfiles())
-
-        await expect(callRoute()).resolves.toEqual({shipping_options: ALL_OPTIONS})
+        expect(medusaFetch).toHaveBeenCalledWith(expect.anything(), 'carts/cart_1/shipping-plan/options')
     })
 })

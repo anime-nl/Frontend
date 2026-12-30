@@ -273,6 +273,7 @@ useHead({
           <ul class="flex flex-col gap-1 text-muted">
             <li v-if="stock.purchasable && !isPreorder && !isBackorder">{{ t('product.shippingNote') }}</li>
             <li>{{ t('product.freeShippingNote', {amount: formatFreeShippingFrom(localeProperties.language!)}) }}</li>
+            <li v-if="isPreorder">{{ t('product.preorderShippingNote') }}</li>
             <li>{{ t('product.returnsNote') }}</li>
             <li>{{ t('product.paymentNote') }}</li>
           </ul>

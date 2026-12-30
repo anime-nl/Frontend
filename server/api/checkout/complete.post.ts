@@ -1,14 +1,9 @@
-import type {StoreCart, StoreOrder} from '@medusajs/types'
 import {CART_ID_COOKIE} from '../../utils/cart'
 import {signOrderId} from '../../utils/orderToken'
-import {SESSION_COOKIE} from '../../utils/session'
 
-/** Medusa's actual `carts/{id}/complete` response shape (not the `{type, data}` shorthand its docs use). */
-interface CompleteCartResponse {
-    type: 'order' | 'cart'
-    order?: StoreOrder
-    cart?: StoreCart
-    error?: {type: string; name: string; message: string}
+interface PlacedOrder {
+    id: string
+    display_id: number
 }
 
 /** Mollie payment statuses that can never turn into a paid payment anymore. */
@@ -30,11 +25,11 @@ function mollieStatusFromError(error: unknown): string | undefined {
 }
 
 /**
- * POST /api/checkout/complete - completes the cart identified by the cart_id cookie after a Mollie
- * payment, turning it into an order. Mollie's redirect URL carries no cart id, so the cookie is the
- * only identifier available when the browser returns here. Safe to call repeatedly: Medusa returns the
- * existing order for a cart that is already completed, for example by Mollie's webhook.
- * @returns The order and a token for its order page on success, or a pending/failed status otherwise
+ * POST /api/checkout/complete - turns the cart identified by the cart_id cookie into orders after a Mollie payment:
+ * one order per shipment. Mollie's redirect URL carries no cart id, so the cookie is the only identifier available
+ * when the browser returns here. Safe to call repeatedly: Medusa returns the existing orders for a cart that is already
+ * completed, for example by Mollie's webhook.
+ * @returns The orders with a token for their order pages on success, or a pending, failed or refunded status otherwise
  */
 export default defineEventHandler(async (event) => {
     const cartId = getCookie(event, CART_ID_COOKIE)
@@ -42,14 +37,12 @@ export default defineEventHandler(async (event) => {
         throw createError({statusCode: 400, statusMessage: 'No cart'})
     }
 
-    const token = getCookie(event, SESSION_COOKIE)
-
-    let response: CompleteCartResponse
+    let orders: PlacedOrder[]
     try {
-        response = await medusaFetch<CompleteCartResponse>(event, `carts/${cartId}/complete`, {
-            method: 'POST',
-            ...(token ? {token} : {})
+        const response = await medusaFetch<{orders: PlacedOrder[]}>(event, `carts/${cartId}/complete-shipments`, {
+            method: 'POST'
         })
+        orders = response.orders
     } catch (error) {
         console.error('Could not complete cart:', error)
 
@@ -58,6 +51,10 @@ export default defineEventHandler(async (event) => {
             throw createError({statusCode: 502, statusMessage: 'Could not complete order'})
         }
 
+        // Medusa checks the payment first, so this is a paid cart with an item that sold out in the meantime, or a promo
+        // code that reached its limit. Medusa refunds it when Mollie's webhook arrives.
+        if ((error as {data?: {type?: string}}).data?.type === 'not_allowed') return {status: 'refunded' as const}
+
         // Only a payment Mollie has given up on is shown as failed; anything unclear stays pending so
         // a customer whose payment went through is never told it failed.
         const mollieStatus = mollieStatusFromError(error)
@@ -65,17 +62,15 @@ export default defineEventHandler(async (event) => {
         return {status: failed ? ('failed' as const) : ('pending' as const)}
     }
 
-    if (response.type === 'order' && response.order) {
-        deleteCookie(event, CART_ID_COOKIE, {path: '/'})
+    deleteCookie(event, CART_ID_COOKIE, {path: '/'})
 
-        const {orderLinkSecret} = useRuntimeConfig(event)
-        return {
-            status: 'completed' as const,
-            order: response.order,
-            ...(orderLinkSecret ? {token: signOrderId(response.order.id, orderLinkSecret)} : {})
-        }
+    const {orderLinkSecret} = useRuntimeConfig(event)
+    return {
+        status: 'completed' as const,
+        orders: orders.map(({id, display_id}) => ({
+            id,
+            display_id,
+            ...(orderLinkSecret ? {token: signOrderId(id, orderLinkSecret)} : {})
+        }))
     }
-
-    const status = response.error?.type === 'PAYMENT_REQUIRES_MORE_ERROR' ? ('pending' as const) : ('failed' as const)
-    return {status, cart: response.cart}
 })

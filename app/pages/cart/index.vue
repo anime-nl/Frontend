@@ -35,17 +35,20 @@ async function changeLine(itemId: string, change: () => Promise<void>) {
 
     <div class="px-5 pb-18 pt-10">
       <div v-if="cart.items.value.length" class="wrap flex flex-wrap items-start gap-x-10 gap-y-8">
-        <ul class="flex min-w-[min(100%,300px)] flex-[999_1_560px] flex-col gap-3.5">
-          <CartLine
-            v-for="item in cart.items.value"
-            :key="item.id"
-            :item="item"
-            :price="cart.format(item.unit_price * item.quantity)"
-            :busy="updating === item.id"
-            @quantity="(quantity) => changeLine(item.id, () => cart.updateItem(item.id, quantity))"
-            @remove="changeLine(item.id, () => cart.removeItem(item.id))"
-          />
-        </ul>
+        <div class="flex min-w-[min(100%,300px)] flex-[999_1_560px] flex-col gap-7">
+          <ul class="flex flex-col gap-3.5">
+            <CartLine
+              v-for="item in cart.items.value"
+              :key="item.id"
+              :item="item"
+              :price="cart.format(item.unit_price * item.quantity)"
+              :busy="updating === item.id"
+              @quantity="(quantity) => changeLine(item.id, () => cart.updateItem(item.id, quantity))"
+              @remove="changeLine(item.id, () => cart.removeItem(item.id))"
+            />
+          </ul>
+          <CartShippingChoice />
+        </div>
 
         <section
           :aria-label="t('cart.summary')"
@@ -65,7 +68,7 @@ async function changeLine(itemId: string, change: () => Promise<void>) {
             <CartTotalRow :label="t('cart.total')" :amount="cart.subtotalInclTax.value" />
           </dl>
           <CartFreeShippingBar />
-          <p v-if="cart.untilFreeShipping.value > 0" class="text-muted">{{ t('cart.shippingLater') }}</p>
+          <p v-if="!cart.isShippingFree.value" class="text-muted">{{ t('cart.shippingLater') }}</p>
           <UButton to="/checkout" size="xl" :label="t('cart.checkoutButton')" />
           <NuxtLinkLocale to="/" class="text-link self-center">{{ t('cart.continueShopping') }}</NuxtLinkLocale>
         </section>

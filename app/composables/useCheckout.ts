@@ -1,9 +1,9 @@
-import type {StoreShippingOption} from '@medusajs/types'
 import type {AddressRequest} from '#shared/utils/checkout'
+import type {ShipmentOptions} from '#shared/utils/shippingPlan'
 
 /**
- * Actions for the checkout flow: setting the address, listing shipping options, selecting a
- * shipping method, and starting payment.
+ * Actions for the checkout flow: setting the address, listing shipping options, selecting
+ * the shipping methods, and starting payment.
  * @returns The checkout action methods
  */
 export function useCheckout() {
@@ -16,22 +16,21 @@ export function useCheckout() {
     }
 
     /**
-     * Lists the shipping options available for the cart's items.
-     * @returns The available shipping options
+     * Lists the shipping options for every shipment in the cart.
+     * @returns The shipments with their options, cheapest first
      */
-    async function fetchShippingOptions(): Promise<StoreShippingOption[]> {
-        const {shipping_options} = await $fetch<{shipping_options: StoreShippingOption[]}>(
-            '/api/checkout/shipping-options'
-        )
-        return shipping_options
+    async function fetchShippingOptions(): Promise<ShipmentOptions[]> {
+        const {shipments} = await $fetch<{shipments: ShipmentOptions[]}>('/api/checkout/shipping-options')
+        return shipments
     }
 
     /**
-     * Sets the cart's shipping method.
-     * @param optionId Shipping option id to select
+     * Sets the shipping method of every shipment.
+     * @param optionIds The chosen shipping option id by shipment id
      */
-    async function selectShippingMethod(optionId: string): Promise<void> {
-        await $fetch('/api/checkout/shipping-method', {method: 'POST', body: {option_id: optionId}})
+    async function selectShippingMethods(optionIds: Record<string, string>): Promise<void> {
+        const methods = Object.entries(optionIds).map(([shipment_id, option_id]) => ({shipment_id, option_id}))
+        await $fetch('/api/checkout/shipping-methods', {method: 'POST', body: {methods}})
     }
 
     /**
@@ -43,5 +42,5 @@ export function useCheckout() {
         return redirect_url
     }
 
-    return {submitAddress, fetchShippingOptions, selectShippingMethod, startPayment}
+    return {submitAddress, fetchShippingOptions, selectShippingMethods, startPayment}
 }

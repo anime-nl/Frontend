@@ -11,5 +11,8 @@ export default defineEventHandler(async (event) => {
         throw createError({statusCode: 401, statusMessage: 'Not signed in'})
     }
 
-    return medusaFetch<{orders: StoreOrder[]}>(event, 'orders', {token, query: {limit: 20, order: '-created_at'}})
+    return medusaFetch<{orders: StoreOrder[]}>(event, 'orders', {
+        token,
+        query: {limit: 20, order: '-created_at', fields: '+metadata'}
+    })
 })

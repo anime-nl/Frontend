@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type {StoreOrder} from '@medusajs/types'
+import type {OrderInPurchase} from '#shared/utils/shippingPlan'
 import {getOrderShipments, type OrderFulfillment} from '#shared/utils/orderShipments'
 
 const route = useRoute()
 const {t, localeProperties} = useI18n()
 
 const requestEvent = useRequestEvent()
-const {data} = await useFetch<{order: StoreOrder}>(`/api/orders/${route.params.id}`, {
+const {data} = await useFetch<{order: StoreOrder; purchase?: OrderInPurchase[]}>(`/api/orders/${route.params.id}`, {
   query: {token: route.query.token},
   // The order only exists for the customer who owns it; a shared cache key would leak it between visitors.
   key: `order-${route.params.id}-${route.query.token ?? ''}`,
@@ -14,6 +15,7 @@ const {data} = await useFetch<{order: StoreOrder}>(`/api/orders/${route.params.i
 })
 
 const order = computed(() => data.value?.order)
+const purchase = computed(() => data.value?.purchase ?? [])
 const language = computed(() => localeProperties.value.language!)
 const shipments = computed(() => getOrderShipments(order.value?.fulfillments as OrderFulfillment[] | undefined))
 
@@ -49,6 +51,7 @@ useSeoMeta({
         <section class="panel flex flex-col gap-6">
           <h2 class="text-heading">{{ t('order.timelineHeading') }}</h2>
           <OrderTimeline :payment-status="order.payment_status" :fulfillment-status="order.fulfillment_status" />
+          <OrderPurchase :order-id="order.id" :purchase="purchase" :shipped="shipments.length > 0" />
         </section>
 
         <div class="flex flex-wrap items-start gap-10">

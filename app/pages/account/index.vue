@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import type {StoreOrder} from '@medusajs/types'
 import {formatCurrency} from '#shared/utils/currency'
+import type {OrderInPurchase} from '#shared/utils/shippingPlan'
 
 // useFetch dedupes by key, so this call (not useCustomer's own) is the one that actually fires
 // and must carry the cookie-forwarding hook.
@@ -14,6 +16,16 @@ const {t, localeProperties} = useI18n()
 
 const {data: ordersData} = await useOrders(!!customer.customer.value)
 const orders = computed(() => ordersData.value?.orders ?? [])
+const {nameOf} = useShipmentTexts()
+
+/**
+ * @param order One of the customer's orders
+ * @returns Which shipment of a purchase it is, or null for an order that was paid by itself
+ */
+function shipmentName({metadata}: StoreOrder) {
+  const shipment = metadata?.shipment as OrderInPurchase['shipment'] | undefined
+  return shipment && shipment.count > 1 ? nameOf(shipment.number, shipment.count) : null
+}
 
 useSeoMeta({title: t('account.accountHeading'), robots: 'noindex'})
 
@@ -65,6 +77,7 @@ async function logout() {
                     })
                   }}
                 </span>
+                <span v-if="shipmentName(order)" class="block text-sm font-bold">{{ shipmentName(order) }}</span>
               </th>
               <td>
                 <span

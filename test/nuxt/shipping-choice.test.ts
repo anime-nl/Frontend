@@ -1,0 +1,162 @@
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {mountSuspended, registerEndpoint} from '@nuxt/test-utils/runtime'
+import {createError, readBody} from 'h3'
+import ShippingChoice from '~/components/cart/shippingChoice.vue'
+import type {ShippingPlan} from '#shared/utils/shippingPlan'
+
+const MARCH = '2999-03-31'
+const DECEMBER = '2999-12-31'
+
+const mug = {id: 'mug', available_from: 'now', can_ship: ['now', MARCH, DECEMBER]}
+const figure = {id: 'figure', available_from: MARCH, can_ship: [MARCH, DECEMBER]}
+const plush = {id: 'plush', available_from: DECEMBER, can_ship: [DECEMBER]}
+
+const shipment = (id: string, ...items: (typeof mug)[]) => ({
+    id,
+    ships_on: id === 'now' ? null : id,
+    item_total: 50,
+    items,
+    shipping_method: null
+})
+const moments = ['now', MARCH, DECEMBER]
+const together: ShippingPlan = {mode: 'together', moments, shipments: [shipment(DECEMBER, mug, figure, plush)]}
+const split: ShippingPlan = {
+    mode: 'split',
+    moments,
+    shipments: [shipment('now', mug), shipment(MARCH, figure), shipment(DECEMBER, plush)]
+}
+
+let plan: ShippingPlan | null
+let savedChoice: unknown
+let saveShouldFail = false
+
+registerEndpoint('/api/cart', () => ({
+    cart: {
+        id: 'cart_1',
+        currency_code: 'eur',
+        items: ['mug', 'figure', 'plush']
+            .slice(0, plan?.moments.length)
+            .map((id) => ({id, title: `Een ${id}`, quantity: 1, unit_price: 50}))
+    },
+    shipping_plan: plan
+}))
+registerEndpoint('/api/cart/shipping-choice', {
+    method: 'POST',
+    handler: async (event) => {
+        if (saveShouldFail) throw createError({statusCode: 500})
+        savedChoice = await readBody(event)
+        plan = {...split, mode: (savedChoice as ShippingPlan).mode}
+        return {shipping_plan: plan}
+    }
+})
+
+let wrapper: Awaited<ReturnType<typeof mountSuspended>> | undefined
+
+/** Mounts the choice and waits until the cart has been loaded. */
+async function mountChoice() {
+    const choice = await mountSuspended(ShippingChoice)
+    wrapper = choice
+    await vi.waitFor(() => expect(useNuxtData('cart').data.value).toBeTruthy())
+    return choice
+}
+type Choice = Awaited<ReturnType<typeof mountChoice>>
+
+const checkedMode = (choice: Choice) =>
+    choice
+        .findAll('input[type="radio"]')
+        .map(({element}) => element as HTMLInputElement)
+        .find(({checked}) => checked)?.value
+const shipmentTexts = (choice: Choice) => choice.findAll('ol > li').map((item) => item.text())
+
+beforeEach(() => {
+    plan = together
+    savedChoice = undefined
+    saveShouldFail = false
+    clearNuxtData()
+    useToast().clear()
+})
+afterEach(() => wrapper?.unmount())
+
+describe('shipping choice', () => {
+    it.each([
+        ['everything becomes available at the same time', {...together, moments: ['now']}],
+        ['Medusa could not give a shipping plan', null]
+    ])('is not shown when %s', async (_reason, onlyPlan) => {
+        plan = onlyPlan
+        const choice = await mountChoice()
+
+        expect(choice.find('section').exists()).toBe(false)
+    })
+
+    it('keeps everything together by default and says until when', async () => {
+        const choice = await mountChoice()
+
+        expect(checkedMode(choice)).toBe('together')
+        expect(choice.text()).toContain('verwacht vanaf 31 december 2999. Je betaalt één keer verzendkosten.')
+        expect(shipmentTexts(choice)).toHaveLength(1)
+        expect(shipmentTexts(choice)[0]).toContain('Eén zending')
+    })
+
+    it('shows what is in every shipment and when it ships after splitting', async () => {
+        const choice = await mountChoice()
+
+        await choice.find('input[value="split"]').setValue()
+
+        await vi.waitFor(() => expect(shipmentTexts(choice)).toHaveLength(3))
+        expect(savedChoice).toEqual({mode: 'split', ships_with: {}})
+        const [first, second] = shipmentTexts(choice)
+        expect(first).toContain('Zending 1 van 3')
+        expect(first).toContain('Binnen 2 tot 3 werkdagen in huis')
+        expect(first).toContain('Een mug')
+        expect(second).toContain('Verwacht vanaf 31 maart 2999')
+        expect(second).toContain('Een figure')
+        expect(choice.emitted('changed')).toHaveLength(1)
+    })
+
+    it('starts choosing per item with the shipments as they are', async () => {
+        const choice = await mountChoice()
+
+        await choice.find('input[value="custom"]').setValue()
+
+        await vi.waitFor(() =>
+            expect(savedChoice).toEqual({
+                mode: 'custom',
+                ships_with: {mug: DECEMBER, figure: DECEMBER, plush: DECEMBER}
+            })
+        )
+    })
+
+    it('moves one item to another shipment, and leaves out items that have no choice', async () => {
+        plan = {...split, mode: 'custom'}
+        const choice = await mountChoice()
+        const selects = choice.findAllComponents({name: 'USelect'})
+        expect(selects.map((select) => select.props('items').map(({value}: {value: string}) => value))).toEqual([
+            ['now', MARCH, DECEMBER],
+            [MARCH, DECEMBER]
+        ])
+
+        selects[0]!.vm.$emit('update:modelValue', MARCH)
+
+        await vi.waitFor(() =>
+            expect(savedChoice).toEqual({mode: 'custom', ships_with: {mug: MARCH, figure: MARCH, plush: DECEMBER}})
+        )
+    })
+
+    it('does not offer choosing per item for two items, where it adds nothing', async () => {
+        plan = {mode: 'together', moments: ['now', MARCH], shipments: [shipment(MARCH, mug, figure)]}
+        const choice = await mountChoice()
+
+        expect(choice.findAll('input[type="radio"]')).toHaveLength(2)
+    })
+
+    it('goes back to the saved choice and says so when saving fails', async () => {
+        saveShouldFail = true
+        const choice = await mountChoice()
+
+        await choice.find('input[value="split"]').setValue()
+
+        await vi.waitFor(() => expect(useToast().toasts.value[0]?.title).toContain('kon niet worden opgeslagen'))
+        expect(checkedMode(choice)).toBe('together')
+        expect(choice.emitted('changed')).toBeUndefined()
+    })
+})

@@ -1,14 +1,13 @@
 <script setup lang="ts">
-import type {StoreOrder} from '@medusajs/types'
-
 type CompleteResponse =
-  {status: 'completed'; order: StoreOrder; token?: string} | {status: 'pending' | 'failed'; cart?: unknown}
+  | {status: 'completed'; orders: {id: string; display_id: number; token?: string}[]}
+  | {status: 'pending' | 'failed' | 'refunded'}
 
 /** Mollie can take a while to report a payment as paid, so the page keeps asking for about a minute. */
 const POLL_INTERVAL_MS = 3000
 const MAX_POLLS = 20
 
-const {t} = useI18n()
+const {t, localeProperties} = useI18n()
 const localePath = useLocalePath()
 
 useSeoMeta({title: t('checkout.title'), robots: 'noindex'})
@@ -31,34 +30,36 @@ const timedOut = ref(false)
 // is shown as failed; every other error defaults to 'pending' rather than risk telling a customer
 // their successful payment failed. A 400 means there was no cart_id cookie at all (a stale bookmark,
 // or a reload after the cart was already cleared on a completed order) - nothing to report either way.
-const status = computed<'completed' | 'pending' | 'failed' | 'idle'>(() => {
+const status = computed<CompleteResponse['status'] | 'idle'>(() => {
   if (cartGone.value) return 'idle'
   const latest = polled.value ?? data.value
   if (latest) return latest.status
   if (error.value?.statusCode === 400) return 'idle'
   return 'pending'
 })
-const order = computed(() => {
+/** One order per shipment, the first one to ship first. */
+const orders = computed(() => {
   const latest = polled.value ?? data.value
-  return latest?.status === 'completed' ? latest.order : null
+  return latest?.status === 'completed' ? latest.orders : []
 })
-const orderToken = computed(() => {
-  const latest = polled.value ?? data.value
-  return latest?.status === 'completed' ? latest.token : undefined
-})
+const orderNumbers = computed(() =>
+  new Intl.ListFormat(localeProperties.value.language!).format(orders.value.map(({display_id}) => `#${display_id}`))
+)
 
 const nuxtApp = useNuxtApp()
 const cart = useCart()
 const customer = useCustomer()
 
 /**
- * Clears the cart in the UI and, when the order has a signed link, moves on to the order overview.
+ * Clears the cart in the UI and, when the order has a signed link, moves on to the page of the first order. That one
+ * links to the others.
  * Without a token (no ORDER_LINK_SECRET configured) the confirmation stays on this page.
  */
 async function onCompleted() {
   await cart.refresh()
-  if (order.value && orderToken.value) {
-    const target = localePath({path: `/orders/${order.value.id}`, query: {token: orderToken.value}})
+  const [first] = orders.value
+  if (first?.token) {
+    const target = localePath({path: `/orders/${first.id}`, query: {token: first.token}})
     // After an await the Nuxt context is gone during server-side rendering, and navigateTo needs it (error E1001).
     await nuxtApp.runWithContext(() => navigateTo(target, {replace: true}))
   }
@@ -86,7 +87,7 @@ async function pollUntilSettled() {
     }
 
     if (status.value === 'completed') return onCompleted()
-    if (status.value === 'failed') return
+    if (status.value === 'failed' || status.value === 'refunded') return
   }
   timedOut.value = true
 }
@@ -109,7 +110,7 @@ onBeforeUnmount(() => {
   <PageNotice
     v-if="status === 'completed'"
     :title="t('checkout.return.completedTitle')"
-    :text="t('checkout.return.orderPlaced', {number: order?.display_id})"
+    :text="t('checkout.return.orderPlaced', {numbers: orderNumbers}, orders.length)"
     sticker="miku"
     tone="cloud"
   >
@@ -131,6 +132,16 @@ onBeforeUnmount(() => {
     v-else-if="status === 'failed'"
     :title="t('checkout.return.failedTitle')"
     :text="t('checkout.return.failedBody')"
+    sticker="asuka"
+    tone="butter"
+  >
+    <UButton to="/cart" :label="t('checkout.return.backToCart')" />
+  </PageNotice>
+
+  <PageNotice
+    v-else-if="status === 'refunded'"
+    :title="t('checkout.return.refundedTitle')"
+    :text="t('checkout.return.refundedBody')"
     sticker="asuka"
     tone="butter"
   >

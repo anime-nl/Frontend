@@ -3,31 +3,44 @@ import {FREE_SHIPPING_FROM} from '#shared/utils/shipping'
 
 const {t} = useI18n()
 const cart = useCart()
+const {nameOf} = useShipmentTexts()
 
-const orderValue = computed(() => cart.cart.value?.item_total ?? 0)
-const message = computed(() =>
-  cart.untilFreeShipping.value > 0
-    ? t('cart.freeShippingRemaining', {amount: cart.format(cart.untilFreeShipping.value)})
-    : t('cart.freeShippingReached')
+/** One bar per shipment, because shipping is free per shipment. */
+const bars = computed(() =>
+  cart.shipmentTotals.value.map((itemTotal, index, all) => {
+    const remaining = Math.max(0, FREE_SHIPPING_FROM - itemTotal)
+    return {
+      name: all.length > 1 ? nameOf(index + 1, all.length) : null,
+      message: remaining
+        ? t('cart.freeShippingRemaining', {amount: cart.format(remaining)})
+        : t(all.length > 1 ? 'cart.freeShippingShipment' : 'cart.freeShippingReached'),
+      value: Math.min(itemTotal, FREE_SHIPPING_FROM),
+      width: `${Math.min(100, (itemTotal / FREE_SHIPPING_FROM) * 100)}%`
+    }
+  })
 )
-const width = computed(() => `${Math.min(100, (orderValue.value / FREE_SHIPPING_FROM) * 100)}%`)
 </script>
 
 <template>
-  <div v-if="cart.cart.value" class="flex flex-col gap-2.5 rounded-[22px] bg-white p-4">
-    <p class="flex items-center gap-2.5 text-lg/tight font-black">
-      <UIcon name="i-lucide-truck" class="size-6 flex-none" />
-      {{ message }}
-    </p>
-    <div
-      role="progressbar"
-      :aria-label="message"
-      aria-valuemin="0"
-      :aria-valuemax="FREE_SHIPPING_FROM"
-      :aria-valuenow="Math.min(orderValue, FREE_SHIPPING_FROM)"
-      class="h-5 overflow-hidden rounded-full border-3 border-ink bg-white"
-    >
-      <div class="h-full bg-sun transition-[width] motion-reduce:transition-none" :style="{width}" />
+  <div v-if="cart.cart.value" class="flex flex-col gap-4.5 rounded-[22px] bg-white p-4">
+    <div v-for="(bar, index) in bars" :key="index" class="flex flex-col gap-2.5">
+      <p class="flex items-center gap-2.5 text-lg/tight font-black">
+        <UIcon name="i-lucide-truck" class="size-6 flex-none" />
+        <span>
+          <span v-if="bar.name" class="block text-sm font-bold text-muted">{{ bar.name }}</span>
+          {{ bar.message }}
+        </span>
+      </p>
+      <div
+        role="progressbar"
+        :aria-label="bar.name ? `${bar.name}: ${bar.message}` : bar.message"
+        aria-valuemin="0"
+        :aria-valuemax="FREE_SHIPPING_FROM"
+        :aria-valuenow="bar.value"
+        class="h-5 overflow-hidden rounded-full border-3 border-ink bg-white"
+      >
+        <div class="h-full bg-sun transition-[width] motion-reduce:transition-none" :style="{width: bar.width}" />
+      </div>
     </div>
   </div>
 </template>

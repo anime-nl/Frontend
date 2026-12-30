@@ -63,7 +63,8 @@
       "manufacturer": "Fabrikant: {company}",
       "distributor": "Distributeur: {company}"
     },
-    "freeShippingNote": "Gratis verzending vanaf {amount}"
+    "freeShippingNote": "Gratis verzending vanaf {amount} per zending",
+    "preorderShippingNote": "Bestel je nog iets anders? In je mandje kies je of we alles samen of los verzenden"
   },
   "mature": {
     "label": "Volwassen figuren",
@@ -99,7 +100,8 @@
     "preorderLine": "Pre-order, verschijnt {date}",
     "updateError": "Je mandje kon niet worden aangepast. Probeer het opnieuw.",
     "freeShippingRemaining": "Besteed nog {amount} voor gratis verzending",
-    "freeShippingReached": "We verzenden je bestelling gratis."
+    "freeShippingReached": "We verzenden je bestelling gratis.",
+    "freeShippingShipment": "Deze zending verzenden we gratis."
   },
   "validation": {
     "required": "Dit veld is verplicht.",
@@ -170,7 +172,7 @@
     },
     "return": {
       "completedTitle": "Bedankt voor je bestelling!",
-      "orderPlaced": "Bestelling #{number} is geplaatst.",
+      "orderPlaced": "Bestelling {numbers} is geplaatst. | Bestellingen {numbers} zijn geplaatst.",
       "viewOrders": "Bekijk je bestellingen",
       "pendingTitle": "Betaling in behandeling",
       "pendingBody": "We bevestigen je bestelling zodra je betaling is verwerkt. Je hoeft niets te doen, je krijgt een bevestiging per e-mail.",
@@ -179,7 +181,9 @@
       "backToCart": "Terug naar je mandje",
       "idleTitle": "Niets te bevestigen",
       "pendingTimeoutBody": "Het duurt langer dan verwacht. Je hoeft niets te doen: zodra je betaling is verwerkt, ontvang je een bevestiging per e-mail.",
-      "idleBody": "Er is geen lopende betaling voor deze browser."
+      "idleBody": "Er is geen lopende betaling voor deze browser.",
+      "refundedTitle": "Bestelling niet gelukt",
+      "refundedBody": "Een artikel of promocode was net niet meer beschikbaar. Je krijgt je geld automatisch terug. Pas je mandje aan en probeer het opnieuw."
     },
     "stepsLabel": "Stappen",
     "addressHeading": "Je adres",
@@ -214,7 +218,7 @@
     "faq": {
       "1": {
         "question": "Hoe lang duurt de verzending?",
-        "answer": "Verzending duurt meestal 2 tot 3 werkdagen vanaf het moment dat je je bestelling plaatst. Duurt je bestelling langer, neem dan contact met ons op met je bestelnummer en we zoeken het voor je uit. Vanaf {amount} is de verzending gratis."
+        "answer": "Verzending duurt meestal 2 tot 3 werkdagen vanaf het moment dat je je bestelling plaatst. Duurt je bestelling langer, neem dan contact met ons op met je bestelnummer en we zoeken het voor je uit. Vanaf {amount} per zending is de verzending gratis."
       },
       "2": {
         "question": "Welke betaalmethoden accepteren jullie?",
@@ -251,6 +255,10 @@
       "10": {
         "question": "Wat is een pre-order?",
         "answer": "Een pre-order is een bestelling van een artikel dat nog niet is uitgebracht. Je rekent nu af en we verzenden het artikel zodra het uitkomt. De releasedatum staat op de productpagina."
+      },
+      "11": {
+        "question": "Kan ik pre-orders en andere artikelen apart laten verzenden?",
+        "answer": "Ja. Zijn je artikelen niet allemaal tegelijk leverbaar, dan kies je in je mandje wat we samen verzenden en wat los. Houd je alles samen, dan bewaren we je artikelen tot het laatste binnen is en betaal je één keer verzendkosten. Splits je de bestelling, dan heeft elke zending eigen verzendkosten en is een zending gratis vanaf {amount}. Je betaalt altijd in één keer, en elke zending krijgt een eigen bestelnummer. Na het bestellen kun je de verdeling niet meer aanpassen."
       }
     },
     "sent": {
@@ -355,7 +363,9 @@
     "trackPackage": "Volg je pakket ({number})",
     "problemTitle": "Iets niet in orde?",
     "problemText": "Je hebt 14 dagen om te retourneren.",
-    "startReturn": "Retour aanmelden"
+    "startReturn": "Retour aanmelden",
+    "combined": "We bewaren alles voor je en versturen het samen in één pakket.",
+    "paidTogether": "Je hebt deze zending in één keer betaald met:"
   },
   "nav": {
     "label": "Hoofdmenu",
@@ -554,7 +564,8 @@
       "luffy": "Magneet van Luffy in Gear 5",
       "maomao": "Figuur van Maomao uit The Apothecary Diaries",
       "tanjiro": "Gelukskat van Tanjiro uit Demon Slayer"
-    }
+    },
+    "freeShipping": "Gratis verzending vanaf {amount}"
   },
   "preorders": {
     "title": "Pre-orders",
@@ -575,5 +586,30 @@
     "title": "Er ging iets mis",
     "text": "Probeer het zo opnieuw. Blijft het misgaan, laat het ons weten via {email}.",
     "toShop": "Naar de shop"
+  },
+  "shipments": {
+    "name": "Zending {number} van {count}",
+    "single": "Eén zending",
+    "now": "nu",
+    "shipsNow": "Binnen 2 tot 3 werkdagen in huis",
+    "shipsOn": "Verwacht vanaf {date}",
+    "heading": "Samen of los verzenden?",
+    "intro": "De artikelen in je mandje zijn niet allemaal tegelijk leverbaar. Je betaalt altijd in één keer.",
+    "together": {
+      "title": "Alles samen in één pakket",
+      "text": "We bewaren alles tot het laatste artikel binnen is, verwacht vanaf {date}. Je betaalt één keer verzendkosten."
+    },
+    "split": {
+      "title": "Alles zo snel mogelijk",
+      "text": "{count} zendingen, elk met eigen verzendkosten. Vanaf {amount} per zending is de verzending gratis."
+    },
+    "custom": {
+      "title": "Zelf indelen",
+      "text": "Kies per artikel met welke zending het meegaat."
+    },
+    "shipsWithLabel": "Wanneer verzenden we {title}?",
+    "inStock": "Op voorraad",
+    "released": "Verschijnt {date}",
+    "error": "Je keuze kon niet worden opgeslagen. Probeer het opnieuw."
   }
 }

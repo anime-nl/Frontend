@@ -19,15 +19,23 @@ export default defineEventHandler(async (event) => {
         throw createError({statusCode: 400, statusMessage: 'No cart'})
     }
 
-    const {cart} = await medusaFetch<{cart: StoreCart}>(event, `carts/${cartId}`, {
-        query: {fields: '*shipping_methods,*items,*shipping_address'}
-    })
-    if (!cart.shipping_methods?.length) {
-        throw createError({statusCode: 400, statusMessage: 'Cart has no shipping method'})
+    // Medusa itself prices shipping for the whole cart whenever the cart changes, while it is free per shipment.
+    // This prices every shipment again, and fails when one has no shipping method.
+    try {
+        await medusaFetch(event, `carts/${cartId}/shipping-plan/methods`, {method: 'POST', body: {}})
+    } catch (error) {
+        console.error('Could not calculate the shipping costs:', error)
+        const {statusCode} = error as {statusCode?: number}
+        throw statusCode === 400
+            ? createError({statusCode: 400, statusMessage: 'Cart has no shipping method'})
+            : createError({statusCode: 502, statusMessage: 'Could not start payment'})
     }
 
     let session: PaymentSession | undefined
     try {
+        const {cart} = await medusaFetch<{cart: StoreCart}>(event, `carts/${cartId}`, {
+            query: {fields: '*items,*shipping_address'}
+        })
         const {payment_collection} = await medusaFetch<{payment_collection: {id: string}}>(
             event,
             'payment-collections',

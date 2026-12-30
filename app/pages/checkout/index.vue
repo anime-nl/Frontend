@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type {StoreShippingOption} from '@medusajs/types'
 import {checkoutCountries, splitStreetAndHouseNumber, validateAddressRequest} from '#shared/utils/checkout'
 import type {AddressRequest} from '#shared/utils/checkout'
+import type {ShipmentOptions} from '#shared/utils/shippingPlan'
 
 const {t} = useI18n()
 const localePath = useLocalePath()
@@ -73,9 +73,46 @@ function onStreetChange() {
   }
 }
 
-const shippingOptions = ref<StoreShippingOption[]>([])
-const selectedOptionId = ref('')
-const selectedShippingMethod = computed(() => cart.cart.value?.shipping_methods?.[0])
+const {nameOf, whenOf} = useShipmentTexts()
+const shippingOptions = ref<ShipmentOptions[]>([])
+/** The chosen shipping option by shipment id. */
+const selectedOptionIds = ref<Record<string, string>>({})
+
+const plannedShipments = computed(() => cart.shippingPlan.value?.shipments ?? [])
+const shipments = computed(() =>
+  plannedShipments.value.map((shipment, index, all) => ({
+    ...shipment,
+    name: all.length > 1 ? nameOf(index + 1, all.length) : null,
+    options: shippingOptions.value.find(({id}) => id === shipment.id)?.options ?? []
+  }))
+)
+const hasEveryMethod = computed(
+  () => shipments.value.length > 0 && shipments.value.every(({id}) => selectedOptionIds.value[id])
+)
+
+/** Loads the shipping options of every shipment, and selects the method that was chosen before or else the cheapest. */
+async function loadShippingOptions() {
+  shippingOptions.value = await checkout.fetchShippingOptions()
+  selectedOptionIds.value = Object.fromEntries(
+    shippingOptions.value.flatMap(({id, options}) => {
+      const chosenBefore =
+        selectedOptionIds.value[id] ??
+        plannedShipments.value.find((shipment) => shipment.id === id)?.shipping_method?.shipping_option_id
+      const selected = options.find((option) => option.id === chosenBefore) ?? options[0]
+      return selected ? [[id, selected.id]] : []
+    })
+  )
+}
+
+/** Loads the options again after the visitor divided the items differently. */
+async function onShippingChoiceChanged() {
+  shippingError.value = ''
+  try {
+    await loadShippingOptions()
+  } catch {
+    shippingError.value = t('checkout.shippingError')
+  }
+}
 
 const submittingAddress = ref(false)
 const addressError = ref('')
@@ -88,12 +125,7 @@ async function onAddressSubmit() {
   try {
     await checkout.submitAddress(address)
     await cart.refresh()
-
-    shippingOptions.value = (await checkout.fetchShippingOptions()).sort((a, b) => a.amount - b.amount)
-    const chosenBefore = selectedShippingMethod.value?.shipping_option_id
-    selectedOptionId.value =
-      shippingOptions.value.find(({id}) => id === chosenBefore)?.id ?? shippingOptions.value[0]?.id ?? ''
-
+    await loadShippingOptions()
     step.value = 'shipping'
   } catch {
     addressError.value = t('checkout.addressError')
@@ -105,13 +137,13 @@ async function onAddressSubmit() {
 const submittingShipping = ref(false)
 const shippingError = ref('')
 
-/** Saves the shipping method and moves on to the review. */
+/** Saves the shipping methods and moves on to the review. */
 async function onShippingContinue() {
   submittingShipping.value = true
   shippingError.value = ''
 
   try {
-    await checkout.selectShippingMethod(selectedOptionId.value)
+    await checkout.selectShippingMethods(selectedOptionIds.value)
     await cart.refresh()
     step.value = 'review'
   } catch {
@@ -217,30 +249,43 @@ async function onPay() {
             </UForm>
 
             <form v-else-if="step === 'shipping'" class="flex flex-col gap-5" @submit.prevent="onShippingContinue">
-              <h2 id="shipping-heading" class="text-heading">{{ t('checkout.shippingHeading') }}</h2>
+              <CartShippingChoice class="mb-3" @changed="onShippingChoiceChanged" />
 
-              <p v-if="!shippingOptions.length" class="text-lg">
-                {{ t('checkout.noShippingOptions', {email: supportEmail}) }}
-              </p>
-              <div v-else role="radiogroup" aria-labelledby="shipping-heading" class="flex flex-col gap-3">
-                <label
-                  v-for="option in shippingOptions"
-                  :key="option.id"
-                  class="flex min-h-19 cursor-pointer items-center gap-4 rounded-[26px] border-4 border-mist px-5.5 py-3 text-lg font-black has-checked:border-ink"
+              <h2 class="text-heading">{{ t('checkout.shippingHeading') }}</h2>
+
+              <section v-for="shipment in shipments" :key="shipment.id" class="flex flex-col gap-3">
+                <div v-if="shipment.name" class="flex flex-wrap items-baseline gap-x-3">
+                  <h3 class="text-[22px]">{{ shipment.name }}</h3>
+                  <span class="font-extrabold text-muted">{{ whenOf(shipment.ships_on) }}</span>
+                </div>
+                <p v-if="!shipment.options.length" class="text-lg">
+                  {{ t('checkout.noShippingOptions', {email: supportEmail}) }}
+                </p>
+                <div
+                  v-else
+                  role="radiogroup"
+                  :aria-label="[t('checkout.shippingHeading'), shipment.name].filter(Boolean).join(', ')"
+                  class="flex flex-col gap-3"
                 >
-                  <input
-                    v-model="selectedOptionId"
-                    type="radio"
-                    name="shipping"
-                    :value="option.id"
-                    class="size-6.5 flex-none accent-ink"
-                  />
-                  <span class="flex-1">{{ option.name }}</span>
-                  <span class="whitespace-nowrap">{{
-                    option.amount ? cart.format(option.amount) : t('checkout.free')
-                  }}</span>
-                </label>
-              </div>
+                  <label
+                    v-for="option in shipment.options"
+                    :key="option.id"
+                    class="flex min-h-19 cursor-pointer items-center gap-4 rounded-[26px] border-4 border-mist px-5.5 py-3 text-lg font-black has-checked:border-ink"
+                  >
+                    <input
+                      v-model="selectedOptionIds[shipment.id]"
+                      type="radio"
+                      :name="`shipping-${shipment.id}`"
+                      :value="option.id"
+                      class="size-6.5 flex-none accent-ink"
+                    />
+                    <span class="flex-1">{{ option.name }}</span>
+                    <span class="whitespace-nowrap">{{
+                      option.amount ? cart.format(option.amount) : t('checkout.free')
+                    }}</span>
+                  </label>
+                </div>
+              </section>
 
               <p v-if="shippingError" role="alert" class="font-extrabold text-error">{{ shippingError }}</p>
 
@@ -249,7 +294,7 @@ async function onPay() {
                 <UButton
                   type="submit"
                   :label="t('checkout.continueToReview')"
-                  :disabled="!selectedOptionId"
+                  :disabled="!hasEveryMethod"
                   :loading="submittingShipping"
                 />
               </div>
@@ -271,7 +316,15 @@ async function onPay() {
                 </section>
                 <section class="flex flex-col items-start gap-1.5 rounded-[26px] border-3 border-mist px-5.5 py-4.5">
                   <h3 class="text-[22px]">{{ t('checkout.shippingHeading') }}</h3>
-                  <span class="flex-1">{{ selectedShippingMethod?.name }}</span>
+                  <ul class="flex flex-1 flex-col gap-2">
+                    <li v-for="shipment in shipments" :key="shipment.id">
+                      <span v-if="shipment.name" class="block font-black">{{ shipment.name }}</span>
+                      <span v-if="shipment.name || shipment.ships_on" class="block text-muted">
+                        {{ whenOf(shipment.ships_on) }}
+                      </span>
+                      {{ shipment.shipping_method?.name }}
+                    </li>
+                  </ul>
                   <UButton variant="link" :label="t('checkout.changeShipping')" @click="step = 'shipping'" />
                 </section>
               </div>
@@ -291,10 +344,7 @@ async function onPay() {
             </div>
           </div>
 
-          <CartOrderSummary
-            class="min-w-[min(100%,300px)] flex-[1_1_330px]"
-            :shipping-chosen="step === 'review' && !!selectedShippingMethod"
-          />
+          <CartOrderSummary class="min-w-[min(100%,300px)] flex-[1_1_330px]" :shipping-chosen="step === 'review'" />
         </div>
       </div>
     </div>

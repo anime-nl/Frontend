@@ -3,6 +3,7 @@ import {mockNuxtImport, mountSuspended, registerEndpoint} from '@nuxt/test-utils
 import {createError, readBody} from 'h3'
 import OrderSummary from '~/components/cart/orderSummary.vue'
 import CheckoutPage from '~/pages/checkout/index.vue'
+import type {ShippingPlan} from '#shared/utils/shippingPlan'
 
 const navigateToMock = vi.hoisted(() => vi.fn())
 mockNuxtImport('navigateTo', () => navigateToMock)
@@ -19,7 +20,6 @@ const cartWithItems = {
     total: 21.8,
     promotions: [] as {id: string; code: string | null}[],
     items: [{id: 'item_1', title: 'Acrylic Zhongli Keychain', quantity: 2, unit_price: 10.9}],
-    shipping_methods: [] as {id: string; name: string; amount: number}[],
     shipping_total: 0
 }
 
@@ -28,11 +28,28 @@ const shippingOptions = [
     {id: 'so_express', name: 'Express', amount: 9.95}
 ]
 
+const item = {id: 'item_1', available_from: 'now', can_ship: ['now', '2999-03-31']}
+const singlePlan: ShippingPlan = {
+    mode: 'together',
+    moments: ['now'],
+    shipments: [{id: 'now', ships_on: null, item_total: 21.8, items: [item], shipping_method: null}]
+}
+const splitPlan: ShippingPlan = {
+    mode: 'split',
+    moments: ['now', '2999-03-31'],
+    shipments: [
+        singlePlan.shipments[0]!,
+        {...singlePlan.shipments[0]!, id: '2999-03-31', ships_on: '2999-03-31', item_total: 120}
+    ]
+}
+
+let plan: ShippingPlan
+let lastMethodsBody: unknown
 let cart: typeof cartWithItems | {items: []}
 let customer: {email: string; first_name: string; last_name: string} | null
 let lastAddressBody: unknown
 
-registerEndpoint('/api/cart', () => ({cart}))
+registerEndpoint('/api/cart', () => ({cart, shipping_plan: plan}))
 registerEndpoint('/api/account/me', () => {
     if (!customer) throw createError({statusCode: 401})
     return {customer}
@@ -49,21 +66,42 @@ registerEndpoint('/api/checkout/address', {
         return {cart}
     }
 })
-registerEndpoint('/api/checkout/shipping-options', () => ({shipping_options: shippingOptions}))
-registerEndpoint('/api/checkout/shipping-method', {
+registerEndpoint('/api/checkout/shipping-options', () => ({
+    shipments: plan.shipments.map(({id, item_total}) => ({
+        id,
+        options: shippingOptions.map((option) => ({...option, amount: item_total >= 100 ? 0 : option.amount}))
+    }))
+}))
+registerEndpoint('/api/cart/shipping-choice', {
+    method: 'POST',
+    handler: () => {
+        plan = {...splitPlan, mode: 'together', shipments: [splitPlan.shipments[1]!]}
+        return {shipping_plan: plan}
+    }
+})
+registerEndpoint('/api/checkout/shipping-methods', {
     method: 'POST',
     handler: async (event) => {
-        const {option_id} = await readBody<{option_id: string}>(event)
+        const {methods} = await readBody<{methods: {shipment_id: string; option_id: string}[]}>(event)
+        lastMethodsBody = methods
         if (shippingMethodShouldFail) throw createError({statusCode: 500})
-        const option = shippingOptions.find((o) => o.id === option_id)!
+        plan = {
+            ...plan,
+            shipments: plan.shipments.map((shipment) => {
+                const chosen = methods.find(({shipment_id}) => shipment_id === shipment.id)!.option_id
+                const {id, name, amount} = shippingOptions.find((option) => option.id === chosen)!
+                const price = shipment.item_total >= 100 ? 0 : amount
+                return {...shipment, shipping_method: {shipping_option_id: id, name, amount: price}}
+            })
+        }
+        const shippingTotal = plan.shipments.reduce((sum, {shipping_method}) => sum + shipping_method!.amount, 0)
         cart = {
             ...cartWithItems,
-            shipping_methods: [{id: 'sm_1', name: option.name, amount: option.amount}],
-            shipping_total: option.amount,
+            shipping_total: shippingTotal,
             tax_total: 4.66,
-            total: cartWithItems.item_total + option.amount
+            total: cartWithItems.item_total + shippingTotal
         }
-        return {cart}
+        return {shipping_plan: plan}
     }
 })
 let paymentSessionError: {statusCode: number; statusMessage: string} | undefined
@@ -109,6 +147,8 @@ let wrapper: Awaited<ReturnType<typeof mountCheckout>> | undefined
 
 beforeEach(() => {
     cart = cartWithItems
+    plan = singlePlan
+    lastMethodsBody = undefined
     customer = null
     lastAddressBody = undefined
     addressShouldFail = false
@@ -316,22 +356,75 @@ describe('checkout page', () => {
         expect(summaryRows()).toMatchObject({Verzending: 'volgende stap', Totaal: eur(21.8)})
     })
 
-    it('shows the cheapest shipping method first and chooses it', async () => {
-        shippingOptions.reverse()
+    it('chooses the first shipping method, which is the cheapest', async () => {
         wrapper = await mountCheckout()
         await fillAddress(wrapper)
         await submitAddress(wrapper)
         await vi.waitFor(() => expect(wrapper!.find('input[type="radio"]').exists()).toBe(true))
-        shippingOptions.reverse()
 
-        const radios = wrapper.findAll('input[type="radio"]')
-        expect(radios.map((radio) => radio.attributes('value'))).toEqual(['so_standard', 'so_express'])
-        expect((radios[0]!.element as HTMLInputElement).checked).toBe(true)
+        expect((wrapper.find('input[value="so_standard"]').element as HTMLInputElement).checked).toBe(true)
+    })
+
+    describe('with two shipments', () => {
+        beforeEach(() => {
+            plan = splitPlan
+        })
+
+        /** Fills in the address and waits for the options of the given number of shipments. */
+        async function reachShippingStep(count: number) {
+            wrapper = await mountCheckout()
+            await fillAddress(wrapper)
+            await submitAddress(wrapper)
+            await vi.waitFor(() => expect(wrapper!.findAll('[role="radiogroup"]')).toHaveLength(count))
+            return wrapper
+        }
+
+        it('asks for a shipping method per shipment, with the price of that shipment', async () => {
+            const page = await reachShippingStep(2)
+            const [first, second] = page.findAll('[role="radiogroup"]')
+
+            expect(first!.attributes('aria-label')).toBe('Verzendmethode, Zending 1 van 2')
+            expect(first!.text()).toContain(eur(4.95))
+            expect(second!.text()).toContain('Gratis')
+
+            await second!.find('input[value="so_express"]').setValue()
+            await page.find('form').trigger('submit')
+
+            await vi.waitFor(() => expect(page.text()).toContain('Controleer je bestelling'))
+            expect(lastMethodsBody).toEqual([
+                {shipment_id: 'now', option_id: 'so_standard'},
+                {shipment_id: '2999-03-31', option_id: 'so_express'}
+            ])
+        })
+
+        it('shows every shipment with its date and method in the review, and one total to pay', async () => {
+            const page = await reachShippingStep(2)
+            await page.find('form').trigger('submit')
+            await vi.waitFor(() => expect(page.text()).toContain('Controleer je bestelling'))
+
+            expect(page.text()).toContain('Zending 2 van 2')
+            expect(page.text()).toContain('Verwacht vanaf 31 maart 2999')
+            expect(findPayButton(page)!.text()).toBe(`Betalen, ${eur(26.75)}`)
+        })
+
+        it('loads the shipping methods again after choosing to ship together', async () => {
+            const page = await reachShippingStep(2)
+
+            await page.find('input[value="together"]').setValue()
+
+            await vi.waitFor(() => expect(page.findAll('[role="radiogroup"]')).toHaveLength(1))
+            expect(page.find('[role="radiogroup"]').text()).toContain('Gratis')
+            await page.find('form').trigger('submit')
+            await vi.waitFor(() =>
+                expect(lastMethodsBody).toEqual([{shipment_id: '2999-03-31', option_id: 'so_standard'}])
+            )
+        })
     })
 
     describe('with free shipping', () => {
         beforeEach(() => {
             cart = {...cartWithItems, item_total: 100, total: 100}
+            plan = {...singlePlan, shipments: [{...singlePlan.shipments[0]!, item_total: 100}]}
         })
 
         it('says so before the shipping step', async () => {
@@ -345,8 +438,7 @@ describe('checkout page', () => {
                 ...cartWithItems,
                 item_total: 100,
                 shipping_total: 9.95,
-                total: 109.95,
-                shipping_methods: [{id: 'sm_1', name: 'Express', amount: 9.95}]
+                total: 109.95
             }
             wrapper = await mountSuspended(OrderSummary, {props: {shippingChosen: true}})
 

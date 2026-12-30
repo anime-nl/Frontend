@@ -32,18 +32,27 @@ describe('POST /api/checkout/payment-session', () => {
         expect(medusaFetch).not.toHaveBeenCalled()
     })
 
-    it('requires a shipping method to already be selected', async () => {
+    it('requires a shipping method for every shipment', async () => {
         getCookie.mockReturnValue('cart_1')
-        medusaFetch.mockResolvedValueOnce({cart: {id: 'cart_1', shipping_methods: []}})
+        medusaFetch.mockRejectedValueOnce(Object.assign(new Error(), {statusCode: 400}))
 
         await expect(callRoute()).rejects.toMatchObject({statusCode: 400, statusMessage: 'Cart has no shipping method'})
         expect(medusaFetch).toHaveBeenCalledTimes(1)
     })
 
-    it('creates a Mollie payment session and returns its redirect url', async () => {
+    it('does not start a payment when the shipping costs cannot be calculated', async () => {
+        getCookie.mockReturnValue('cart_1')
+        medusaFetch.mockRejectedValueOnce(new Error('medusa unreachable'))
+
+        await expect(callRoute()).rejects.toMatchObject({statusCode: 502, statusMessage: 'Could not start payment'})
+        expect(medusaFetch).toHaveBeenCalledTimes(1)
+    })
+
+    it('prices the shipments again, creates a Mollie payment session and returns its redirect url', async () => {
         getCookie.mockReturnValue('cart_1')
         medusaFetch
-            .mockResolvedValueOnce({cart: {id: 'cart_1', shipping_methods: [{id: 'sm_1'}]}})
+            .mockResolvedValueOnce({shipping_plan: {}})
+            .mockResolvedValueOnce({cart: {id: 'cart_1'}})
             .mockResolvedValueOnce({payment_collection: {id: 'pay_col_1'}})
             .mockResolvedValueOnce({
                 payment_collection: {
@@ -58,12 +67,16 @@ describe('POST /api/checkout/payment-session', () => {
             })
 
         await expect(callRoute()).resolves.toEqual({redirect_url: 'https://mollie.example/checkout/abc'})
-        expect(medusaFetch).toHaveBeenNthCalledWith(2, expect.anything(), 'payment-collections', {
+        expect(medusaFetch).toHaveBeenNthCalledWith(1, expect.anything(), 'carts/cart_1/shipping-plan/methods', {
+            method: 'POST',
+            body: {}
+        })
+        expect(medusaFetch).toHaveBeenNthCalledWith(3, expect.anything(), 'payment-collections', {
             method: 'POST',
             body: {cart_id: 'cart_1'}
         })
         expect(medusaFetch).toHaveBeenNthCalledWith(
-            3,
+            4,
             expect.anything(),
             'payment-collections/pay_col_1/payment-sessions',
             {
@@ -82,7 +95,8 @@ describe('POST /api/checkout/payment-session', () => {
     it('fails with 502 when Medusa errors creating the payment session', async () => {
         getCookie.mockReturnValue('cart_1')
         medusaFetch
-            .mockResolvedValueOnce({cart: {id: 'cart_1', shipping_methods: [{id: 'sm_1'}]}})
+            .mockResolvedValueOnce({shipping_plan: {}})
+            .mockResolvedValueOnce({cart: {id: 'cart_1'}})
             .mockRejectedValueOnce(new Error('medusa unreachable'))
 
         await expect(callRoute()).rejects.toMatchObject({statusCode: 502, statusMessage: 'Could not start payment'})
@@ -91,7 +105,8 @@ describe('POST /api/checkout/payment-session', () => {
     it('fails with 502 when the provider response has no redirect url', async () => {
         getCookie.mockReturnValue('cart_1')
         medusaFetch
-            .mockResolvedValueOnce({cart: {id: 'cart_1', shipping_methods: [{id: 'sm_1'}]}})
+            .mockResolvedValueOnce({shipping_plan: {}})
+            .mockResolvedValueOnce({cart: {id: 'cart_1'}})
             .mockResolvedValueOnce({payment_collection: {id: 'pay_col_1'}})
             .mockResolvedValueOnce({
                 payment_collection: {

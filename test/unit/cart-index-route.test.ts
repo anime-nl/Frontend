@@ -25,6 +25,8 @@ async function callRoute() {
     return (handler as (event: H3Event) => Promise<unknown>)({} as H3Event)
 }
 
+const cartWithItem = {id: 'cart_1', items: [{id: 'item_1'}]}
+
 describe('GET /api/cart', () => {
     it('returns a null cart when there is no cart_id cookie', async () => {
         getCookie.mockReturnValue(undefined)
@@ -37,10 +39,28 @@ describe('GET /api/cart', () => {
         getCookie.mockReturnValue('cart_1')
         medusaFetch.mockResolvedValue({cart: {id: 'cart_1', items: []}})
 
-        await expect(callRoute()).resolves.toEqual({cart: {id: 'cart_1', items: []}})
+        await expect(callRoute()).resolves.toEqual({cart: {id: 'cart_1', items: []}, shipping_plan: null})
         expect(medusaFetch).toHaveBeenCalledWith(expect.anything(), 'carts/cart_1', {
             query: {fields: expect.stringContaining('items')}
         })
+    })
+
+    it('adds how the cart will be shipped', async () => {
+        getCookie.mockReturnValue('cart_1')
+        medusaFetch.mockResolvedValueOnce({cart: cartWithItem}).mockResolvedValueOnce({shipping_plan: {mode: 'split'}})
+
+        await expect(callRoute()).resolves.toEqual({cart: cartWithItem, shipping_plan: {mode: 'split'}})
+        expect(medusaFetch).toHaveBeenLastCalledWith(expect.anything(), 'carts/cart_1/shipping-plan')
+    })
+
+    it('still returns the cart when the shipping plan cannot be loaded', async () => {
+        const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+        getCookie.mockReturnValue('cart_1')
+        medusaFetch.mockResolvedValueOnce({cart: cartWithItem}).mockRejectedValueOnce(new Error('no plan'))
+
+        await expect(callRoute()).resolves.toEqual({cart: cartWithItem, shipping_plan: null})
+        expect(consoleError).toHaveBeenCalled()
+        consoleError.mockRestore()
     })
 
     it('clears the cookie and returns a null cart when Medusa no longer knows it', async () => {
