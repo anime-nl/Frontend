@@ -67,7 +67,7 @@
   },
   "mature": {
     "label": "Figuren für Erwachsene",
-    "question": "Sie sind für Erwachsene gedacht, zum Beispiel wegen wenig Kleidung oder einer gewagten Pose. Möchten Sie sie sehen? Das speichern wir nicht, wir fragen also beim nächsten Mal wieder. Wenn Sie sie ausgeblendet lassen, merken wir uns das. Auf der Suchseite können Sie es jederzeit ändern.",
+    "question": "Sie sind für Erwachsene gedacht, zum Beispiel wegen wenig Kleidung oder einer gewagten Pose. Möchten Sie sie sehen? Wir merken uns Ihre Wahl. Auf der Suchseite können Sie sie jederzeit ändern.",
     "show": "Anzeigen",
     "keepHidden": "Ausgeblendet lassen",
     "switchLabel": "Figuren für Erwachsene anzeigen",
@@ -531,8 +531,8 @@
     "allPreorders": "Alle Vorbestellungen",
     "service": {
       "shipping": {
-        "title": "2 bis 3 Werktage",
-        "text": "Kostenloser Versand ab {amount}"
+        "title": "Kostenloser Versand",
+        "text": "Ab {amount}, in 2 bis 3 Werktagen bei Ihnen"
       },
       "returns": {
         "title": "14 Tage Rückgabe",

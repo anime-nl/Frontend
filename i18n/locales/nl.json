@@ -67,7 +67,7 @@
   },
   "mature": {
     "label": "Volwassen figuren",
-    "question": "Ze zijn bedoeld voor volwassenen, bijvoorbeeld door weinig kleding of een gewaagde pose. Wil je ze wel zien? Dat onthouden we niet, dus de volgende keer vragen we het opnieuw. Houd je ze verborgen, dan onthouden we dat wel. Aanpassen kan altijd op de zoekpagina.",
+    "question": "Ze zijn bedoeld voor volwassenen, bijvoorbeeld door weinig kleding of een gewaagde pose. Wil je ze wel zien? We onthouden je keuze. Aanpassen kan altijd op de zoekpagina.",
     "show": "Tonen",
     "keepHidden": "Verborgen houden",
     "switchLabel": "Volwassen figuren tonen",
@@ -531,8 +531,8 @@
     "allPreorders": "Alle pre-orders",
     "service": {
       "shipping": {
-        "title": "2 tot 3 werkdagen",
-        "text": "Gratis verzending vanaf {amount}"
+        "title": "Gratis verzending",
+        "text": "Vanaf {amount}, in 2 tot 3 werkdagen in huis"
       },
       "returns": {
         "title": "14 dagen retour",

@@ -67,7 +67,7 @@
   },
   "mature": {
     "label": "Mature figures",
-    "question": "They are meant for adults, for example because of little clothing or a daring pose. Do you want to see them? We do not save that, so we will ask again next time. We do remember it when you keep them hidden. You can always change it on the search page.",
+    "question": "They are meant for adults, for example because of little clothing or a daring pose. Do you want to see them? We remember your choice. You can always change it on the search page.",
     "show": "Show them",
     "keepHidden": "Keep hidden",
     "switchLabel": "Show mature figures",
@@ -531,8 +531,8 @@
     "allPreorders": "All pre-orders",
     "service": {
       "shipping": {
-        "title": "2 to 3 business days",
-        "text": "Free shipping from {amount}"
+        "title": "Free shipping",
+        "text": "From {amount}, delivered in 2 to 3 business days"
       },
       "returns": {
         "title": "14-day returns",
