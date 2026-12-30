@@ -67,7 +67,7 @@ Test names describe behavior ("rejects a reason that belongs to another topic"),
 - `shared/utils/shopSections.ts` is the only list of sections and subcategories. The menu, pages, search and sitemap follow it.
 - Mature figures stay out of every list, count and page source until the visitor asks for them. Only the choice to keep them hidden is saved, never the choice to see them (`useMatureChoice`).
 - Items that become available at different moments can be split over shipments (`medusa/src/utils/shipments`, `CartShippingChoice`). Every shipment has its own shipping costs and becomes its own order; the customer pays once. Complete a cart through `/store/carts/:id/complete-shipments`, never Medusa's own `/complete`, which makes one order of everything.
-- Medusa decides whether shipping is free (`medusa/src/utils/free-shipping.ts`). `shared/utils/shipping.ts` holds the same amount for the texts and the progress bar, so change both together.
+- Medusa decides whether shipping is free, with the shipping prices in its admin. The texts and the progress bar read the amount from there (`useFreeShipping`, `/api/free-shipping`). `DEFAULT_FREE_SHIPPING_FROM` in `shared/utils/shipping.ts` is only for when Medusa has no answer, or has no free shipping at all: then the texts have to change too.
 
 ## Support forms
 

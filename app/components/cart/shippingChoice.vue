@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import {formatReleaseDate} from '#shared/utils/preorder'
-import {formatFreeShippingFrom} from '#shared/utils/shipping'
 import {SHIPS_LATER, SHIPS_NOW, type ShippingChoice, type ShippingMode} from '#shared/utils/shippingPlan'
 
 const emit = defineEmits<{
@@ -14,6 +13,7 @@ const saving = defineModel<boolean>('saving', {default: false})
 const {t, localeProperties} = useI18n()
 const toast = useToast()
 const cart = useCart()
+const freeShipping = useFreeShipping()
 const {nameOf, whenOf} = useShipmentTexts()
 
 const plan = cart.shippingPlan
@@ -81,7 +81,7 @@ const options = computed(() => {
       title: t('shipments.split.title'),
       text: t('shipments.split.text', {
         count: moments.length,
-        amount: formatFreeShippingFrom(localeProperties.value.language!)
+        amount: freeShipping.formatted.value
       })
     },
     {mode: 'custom', title: t('shipments.custom.title'), text: t('shipments.custom.text')}

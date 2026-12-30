@@ -2,13 +2,13 @@
 import type {CatalogPage, CatalogProduct, PreorderMonths, Series} from '#shared/utils/catalog'
 import {formatCurrency} from '#shared/utils/currency'
 import {formatReleaseMonth} from '#shared/utils/preorder'
-import {formatFreeShippingFrom} from '#shared/utils/shipping'
 import {TRUSTPILOT_URL} from '#shared/utils/support'
 
 const SERIES_COUNT = 12
 
 const {t, localeProperties} = useI18n()
 const language = computed(() => localeProperties.value.language!)
+const {formatted: freeShippingFrom} = useFreeShipping()
 
 useSeoMeta({title: t('home.title'), description: t('home.description')})
 
@@ -63,7 +63,7 @@ const price = (product: CatalogProduct) =>
             <span class="grid size-12 flex-none place-items-center rounded-full bg-sun">
               <UIcon name="i-lucide-truck" class="size-7" />
             </span>
-            {{ t('home.freeShipping', {amount: formatFreeShippingFrom(language)}) }}
+            {{ t('home.freeShipping', {amount: freeShippingFrom}) }}
           </p>
         </div>
         <PageHeroStickers class="-mb-8.5 min-w-0 flex-[1.35_1_440px] max-md:flex-[1_1_100%]" />
@@ -171,7 +171,7 @@ const price = (product: CatalogProduct) =>
       <ul class="wrap grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-x-8 gap-y-6">
         <li v-for="service in services" :key="service" class="flex flex-col gap-0.5">
           <strong class="font-display text-[22px]/[1.15] font-normal">{{ t(`home.service.${service}.title`) }}</strong>
-          <span>{{ t(`home.service.${service}.text`, {amount: formatFreeShippingFrom(language)}) }}</span>
+          <span>{{ t(`home.service.${service}.text`, {amount: freeShippingFrom}) }}</span>
         </li>
         <li>
           <a :href="TRUSTPILOT_URL" target="_blank" rel="noopener" class="group flex flex-col gap-0.5">
