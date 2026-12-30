@@ -421,6 +421,12 @@ describe('checkout page', () => {
         await vi.waitFor(() => expect(wrapper!.text()).toContain('Express'))
     })
 
+    it('says that shipping costs of a pre-order can still change', async () => {
+        plan = {...singlePlan, shipments: [{...splitPlan.shipments[1]!, item_total: 21.8}]}
+        wrapper = await mountCheckout()
+        expect(wrapper.text()).toContain('krijg je het verschil terug')
+    })
+
     it('loads the shipments again when one changed on the shipping step', async () => {
         wrapper = await mountCheckout()
         await fillAddress(wrapper)

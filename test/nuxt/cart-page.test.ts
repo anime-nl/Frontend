@@ -49,7 +49,8 @@ let applyFailureCode: string | undefined
 let removeShouldFail = false
 let updateShouldFail = false
 
-registerEndpoint('/api/cart', () => ({cart}))
+let shippingPlan: object | null = null
+registerEndpoint('/api/cart', () => ({cart, shipping_plan: shippingPlan}))
 registerEndpoint('/api/cart/promotions', {
     method: 'POST',
     handler: async (event) => {
@@ -210,6 +211,37 @@ describe('cart page', () => {
         wrapper = await mountCart()
         await vi.waitFor(() => expect(wrapper!.text()).toContain('We verzenden je bestelling gratis.'))
         expect(wrapper.text()).not.toContain('Verzendkosten')
+    })
+
+    describe('the note about shipping costs of pre-orders', () => {
+        const NOTE = 'krijg je het verschil terug'
+        const shipment = (ships_on: string | null, item_total: number) => ({
+            id: ships_on ?? 'now',
+            ships_on,
+            item_total,
+            items: [],
+            shipping_method: null
+        })
+        afterEach(() => (shippingPlan = null))
+
+        /** Opens the cart with these shipments and returns its text. */
+        async function textWith(...shipments: object[]) {
+            shippingPlan = {mode: 'split', moments: ['now'], shipments}
+            wrapper = await mountCart()
+            return wrapper.text()
+        }
+
+        it('is there when shipping a pre-order costs money', async () => {
+            expect(await textWith(shipment(null, 20), shipment('2999-12-31', 20))).toContain(NOTE)
+        })
+
+        it('is not there without a pre-order', async () => {
+            expect(await textWith(shipment(null, 20))).not.toContain(NOTE)
+        })
+
+        it('is not there when only the pre-order ships for free', async () => {
+            expect(await textWith(shipment(null, 20), shipment('2999-12-31', 100))).not.toContain(NOTE)
+        })
     })
 
     it('shows the empty-cart state when the cart has no items', async () => {

@@ -96,6 +96,7 @@
     "emptyTitle": "Your cart is empty",
     "summary": "Summary",
     "shippingLater": "You will see the shipping costs at checkout.",
+    "preorderShipping": "The shipping costs of a pre-order can still change. If they go down, we refund the difference.",
     "promoCode": "Promo code",
     "preorderLine": "Pre-order, released {date}",
     "updateError": "Your cart could not be updated. Please try again.",
