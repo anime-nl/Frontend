@@ -59,6 +59,12 @@ const price = (product: CatalogProduct) =>
               variant="outline"
             />
           </div>
+          <p class="flex items-center gap-3 text-xl/tight font-black">
+            <span class="grid size-12 flex-none place-items-center rounded-full bg-sun">
+              <UIcon name="i-lucide-truck" class="size-7" />
+            </span>
+            {{ t('product.freeShippingNote', {amount: formatFreeShippingFrom(language)}) }}
+          </p>
         </div>
         <PageHeroStickers class="-mb-8.5 min-w-0 flex-[1.35_1_440px] max-md:flex-[1_1_100%]" />
       </section>

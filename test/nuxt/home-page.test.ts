@@ -64,10 +64,12 @@ describe('home page', () => {
         expect(links).toContain('/preorders')
     })
 
-    it('mentions free shipping', async () => {
+    it('mentions free shipping at the top and in the service bar', async () => {
         wrapper = await mountSuspended(IndexPage, {route: '/'})
+        const textOf = (selector: string) => wrapper!.find(selector).text().replaceAll('\u00A0', ' ')
 
-        expect(wrapper.text().replaceAll('\u00A0', ' ')).toContain('Gratis verzending vanaf € 100')
+        expect(textOf('.bg-azure')).toContain('Gratis verzending vanaf € 100')
+        expect(textOf('.bg-sun ul')).toContain('Gratis verzending')
     })
 
     it('still shows the shop when the products cannot be loaded', async () => {
