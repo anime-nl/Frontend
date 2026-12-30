@@ -13,7 +13,7 @@ Format: **title** (where): what is wrong. Mark anything not yet reproduced as _u
 
 ## Fixed
 
-- **Dutch PostNL parcels were registered from a lower amount than the customer paid for** (`postnl`, branch `register-from-item-value`, not released yet): the label looked at the order total with shipping, while the higher shipping price starts at €40 of items. It now looks at the items as well.
+- **Dutch PostNL parcels were registered from a lower amount than the customer paid for** (`postnl` 0.2.1): the label looked at the order total with shipping, while the higher shipping price starts at €40 of items. It now looks at the items as well.
 - **The amount for free shipping was in two places** (`shared/utils/shipping.ts`, `medusa/src/utils/free-shipping.ts`): the website now reads it from the prices in the Medusa admin, through our own `/store/free-shipping`.
 - **Mollie always sent customers back to the Dutch page** (`server/api/checkout/payment-session.post.ts`, `medusa/src/modules/mollie-payment/service.ts`): the website now sends the path of the page in the visitor's language along, and our Mollie provider puts it on the payment. Only paths on our own website are accepted. Tested with a fake Mollie, not with the real one.
 - **No Mollie payment could be created in the dev container** (`medusa/src/modules/mollie-payment/service.ts`): Mollie refuses a webhook on `localhost`. The provider now leaves the webhook out there, and the order is made when the customer comes back. `MEDUSA_PUBLIC_URL` turns the webhook on through a tunnel. Tested with a fake Mollie, not with the real one.
