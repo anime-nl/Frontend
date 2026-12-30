@@ -68,19 +68,19 @@ const shipments = computed(() =>
   }))
 )
 
-/** @returns The shipment each item is in now, which is where choosing per item starts */
+/** @returns The shipment each item is in now */
 const currentMoments = () =>
   Object.fromEntries(plan.value!.shipments.flatMap(({id, items}) => items.map((item) => [item.id, id])))
 
 /**
  * Saves a choice, and tells the visitor when that fails.
  * @param mode The chosen mode
- * @param moved For `custom`: the item that moves to another shipment
+ * @param shipsWith For `custom`: the shipment of each item. Items that are left out ship as soon as they can
  */
-async function choose(mode: ShippingMode, moved: Record<string, string> = {}) {
+async function choose(mode: ShippingMode, shipsWith: Record<string, string> = {}) {
   saving.value = true
   try {
-    await cart.chooseShipping({mode, ships_with: mode === 'custom' ? {...currentMoments(), ...moved} : {}})
+    await cart.chooseShipping({mode, ships_with: shipsWith})
     emit('changed')
   } catch {
     selectedMode.value = plan.value?.mode
@@ -163,7 +163,7 @@ async function choose(mode: ShippingMode, moved: Record<string, string> = {}) {
               :aria-label="t('shipments.shipsWithLabel', {title: line.title})"
               class="w-72 max-w-full"
               :ui="{value: 'text-left whitespace-normal'}"
-              @update:model-value="(moment) => choose('custom', {[line.id]: moment})"
+              @update:model-value="(moment) => choose('custom', {...currentMoments(), [line.id]: moment})"
             />
           </li>
         </ul>

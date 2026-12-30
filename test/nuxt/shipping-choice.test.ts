@@ -113,17 +113,14 @@ describe('shipping choice', () => {
         expect(choice.emitted('changed')).toHaveLength(1)
     })
 
-    it('starts choosing per item with the shipments as they are', async () => {
+    it('starts choosing per item with as many shipments as possible, also after keeping everything together', async () => {
         const choice = await mountChoice()
+        expect(checkedMode(choice)).toBe('together')
 
         await choice.find('input[value="custom"]').setValue()
 
-        await vi.waitFor(() =>
-            expect(savedChoice).toEqual({
-                mode: 'custom',
-                ships_with: {mug: DECEMBER, figure: DECEMBER, plush: DECEMBER}
-            })
-        )
+        // Medusa ships items that are not listed as soon as they are available
+        await vi.waitFor(() => expect(savedChoice).toEqual({mode: 'custom', ships_with: {}}))
     })
 
     it('moves one item to another shipment, and leaves out items that have no choice', async () => {
