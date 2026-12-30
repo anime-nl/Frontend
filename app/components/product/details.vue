@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {listProductPhotos} from '#shared/utils/productPhotos'
 import type {StoreProduct, StoreProductVariant} from '@medusajs/types'
 import {formatCurrency} from '#shared/utils/currency'
 import {formatReleaseDate, getPreorderReleaseDate} from '#shared/utils/preorder'
@@ -13,11 +14,7 @@ const requestUrl = useRequestURL()
 const {adding, addToCart} = useAddToCart()
 const {t, localeProperties} = useI18n()
 
-const images = computed(() => {
-  const urls = product.value.images?.map((img) => img.url) ?? []
-  if (!urls.length && product.value.thumbnail) urls.push(product.value.thumbnail)
-  return urls
-})
+const images = computed(() => listProductPhotos(product.value))
 
 const variants = computed(() => product.value.variants ?? [])
 const options = computed(() => product.value.options ?? [])
