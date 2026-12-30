@@ -50,17 +50,23 @@ describe('support topic page', () => {
     it('shows the title and intro of the topic, in the default (Dutch) locale', async () => {
         const wrapper = await mountTopic('returns')
 
-        expect(wrapper.find('h1').text()).toBe('Retourneren & terugbetalen')
+        expect(wrapper.find('h1').text()).toBe('Retourneren en terugbetalen')
         expect(wrapper.text()).toContain('Je hebt 14 dagen om een bestelling te retourneren.')
     })
 
     it('sets a page title and meta description for search engines', async () => {
         await mountTopic('returns')
 
-        await vi.waitFor(() => expect(document.title).toBe('Retourneren & terugbetalen | Support | AnimeNL'))
+        await vi.waitFor(() => expect(document.title).toBe('Retourneren en terugbetalen | Support | AnimeNL'))
         expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain(
             'Je hebt 14 dagen om een bestelling te retourneren.'
         )
+    })
+
+    it('fills in the order number when the visitor comes from an order', async () => {
+        const wrapper = await mountTopic('returns?order=1042')
+
+        expect((wrapper.find('[name="orderNumber"]').element as HTMLInputElement).value).toBe('1042')
     })
 
     it('marks the order number as optional for payments only', async () => {

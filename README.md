@@ -113,7 +113,7 @@ The plugin's `package.json` pins its `@medusajs/*` peer dependencies to `2.5.1`,
 
 ### Order confirmation and order page
 
-After paying, `/checkout/return` completes the cart (asking again every few seconds for about a minute while Mollie settles) and redirects to `/orders/[id]?token=...`, which shows the order and its placed → paid → fulfilled → shipped → delivered timeline. Guests can open it through the signed `token`; signed-in customers can open their own orders without one (linked from `/account`).
+After paying, `/checkout/return` completes the cart (asking again every few seconds for about a minute while Mollie settles) and redirects to `/orders/[id]?token=...`, which shows the (first) order and its placed → paid → fulfilled → shipped → delivered timeline. Guests can open it through the signed `token`; signed-in customers can open their own orders without one (linked from `/account`).
 
 - `ORDER_LINK_SECRET` (Nuxt, build time like the other variables) signs the token: HMAC-SHA256 hex of the order id. **Medusa must use the exact same value**, because its confirmation email contains the same link. Without it, only signed-in customers can open an order page.
 - The confirmation email is sent by Medusa, not Nuxt: `medusa/src/subscribers/order-placed.ts` (in the Medusa repo) reacts to `order.placed` and hands the email to the SMTP notification provider in `medusa/src/modules/smtp-notification/`. It only activates when Medusa has `SMTP_HOST` (plus optional `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`), and needs `STOREFRONT_URL` and `ORDER_LINK_SECRET` to put the order link in the email. Locally the dev container sets all of these and Mailpit (http://localhost:8025) catches the email.
@@ -123,9 +123,29 @@ After paying, `/checkout/return` completes the cart (asking again every few seco
 
 A product with the tag `Mature` (Medusa admin, capitals do not matter) stays hidden until a visitor says they want to see mature figures. No deploy is needed; a change shows within a minute.
 
-- The server leaves hidden products out of every list, the homepage and search (`server/utils/matureProducts.ts`). They are never in the sitemap.
+- Medusa's catalog routes leave them out of every list, the homepage and search, and only say how many were left out. They are never in the sitemap.
 - A list that hides something asks the question above it, and a direct link to a hidden product asks it first. The search filters have a switch to change the choice.
-- The choice is in the cookie `mature-figures` (`show` or `hide`) for a year. It is a preference, not an age check.
+- Choosing to see them is not saved: they are hidden again after the page is reloaded. Only the choice to keep them hidden is saved, for a year, in the cookie `mature-figures`, so the question is not asked again. It is a preference, not an age check.
+
+### Product lists
+
+The website needs the `/store/catalog/*` routes of the Medusa repo (`medusa/src/api/store/catalog`), so deploy Medusa first when they change. They answer from a list of all products that is rebuilt at most once a minute, so a change in the admin shows up within a minute.
+
+### Free shipping
+
+Shipping is free from €100 (items including VAT, after discounts), counted per shipment. Medusa applies it: each shipping option has an extra price of €0 with the rule "cart total of at least 100".
+
+- `medusa db:migrate` adds that price once to the shipping options that exist (`medusa/src/migration-scripts/free-shipping.ts`), except return options. Add it by hand to an option created later, under the option's conditional prices in the Medusa admin.
+- The website shows the amount and a progress bar per shipment in the cart and at checkout. That amount is `FREE_SHIPPING_FROM` in `shared/utils/shipping.ts`; change it together with the prices in Medusa.
+
+### Split shipping
+
+When the items in a cart become available at different moments, the customer chooses what ships together: everything in one parcel (the default), everything as soon as possible, or per item. They pay once, and **every shipment becomes its own order** in Medusa, because labels, invoices, statuses and refunds all work per order. The design is in [docs/superpowers/specs/2026-12-30-split-shipping-design.md](docs/superpowers/specs/2026-12-30-split-shipping-design.md).
+
+- A card at the top of the order in the Medusa admin says when to ship: "Combined shipment" means holding all items until the date it names, "Split shipment: 1 of 2" links to the orders that were paid together.
+- Refunding or cancelling an order only refunds that order, although Mollie has one payment for all of them.
+- The choice cannot be changed after paying.
+- The website needs the `/store/carts/:id/shipping-plan` and `/store/carts/:id/complete-shipments` routes of the Medusa repo, so deploy Medusa first.
 
 ### Pre-orders
 

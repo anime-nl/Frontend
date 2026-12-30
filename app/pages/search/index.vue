@@ -1,290 +1,232 @@
 <script lang="ts" setup>
-import type {StoreProduct, StoreProductCategory} from '@medusajs/types'
-import type {ProductSort} from '#shared/utils/productFilters'
+import type {CatalogSort, Series} from '#shared/utils/catalog'
+import {shopSections} from '#shared/utils/shopSections'
+
+const TYPING_PAUSE_MS = 350
+/** USelect does not accept an empty value, so "no filter" needs a name of its own. */
+const ANY = 'any'
+
+definePageMeta({headerSearch: false})
 
 const {t} = useI18n()
-useSeoMeta({title: t('search.pageTitle'), description: t('search.pageDescription')})
-
-interface Collection {
-  id: string
-  title: string
-}
-
-const ADDED_WITHIN_OPTIONS = [
-  {days: '', label: 'search.addedAny'},
-  {days: '7', label: 'search.added7'},
-  {days: '30', label: 'search.added30'},
-  {days: '90', label: 'search.added90'}
-]
-const SORT_OPTIONS: {value: ProductSort | ''; label: string}[] = [
-  {value: '', label: 'search.sortDefault'},
-  {value: 'newest', label: 'search.sortNewest'},
-  {value: 'title', label: 'search.sortTitle'},
-  {value: 'price_asc', label: 'search.sortPriceAsc'},
-  {value: 'price_desc', label: 'search.sortPriceDesc'}
-]
-const SELECT_CLASSES =
-  'w-full bg-default border border-sky-200/40 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary hover:border-primary transition-colors'
-const availableCollections = ref<Collection[]>([])
-const products = ref<StoreProduct[]>([])
-const hiddenMature = ref(0)
-const {choice: matureChoice, show: showMature, hide: hideMature} = useMatureChoice()
-
-const loading = ref(false)
-const hasMore = ref(true)
-const page = ref(1)
-const LIMIT = 12
-
 const route = useRoute()
 const router = useRouter()
+const {shown, matureQuery, show, hide} = useMatureChoice()
 
-const [{data: categoriesResponse}, {data: regionId}] = await Promise.all([
-  useFetch<{product_categories: StoreProductCategory[]}>('/api/categories'),
-  useDefaultRegionId()
+useSeoMeta({title: t('search.title'), description: t('search.description')})
+
+const filters = computed(() => queryToFilters(route.query))
+
+/**
+ * Applies filters by writing them to the URL, which the list follows.
+ * @param changes The filters to change
+ */
+const applyFilters = (changes: Partial<SearchFilters>) =>
+  router.replace({query: filtersToQuery({...filters.value, ...changes})})
+
+const typed = reactive({q: filters.value.q, minPrice: filters.value.minPrice, maxPrice: filters.value.maxPrice})
+let typingTimer: ReturnType<typeof setTimeout> | undefined
+
+/** Searches once the visitor stops typing for a moment. */
+function onType() {
+  clearTimeout(typingTimer)
+  typingTimer = setTimeout(applyTyped, TYPING_PAUSE_MS)
+}
+
+/** Searches for what was typed right away. */
+function applyTyped() {
+  clearTimeout(typingTimer)
+  applyFilters({q: typed.q.trim(), minPrice: String(typed.minPrice), maxPrice: String(typed.maxPrice)})
+}
+
+onBeforeUnmount(() => clearTimeout(typingTimer))
+
+// Follows the back button and links to another search, but leaves the space someone is typing alone
+watch(filters, ({q, minPrice, maxPrice}) => {
+  if (typed.q.trim() !== q) typed.q = q
+  if (String(typed.minPrice) !== minPrice) typed.minPrice = minPrice
+  if (String(typed.maxPrice) !== maxPrice) typed.maxPrice = maxPrice
+})
+
+const list = useCatalogList('search', () => filtersToCatalogQuery(filters.value))
+const [{data: series}] = await Promise.all([
+  useFetch<{series: Series[]}>('/api/catalog/series', {key: 'series', query: matureQuery}),
+  list.loaded
 ])
-const availableCategories = computed(() => categoriesResponse.value?.product_categories ?? [])
-const categoryChoices = computed(() => categoryOptions(availableCategories.value))
 
-const filters = reactive<SearchFilters>(queryToFilters(route.query, availableCategories.value))
+const categoryItems = computed(() => [
+  {value: ANY, label: t('search.allCategories')},
+  ...shopSections.flatMap(({slug, children}) => [
+    {value: slug, label: t(`sections.${slug}.name`)},
+    ...children.map(({category}) => ({
+      value: category,
+      label: `${t(`sections.${slug}.name`)} › ${t(`categories.${category}.name`)}`
+    }))
+  ])
+])
 
-/** @returns The URL query that describes the current filters */
-const currentQuery = () => filtersToQuery(filters, availableCategories.value)
-
-const loadMoreSentinel = useTemplateRef<HTMLElement>('loadMoreSentinel')
-const collectionSelect = useTemplateRef<HTMLSelectElement>('collectionSelect')
-const infiniteScroll = useInfiniteScroll(
-  loadMoreSentinel,
-  () => {
-    if (hasMore.value && !loading.value) fetchProducts()
-  },
-  {rootMargin: '200px'}
-)
-let filterTimeout: ReturnType<typeof setTimeout> | null = null
-let currentRequestId = 0
-
-const fetchProducts = async (reset = false) => {
-  if (!reset && (loading.value || !hasMore.value)) return
-
-  const requestId = ++currentRequestId
-  loading.value = true
-
-  if (reset) {
-    page.value = 1
-    products.value = []
-    hasMore.value = true
-  }
-
-  try {
-    const queryParams: Record<string, unknown> = {
-      limit: LIMIT,
-      offset: (page.value - 1) * LIMIT,
-      fields: '+variants,*variants.calculated_price',
-      region_id: regionId.value
-    }
-
-    if (filters.q.trim()) queryParams.q = filters.q.trim()
-    if (filters.category) queryParams.category_id = withDescendantIds(availableCategories.value, filters.category)
-    if (filters.collection) queryParams.collection_id = [filters.collection]
-    if (filters.minPrice) queryParams.min_price = filters.minPrice
-    if (filters.maxPrice) queryParams.max_price = filters.maxPrice
-    if (filters.addedWithinDays) queryParams['created_at[$gte]'] = daysAgoIso(Number(filters.addedWithinDays))
-    if (filters.inStock) queryParams.in_stock = true
-    if (filters.onSale) queryParams.on_sale = true
-    if (filters.sort) queryParams.sort = filters.sort
-
-    const response = await fetchProductPage(queryParams)
-
-    if (requestId !== currentRequestId) return
-
-    products.value.push(...response.products)
-    hiddenMature.value = response.hidden_mature ?? 0
-    hasMore.value = products.value.length < response.count
-    page.value++
-  } catch (error) {
-    console.error('Failed to fetch products:', error)
-  } finally {
-    if (requestId === currentRequestId) {
-      loading.value = false
-      await nextTick()
-      infiniteScroll.rearm()
-    }
-  }
-}
-
-/** Shows the filters of a search link that was followed while already on this page. */
-const applyRouteQuery = () => {
-  if (route.query.focus === 'collection') collectionSelect.value?.focus()
-
-  const routeFilters = queryToFilters(route.query, availableCategories.value)
-  // Our own URL updates come back through here; applying them again would only churn the inputs
-  if (JSON.stringify(filtersToQuery(routeFilters, availableCategories.value)) === JSON.stringify(currentQuery())) return
-  Object.assign(filters, routeFilters)
-}
-
-const resetFilters = () => {
-  Object.assign(filters, EMPTY_FILTERS)
-}
-
-watch(
-  filters,
-  () => {
-    if (filterTimeout) clearTimeout(filterTimeout)
-    filterTimeout = setTimeout(() => {
-      // replace, not push: every keystroke would otherwise add a history entry to click back through
-      router.replace({query: currentQuery()})
-      fetchProducts(true)
-    }, 400)
-  },
-  {deep: true}
-)
-
-// The navbar's search bar and "by series" links navigate to /search while already on it, which reuses this page.
-watch(() => route.query, applyRouteQuery)
-
-onMounted(async () => {
-  if (route.query.focus === 'collection') {
-    collectionSelect.value?.focus()
-  }
-
-  const collectionsLoaded = fetchCollections()
-    .catch(() => [])
-    .then((collections) => (availableCollections.value = collections))
-
-  if (regionId.value) {
-    await fetchProducts(true)
-    infiniteScroll.start()
-  }
-  await collectionsLoaded
+const seriesItems = computed(() => {
+  const names = (series.value?.series ?? []).map(({name}) => name).sort((a, b) => a.localeCompare(b))
+  // A link from a product can filter on a character or maker, which is not in the list of series
+  const other = filters.value.tag && !names.includes(filters.value.tag) ? [filters.value.tag] : []
+  return [
+    {value: ANY, label: t('search.allSeries')},
+    ...[...other, ...names].map((name) => ({value: name, label: name}))
+  ]
 })
 
-onUnmounted(() => {
-  if (filterTimeout) clearTimeout(filterTimeout)
-})
+const addedItems = computed(() => [
+  {value: ANY, label: t('search.addedAny')},
+  ...ADDED_WITHIN_DAYS.map((days) => ({value: days, label: t('search.addedDays', {days})}))
+])
+
+/**
+ * @param value The chosen option
+ * @returns The value to filter on, empty for "no filter"
+ */
+const chosen = (value: unknown) => (value === ANY ? '' : String(value))
+
+const filtersOpen = ref(false)
+
+/** Removes every filter, also what was typed but not searched for yet. */
+function clearFilters() {
+  clearTimeout(typingTimer)
+  Object.assign(typed, {q: '', minPrice: '', maxPrice: ''})
+  router.replace({query: {}})
+}
 </script>
 
 <template>
-  <div class="max-w-screen-2xl mx-auto p-4 md:p-8 flex flex-col md:flex-row gap-8">
-    <aside class="w-full md:w-72 shrink-0">
-      <UCard class="sticky top-8">
-        <div class="space-y-6">
-          <div>
-            <label for="search-input" class="block text-xl font-bold mb-3">{{ t('search.heading') }}</label>
-            <UInput
-              id="search-input"
-              v-model="filters.q"
-              type="text"
-              :placeholder="t('search.inputPlaceholder')"
+  <div>
+    <PageBand :title="t('search.title')">
+      <form role="search" class="mt-1.5 max-w-190" @submit.prevent="applyTyped">
+        <label
+          class="flex items-center rounded-full border-3 border-ink bg-white py-1 pl-5 pr-2 has-[:focus-visible]:outline-4 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-sun"
+        >
+          <UIcon name="i-lucide-search" class="size-6 flex-none" />
+          <input
+            v-model="typed.q"
+            type="search"
+            name="q"
+            :aria-label="t('search.title')"
+            :placeholder="t('search.placeholder')"
+            class="min-h-12.5 min-w-0 flex-1 bg-transparent px-3 text-[19px] outline-none placeholder:text-dimmed"
+            @input="onType"
+          />
+        </label>
+      </form>
+    </PageBand>
+
+    <div class="px-5 pb-18 pt-10">
+      <div class="wrap flex flex-col items-stretch gap-x-8 gap-y-6 md:flex-row md:items-start">
+        <UButton
+          class="md:hidden"
+          color="neutral"
+          variant="outline"
+          :label="t(filtersOpen ? 'search.closeFilters' : 'search.openFilters')"
+          :aria-expanded="filtersOpen"
+          aria-controls="filters"
+          @click="filtersOpen = !filtersOpen"
+        />
+
+        <aside
+          id="filters"
+          :aria-label="t('search.filters')"
+          class="panel flex-col gap-4.5 md:flex md:w-73 md:flex-none"
+          :class="filtersOpen ? 'flex' : 'hidden'"
+        >
+          <UFormField :label="t('catalog.sort.label')">
+            <CatalogSortSelect
               class="w-full"
+              :model-value="filters.sort"
+              @update:model-value="(sort: CatalogSort | '') => applyFilters({sort})"
             />
-          </div>
-
-          <div>
-            <label for="collection-select" class="block font-semibold mb-2 text-secondary">{{
-              t('search.collectionLabel')
-            }}</label>
-            <select id="collection-select" ref="collectionSelect" v-model="filters.collection" :class="SELECT_CLASSES">
-              <option value="">{{ t('search.allCollections') }}</option>
-              <option v-for="col in availableCollections" :key="col.id" :value="col.id">
-                {{ col.title }}
-              </option>
-            </select>
-          </div>
-
-          <div>
-            <label for="category-select" class="block font-semibold mb-2 text-secondary">{{
-              t('search.categoryLabel')
-            }}</label>
-            <select id="category-select" v-model="filters.category" :class="SELECT_CLASSES">
-              <option value="">{{ t('search.allCategories') }}</option>
-              <option v-for="cat in categoryChoices" :key="cat.id" :value="cat.id">
-                {{ cat.label }}
-              </option>
-            </select>
-          </div>
-
-          <div>
-            <span class="block font-semibold mb-2 text-secondary">{{ t('search.priceLabel') }}</span>
-            <div class="flex items-center gap-2">
+          </UFormField>
+          <UFormField :label="t('search.categoryLabel')">
+            <USelect
+              class="w-full"
+              :items="categoryItems"
+              :model-value="filters.category || ANY"
+              @update:model-value="(value) => applyFilters({category: chosen(value)})"
+            />
+          </UFormField>
+          <UFormField :label="t('search.seriesLabel')">
+            <USelectMenu
+              class="w-full"
+              value-key="value"
+              :items="seriesItems"
+              :model-value="filters.tag || ANY"
+              :search-input="{placeholder: t('search.seriesPlaceholder')}"
+              @update:model-value="(value) => applyFilters({tag: chosen(value)})"
+            >
+              <template #empty>{{ t('search.noSeries') }}</template>
+            </USelectMenu>
+          </UFormField>
+          <fieldset class="min-w-0">
+            <legend class="pb-1.5 font-extrabold">{{ t('search.priceLabel') }}</legend>
+            <div class="grid grid-cols-2 gap-2.5">
               <UInput
-                id="min-price-input"
-                v-model="filters.minPrice"
+                v-model="typed.minPrice"
                 type="number"
                 min="0"
-                step="0.01"
-                :placeholder="t('search.minPriceLabel')"
+                step="any"
+                inputmode="decimal"
                 :aria-label="t('search.minPriceLabel')"
-                class="w-full"
+                :placeholder="t('search.minPrice')"
+                @input="onType"
               />
-              <span aria-hidden="true">-</span>
               <UInput
-                id="max-price-input"
-                v-model="filters.maxPrice"
+                v-model="typed.maxPrice"
                 type="number"
                 min="0"
-                step="0.01"
-                :placeholder="t('search.maxPriceLabel')"
+                step="any"
+                inputmode="decimal"
                 :aria-label="t('search.maxPriceLabel')"
-                class="w-full"
+                :placeholder="t('search.maxPrice')"
+                @input="onType"
               />
             </div>
-          </div>
-
-          <div>
-            <label for="added-select" class="block font-semibold mb-2 text-secondary">{{
-              t('search.addedLabel')
-            }}</label>
-            <select id="added-select" v-model="filters.addedWithinDays" :class="SELECT_CLASSES">
-              <option v-for="option in ADDED_WITHIN_OPTIONS" :key="option.days" :value="option.days">
-                {{ t(option.label) }}
-              </option>
-            </select>
-          </div>
-
-          <fieldset class="space-y-3">
-            <legend class="block font-semibold mb-2 text-secondary">{{ t('search.availabilityLabel') }}</legend>
-            <UCheckbox id="in-stock-checkbox" v-model="filters.inStock" :label="t('search.inStock')" />
-            <UCheckbox id="on-sale-checkbox" v-model="filters.onSale" :label="t('search.onSale')" />
           </fieldset>
-
-          <USwitch
-            id="mature-switch"
+          <UFormField :label="t('search.addedLabel')">
+            <USelect
+              class="w-full"
+              :items="addedItems"
+              :model-value="filters.addedWithinDays || ANY"
+              @update:model-value="(value) => applyFilters({addedWithinDays: chosen(value)})"
+            />
+          </UFormField>
+          <fieldset>
+            <legend class="font-extrabold">{{ t('search.availabilityLabel') }}</legend>
+            <UCheckbox
+              :label="t('search.inStock')"
+              :model-value="filters.inStock"
+              @update:model-value="(value) => applyFilters({inStock: value === true})"
+            />
+            <UCheckbox
+              :label="t('search.onSale')"
+              :model-value="filters.onSale"
+              @update:model-value="(value) => applyFilters({onSale: value === true})"
+            />
+          </fieldset>
+          <UCheckbox
             :label="t('mature.switchLabel')"
-            :model-value="matureChoice === 'show'"
-            @update:model-value="(on: boolean) => (on ? showMature() : hideMature())"
+            :model-value="shown"
+            @update:model-value="(value) => (value === true ? show() : hide())"
           />
+          <UButton variant="link" class="self-start" :label="t('search.clearFilters')" @click="clearFilters" />
+        </aside>
 
-          <div>
-            <label for="sort-select" class="block font-semibold mb-2 text-secondary">{{ t('search.sortLabel') }}</label>
-            <select id="sort-select" v-model="filters.sort" :class="SELECT_CLASSES">
-              <option v-for="option in SORT_OPTIONS" :key="option.value" :value="option.value">
-                {{ t(option.label) }}
-              </option>
-            </select>
-          </div>
-        </div>
-      </UCard>
-    </aside>
-
-    <main class="flex-1">
-      <MatureNotice :hidden="hiddenMature" class="mb-6" />
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        <ProductCard v-for="product in products" :key="product.id" :product="product" class="h-100" />
+        <CatalogList :list="list" class="min-w-0 flex-1 [--card-width:16vw]">
+          <template #empty>
+            <div class="flex flex-col items-center gap-4 pb-10 pt-6 text-center">
+              <img src="/stickers/chopper.webp" alt="" class="h-auto w-47.5" />
+              <h2 class="text-heading">{{ t('search.noResultsTitle') }}</h2>
+              <p class="max-w-[26em] text-lg">{{ t('search.noResults') }}</p>
+              <UButton :label="t('search.clearFilters')" @click="clearFilters" />
+            </div>
+          </template>
+        </CatalogList>
       </div>
-
-      <div v-if="!loading && products.length === 0" class="text-center py-20 text-slate-400">
-        <p class="text-lg">{{ t('search.noResults') }}</p>
-        <UButton :label="t('search.clearFilters')" color="primary" variant="link" class="mt-4" @click="resetFilters" />
-      </div>
-
-      <div ref="loadMoreSentinel" class="w-full py-12 flex justify-center items-center">
-        <div v-if="loading" class="flex flex-col items-center gap-3 text-slate-400">
-          <UIcon name="i-lucide-loader-2" class="animate-spin text-primary size-8" />
-          <span class="text-sm font-medium text-secondary">{{ t('search.loadingMore') }}</span>
-        </div>
-        <div v-else-if="!hasMore && products.length > 0" class="text-slate-400 text-sm">
-          {{ t('search.endOfCatalog') }}
-        </div>
-      </div>
-    </main>
+    </div>
   </div>
 </template>

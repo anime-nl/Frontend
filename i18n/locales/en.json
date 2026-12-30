@@ -1,29 +1,27 @@
 {
   "common": {
-    "appName": "AnimeNL",
-    "underConstruction": "This website is still under construction! If you encounter any problems with the site, please contact us via the Support page.",
-    "greeting": "Hello {name}",
     "countries": {
       "NL": "Netherlands",
       "BE": "Belgium"
-    }
+    },
+    "breadcrumbs": "Breadcrumbs",
+    "homeAriaLabel": "AnimeNL, to the homepage",
+    "skipToContent": "Skip to content"
   },
   "cookieConsent": {
     "title": "We use cookies to understand how visitors use this site.",
     "accept": "Accept",
-    "decline": "Decline"
+    "decline": "Decline",
+    "label": "Cookies"
   },
   "product": {
     "addToCart": "Add to cart",
     "backorderNow": "Backorder now",
     "preorderNow": "Pre-order now",
-    "preorderAlertTitle": "Available as a pre-order",
-    "preorderAlertDescription": "This item is released on {date}. Your order will be shipped once the item has been released and has arrived with us.",
     "backorderAlertTitle": "Available on backorder",
     "backorderAlertDescription": "This item is currently out of stock. Your order will be shipped as soon as it is back in stock.",
     "descriptionHeading": "Description",
     "detailsHeading": "Details",
-    "categoriesLabel": "Categories:",
     "addedToCartTitle": "Added to cart",
     "addToCartErrorTitle": "Could not add to cart",
     "addToCartErrorDescription": "Please try again in a moment.",
@@ -41,195 +39,69 @@
       "material": "Material",
       "origin": "Origin",
       "weight": "Weight",
-      "dimensions": "Dimensions"
-    }
-  },
-  "products": {
-    "emptyCategory": "No products in this category yet.",
-    "priceUnavailable": "Price unavailable",
-    "loading": "Loading...",
-    "loadError": "Something went wrong while loading the products",
-    "badges": {
-      "tcg": "TCG",
-      "figures": "Figures",
-      "plushies": "Plushies",
-      "keychains": "Keychains"
+      "dimensions": "Dimensions",
+      "category": "Category"
     },
-    "categories": {
-      "tcg": {
-        "seoTitle": "TCG",
-        "heading": "Trading Card Game (TCG) Collection",
-        "description": "Browse our entire catalog of Trading Card Game products."
-      },
-      "singles": {
-        "seoTitle": "TCG Singles",
-        "heading": "Singles",
-        "description": "Buy single cards in bulk."
-      },
-      "packs": {
-        "seoTitle": "TCG Packs",
-        "heading": "Packs",
-        "description": "Test your luck with single packs."
-      },
-      "boosters": {
-        "seoTitle": "TCG Booster Boxes",
-        "heading": "Booster Boxes",
-        "description": "Buy boxes filled with packs and extras."
-      },
-      "figures": {
-        "seoTitle": "Figures",
-        "heading": "Figures Collection",
-        "description": "Browse our entire catalog of figures."
-      },
-      "prizeFigures": {
-        "seoTitle": "Prize Figures",
-        "heading": "Prize Figures",
-        "description": "Great figures for low prices."
-      },
-      "scaleFigures": {
-        "seoTitle": "Scale Figures",
-        "heading": "Scale Figures",
-        "description": "Great for decorating."
-      },
-      "noodleStoppers": {
-        "seoTitle": "Noodle Stoppers",
-        "heading": "Noodle Stoppers",
-        "description": "Figures with a function"
-      },
-      "plush": {
-        "seoTitle": "Plushies",
-        "heading": "Plushies Collection",
-        "description": "Browse our entire catalog of plushies."
-      },
-      "keychains": {
-        "seoTitle": "Keychains",
-        "heading": "Keychains Collection",
-        "description": "Browse our entire catalog of keychains."
-      },
-      "acrylic": {
-        "seoTitle": "Acrylic Keychains",
-        "heading": "Acrylic keychains",
-        "description": "A wide selection of cheap keychains."
-      },
-      "metal": {
-        "seoTitle": "Metal Keychains",
-        "heading": "Metal keychains",
-        "description": "Super durable keychains."
-      }
-    }
+    "releasedOn": "Released on {date}",
+    "preorderInfo": "Your order will be shipped once the item has been released and has arrived with us.",
+    "toCart": "Go to your cart",
+    "photos": "Photos",
+    "showPhoto": "Show photo {number}",
+    "noPhoto": "No photo",
+    "returnsNote": "14-day returns, unused and in the original box",
+    "shippingNote": "Delivered within 2 to 3 business days",
+    "paymentNote": "Pay safely through Mollie, with iDEAL or credit card",
+    "moreOfSeries": "More from {series}",
+    "allOfSeries": "Everything from {series}",
+    "moreLikeThis": "You might also like",
+    "safety": {
+      "heading": "Safety",
+      "age": "Ages {age} and up.",
+      "noToy": "This is not a toy but a collector's item.",
+      "smallParts": "Warning: contains small parts, choking hazard.",
+      "under36Months": "Warning: not suitable for children under 36 months.",
+      "manufacturer": "Manufacturer: {company}",
+      "distributor": "Distributor: {company}"
+    },
+    "freeShippingNote": "Free shipping from {amount} per shipment",
+    "preorderShippingNote": "Ordering something else too? In your cart you choose whether we ship everything together or separately"
   },
   "mature": {
     "label": "Mature figures",
-    "question": "Some mature figures are hidden. Do you want to see them?",
+    "question": "They are meant for adults, for example because of little clothing or a daring pose. Do you want to see them? We remember your choice. You can always change it on the search page.",
     "show": "Show them",
     "keepHidden": "Keep hidden",
     "switchLabel": "Show mature figures",
     "hiddenTitle": "Hidden figure",
     "productHeading": "This is a mature figure",
     "productQuestion": "Mature figures are hidden. Do you want to see them?",
-    "back": "Back to the shop"
-  },
-  "search": {
-    "placeholder": "Search for TCG cards, figures, plushies and more...",
-    "button": "Search",
-    "pageTitle": "Search",
-    "pageDescription": "Search the full AnimeNL catalog of TCG cards, figures, plushies and keychains by keyword, series or category.",
-    "heading": "Search",
-    "inputPlaceholder": "Search products...",
-    "collectionLabel": "Collection",
-    "allCollections": "All Collections",
-    "categoryLabel": "Category",
-    "allCategories": "All Categories",
-    "noResults": "No products found matching your criteria.",
-    "clearFilters": "Clear filters",
-    "loadingMore": "Loading more products...",
-    "endOfCatalog": "You've reached the end of the catalog.",
-    "minPriceLabel": "Minimum price",
-    "maxPriceLabel": "Maximum price",
-    "priceLabel": "Price (€)",
-    "addedLabel": "Added",
-    "addedAny": "Any time",
-    "added7": "Last 7 days",
-    "added30": "Last 30 days",
-    "added90": "Last 90 days",
-    "availabilityLabel": "Availability",
-    "inStock": "In stock only",
-    "onSale": "On sale only",
-    "sortLabel": "Sort by",
-    "sortDefault": "Relevance",
-    "sortNewest": "Newest first",
-    "sortTitle": "Name (A-Z)",
-    "sortPriceAsc": "Price: low to high",
-    "sortPriceDesc": "Price: high to low"
-  },
-  "home": {
-    "title": "Home",
-    "description": "Shop TCG cards, figures, plushies and keychains at AnimeNL, the Dutch webshop for anime merchandise. Fast shipping and easy 14-day returns.",
-    "newProducts": "New Products",
-    "discover": "Discover",
-    "loadingMore": "Loading more products..."
+    "back": "Back to the shop",
+    "heading": "Some figures are hidden at first"
   },
   "cart": {
     "title": "Your cart",
-    "removeItemAriaLabel": "Remove item",
+    "removeItemAriaLabel": "Remove {title}",
     "checkoutButton": "Checkout",
-    "emptyMessage": "Your cart is empty.",
+    "emptyMessage": "There is surely room for one more figure on your shelf.",
     "continueShopping": "Continue shopping",
     "priceExclVat": "Price excl. VAT",
     "vat": "VAT",
     "discount": "Discount",
     "subtotal": "Subtotal",
     "total": "Total",
-    "promoCodePlaceholder": "Promo code",
     "apply": "Apply",
     "removePromoAriaLabel": "Remove {code}",
     "promoInvalid": "That promo code is not valid.",
-    "promoRemoveFailed": "That promo code could not be removed. Please try again."
-  },
-  "nav": {
-    "home": "Home",
-    "cartAriaLabel": "Cart",
-    "accountFallback": "Account",
-    "logIn": "Log in",
-    "openMenuAriaLabel": "Open menu",
-    "menuTitle": "Menu",
-    "main": {
-      "home": {"label": "Home"},
-      "tcg": {
-        "label": "TCG",
-        "children": {
-          "singles": {"label": "Singles", "description": "Buy single cards in bulk."},
-          "packs": {"label": "Packs", "description": "Test your luck with single packs."},
-          "boosters": {"label": "Booster Boxes", "description": "Buy boxes filled with packs and extras."},
-          "bySeries": {"label": "By series", "description": "Search for cards from the series you enjoy."}
-        }
-      },
-      "figures": {
-        "label": "Figures",
-        "children": {
-          "prizeFigures": {"label": "Prize Figures", "description": "Great figures for low prices."},
-          "scaleFigures": {"label": "Scale Figures", "description": "Great for decorating."},
-          "noodleStoppers": {"label": "Noodle Stoppers", "description": "Figures with a function"},
-          "bySeries": {"label": "By series", "description": "Search for figures from the series you enjoy."}
-        }
-      },
-      "plush": {
-        "label": "Plushies",
-        "children": {
-          "bySeries": {"label": "By series", "description": "Search for plushies from the series you enjoy."}
-        }
-      },
-      "keychains": {
-        "label": "Keychains",
-        "children": {
-          "acrylic": {"label": "Acrylic keychains", "description": "A wide selection of cheap keychains."},
-          "metal": {"label": "Metal keychains", "description": "Super durable keychains."},
-          "bySeries": {"label": "By series", "description": "Search for keychains from the series you enjoy."}
-        }
-      },
-      "support": {"label": "Support"},
-      "trustpilot": {"label": "Trustpilot"}
-    }
+    "promoRemoveFailed": "That promo code could not be removed. Please try again.",
+    "emptyTitle": "Your cart is empty",
+    "summary": "Summary",
+    "shippingLater": "You will see the shipping costs at checkout.",
+    "promoCode": "Promo code",
+    "preorderLine": "Pre-order, released {date}",
+    "updateError": "Your cart could not be updated. Please try again.",
+    "freeShippingRemaining": "Spend {amount} more for free shipping",
+    "freeShippingReached": "Shipping is free for this order.",
+    "freeShippingShipment": "This shipment ships for free."
   },
   "validation": {
     "required": "This field is required.",
@@ -242,14 +114,13 @@
   },
   "account": {
     "signInTitle": "Sign in",
-    "signInOptional": "Signing in is optional — you can check out as a guest without an account.",
+    "signInOptional": "An account is not required. You can also check out as a guest.",
     "signInError": "Could not start sign-in. Please try again in a moment.",
     "signInPrompt": "Sign in to see your account and past orders.",
     "accountHeading": "Your account",
     "logOut": "Log out",
     "orderHistory": "Order history",
     "noOrders": "You have no orders yet.",
-    "orderNumber": "Order #{number}",
     "orderStatus": {
       "pending": "Pending",
       "completed": "Completed",
@@ -265,22 +136,32 @@
     },
     "oauth": {
       "google": "Continue with Google"
-    }
+    },
+    "continueAsGuest": "Continue as a guest",
+    "order": "Order",
+    "status": "Status",
+    "total": "Total",
+    "questionTitle": "Question about an order?",
+    "questionText": "Include your order number, so we can help you faster.",
+    "toSupport": "Go to support"
   },
   "checkout": {
     "title": "Checkout",
     "addressError": "Something went wrong saving your address. Please try again.",
     "shippingError": "Something went wrong setting your shipping method. Please try again.",
+    "shippingLoadError": "The shipping methods could not be loaded.",
+    "retry": "Try again",
     "paymentError": "Something went wrong starting your payment. Please try again.",
+    "changedError": "Something changed in your cart or in what is in stock. Check your shipping and then continue.",
     "continueToShipping": "Continue to shipping",
     "continueToReview": "Continue to review",
     "back": "Back",
-    "pay": "Pay",
+    "pay": "Pay {total}",
     "shippingTo": "Shipping to",
     "steps": {
-      "address": {"heading": "1. Your address"},
-      "shipping": {"heading": "2. Shipping method"},
-      "review": {"heading": "Review your order"}
+      "address": "Address",
+      "shipping": "Shipping",
+      "review": "Review"
     },
     "form": {
       "firstName": "First name",
@@ -294,17 +175,35 @@
     },
     "return": {
       "completedTitle": "Thank you for your order!",
-      "orderPlaced": "Order #{number} has been placed.",
+      "orderPlaced": "Order {numbers} has been placed. | Orders {numbers} have been placed.",
       "viewOrders": "View your orders",
       "pendingTitle": "Payment pending",
-      "pendingBody": "We'll confirm your order once your payment clears.",
+      "pendingBody": "We'll confirm your order once your payment clears. You don't need to do anything, you'll receive a confirmation by email.",
       "failedTitle": "Payment failed",
-      "failedBody": "Something went wrong with your payment. Please try again.",
+      "failedBody": "Something went wrong with your payment. Your cart is still there, so you can try again.",
       "backToCart": "Back to cart",
       "idleTitle": "Nothing to confirm here",
       "pendingTimeoutBody": "This is taking longer than expected. You don't need to do anything: once your payment is processed, you'll receive a confirmation by email.",
-      "idleBody": "There is no payment in progress for this browser."
-    }
+      "idleBody": "There is no payment in progress for this browser.",
+      "refundedTitle": "Order not placed",
+      "refundedBody": "An item or promo code just became unavailable. You will get your money back automatically. Change your cart and try again."
+    },
+    "stepsLabel": "Steps",
+    "addressHeading": "Your address",
+    "shippingHeading": "Shipping method",
+    "reviewHeading": "Review your order",
+    "noShippingOptions": "No shipping method is available for this address. Contact us at {email}.",
+    "backToCart": "Back to your cart",
+    "changeAddress": "Change address",
+    "changeShipping": "Change method",
+    "paymentInfo": "You pay safely through Mollie. There you choose your own payment method, such as iDEAL or credit card.",
+    "orderHeading": "Your order",
+    "subtotal": "Subtotal",
+    "shipping": "Shipping",
+    "shippingNextStep": "next step",
+    "includedVat": "VAT included",
+    "total": "Total",
+    "free": "Free"
   },
   "support": {
     "breadcrumb": "Support",
@@ -312,7 +211,7 @@
     "backToSupport": "Back to support",
     "overview": {
       "description": "Find answers to common questions about orders, shipping, returns and products, or get in touch with the AnimeNL team.",
-      "subtitle": "Need a hand? Find answers to common questions below, or get in touch and we will help you out.",
+      "subtitle": "Need a hand? Check the frequently asked questions or get in touch.",
       "topicsHeading": "What do you need help with?",
       "faqHeading": "Frequently asked questions",
       "stillNeedHelp": "Still need help?",
@@ -322,7 +221,7 @@
     "faq": {
       "1": {
         "question": "How long does shipping take?",
-        "answer": "Shipping usually takes 2 to 3 business days from when you place your order. If your order is taking longer, contact us with your order number and we will look into it."
+        "answer": "Shipping usually takes 2 to 3 business days from when you place your order. If your order is taking longer, contact us with your order number and we will look into it. Shipping is free from {amount} per shipment."
       },
       "2": {
         "question": "Which payment methods do you accept?",
@@ -354,11 +253,15 @@
       },
       "9": {
         "question": "A product I am looking for is not in the shop.",
-        "answer": "Try the search page to look by series, collection or category. If you still cannot find it, let us know and we will see what we can do."
+        "answer": "Try the search page to look by series or category. If you still cannot find it, let us know and we will see what we can do."
       },
       "10": {
         "question": "What is a pre-order?",
         "answer": "A pre-order is an order for an item that has not been released yet. You pay now and we ship the item as soon as it comes out. The release date is shown on the product page."
+      },
+      "11": {
+        "question": "Can you ship pre-orders and other items separately?",
+        "answer": "Yes. If your items do not all become available at the same time, you choose in your cart what we ship together and what separately. If you keep everything together, we hold your items until the last one is in and you pay for shipping once. If you split the order, each shipment has its own shipping costs, and a shipment is free from {amount}. You always pay once, and each shipment gets its own order number. You cannot change this after ordering."
       }
     },
     "sent": {
@@ -402,7 +305,7 @@
         }
       },
       "returns": {
-        "title": "Returns & refunds",
+        "title": "Returns and refunds",
         "description": "Returning within 14 days, or received something damaged.",
         "intro": "You have 14 days to return an order. Returned items must be unused and in their original packaging, and you pay for the return shipping. For damaged or wrong items, please describe what is wrong.",
         "messagePlaceholder": "For example: which item(s) you want to return and why, or what is wrong with the item you received.",
@@ -439,6 +342,7 @@
     "title": "Order #{number}",
     "placedOn": "Placed on {date}",
     "timelineHeading": "Order status",
+    "canceled": "This order was cancelled.",
     "timeline": {
       "placed": "Placed",
       "paid": "Paid",
@@ -447,16 +351,275 @@
       "delivered": "Delivered"
     },
     "itemsHeading": "Items",
-    "quantity": "{count}×",
+    "quantity": "Quantity",
     "subtotal": "Subtotal",
     "shipping": "Shipping",
     "total": "Total",
     "shippingAddress": "Shipping address",
     "shippingMethod": "Shipping method",
-    "shipments": "Shipments",
-    "shippedOn": "Shipped on {date}",
-    "trackAndTrace": "Track & trace",
+    "shipments": "Shipment",
     "notFoundTitle": "Order not found",
-    "notFoundBody": "We couldn't find this order. Use the link from your confirmation email or sign in to your account."
+    "notFoundBody": "Use the link from your confirmation email or sign in to your account.",
+    "item": "Item",
+    "amount": "Amount",
+    "discount": "Discount",
+    "shippedWith": "Shipped on {date} with {method}",
+    "trackPackage": "Track your parcel ({number})",
+    "problemTitle": "Something not right?",
+    "problemText": "You have 14 days to return an item.",
+    "startReturn": "Start a return",
+    "combined": "We keep everything for you and ship it together in one parcel.",
+    "paidTogether": "You paid for this shipment together with:"
+  },
+  "nav": {
+    "label": "Main menu",
+    "home": "Home",
+    "account": "Account",
+    "logIn": "Sign in",
+    "cart": "Cart",
+    "cartCount": "{count} item | {count} items",
+    "preorders": "Pre-orders",
+    "support": "Support",
+    "languages": "Language"
+  },
+  "footer": {
+    "orders": "Orders",
+    "shipping": "Shipping",
+    "returns": "Returns",
+    "payments": "Payments",
+    "label": "Help and contact"
+  },
+  "sections": {
+    "tcg": {
+      "name": "TCG",
+      "all": "All TCG",
+      "description": "Single cards, packs and booster boxes for your deck or your collection.",
+      "tile": "Cards, packs, booster boxes"
+    },
+    "figures": {
+      "name": "Figures",
+      "all": "All figures",
+      "description": "From prize figure to scale model, for your shelf or desk.",
+      "tile": "From prize figure to scale model"
+    },
+    "plush": {
+      "name": "Plushies",
+      "all": "All plushies",
+      "description": "Soft, big and small. From pocket size up to 32 cm.",
+      "tile": "Soft, big and small"
+    },
+    "keychains": {
+      "name": "Keychains",
+      "all": "All keychains",
+      "description": "Your favourite character on your keys or bag, in acrylic or metal.",
+      "tile": "Acrylic and metal"
+    },
+    "misc": {
+      "name": "Other"
+    }
+  },
+  "categories": {
+    "singles": {
+      "name": "Singles",
+      "description": "Buy the card your deck is still missing."
+    },
+    "packs": {
+      "name": "Packs",
+      "description": "Test your luck with single packs."
+    },
+    "boosters": {
+      "name": "Booster boxes",
+      "description": "Boxes filled with packs and extras."
+    },
+    "prize-figures": {
+      "name": "Prize figures",
+      "description": "Great figures for low prices."
+    },
+    "scale-figures": {
+      "name": "Scale figures",
+      "description": "Detailed scale models, the centrepiece of your shelf."
+    },
+    "noodle-stoppers": {
+      "name": "Noodle Stoppers",
+      "description": "Figures that sit on your noodle cup while you wait."
+    },
+    "nendoroids": {
+      "name": "Nendoroids",
+      "description": "Small figures with big heads and swappable faces."
+    },
+    "action-figures": {
+      "name": "Action figures",
+      "description": "Poseable figures for every scene."
+    },
+    "chibi-figures": {
+      "name": "Chibi figures",
+      "description": "Your favourite characters, small and cute."
+    },
+    "pop-up-parade": {
+      "name": "Pop Up Parade",
+      "description": "Affordable figures by Good Smile Company."
+    },
+    "acrylic-keychains": {
+      "name": "Acrylic keychains",
+      "description": "Light, colourful and easy to carry."
+    },
+    "metal-keychains": {
+      "name": "Metal keychains",
+      "description": "Super durable keychains."
+    }
+  },
+  "catalog": {
+    "kinds": "Kinds",
+    "count": "{count} product | {count} products",
+    "priceUnavailable": "Price unavailable",
+    "regularPrice": "Regular price {price}",
+    "addToCart": "Add {title} to cart",
+    "loadMore": "Load more products",
+    "loadError": "Something went wrong while loading the products.",
+    "retry": "Try again",
+    "empty": "We have nothing like this right now. Try another availability.",
+    "emptyCategory": "No products in this category yet.",
+    "showAll": "Show everything",
+    "status": {
+      "in_stock": "In stock",
+      "count": "{count} in stock",
+      "preorder": "Pre-order, {month}",
+      "backorder": "On backorder",
+      "sold_out": "Out of stock"
+    },
+    "availability": {
+      "label": "Availability",
+      "all": "Everything",
+      "in_stock": "In stock",
+      "preorder": "Pre-order"
+    },
+    "sort": {
+      "label": "Sort by",
+      "recommended": "Recommended",
+      "newest": "Newest first",
+      "title": "Name (A-Z)",
+      "price_asc": "Price: low to high",
+      "price_desc": "Price: high to low"
+    }
+  },
+  "search": {
+    "title": "Search",
+    "description": "Search all of AnimeNL's TCG cards, figures, plushies and keychains by keyword, series or category.",
+    "placeholder": "Search by series or character",
+    "button": "Search",
+    "filters": "Filters",
+    "openFilters": "Filters and sorting",
+    "closeFilters": "Close filters",
+    "clearFilters": "Clear filters",
+    "categoryLabel": "Category",
+    "allCategories": "All categories",
+    "seriesLabel": "Series",
+    "allSeries": "All series",
+    "seriesPlaceholder": "Find a series",
+    "noSeries": "No series found",
+    "priceLabel": "Price (€)",
+    "minPriceLabel": "Minimum price",
+    "maxPriceLabel": "Maximum price",
+    "minPrice": "From",
+    "maxPrice": "To",
+    "addedLabel": "Added",
+    "addedAny": "Any time",
+    "addedDays": "Last {days} days",
+    "availabilityLabel": "Availability",
+    "inStock": "In stock only",
+    "onSale": "On sale only",
+    "noResultsTitle": "Nothing found",
+    "noResults": "No products found matching your criteria."
+  },
+  "home": {
+    "title": "Anime figures, plushies and cards",
+    "description": "Shop TCG cards, figures, plushies and keychains at AnimeNL, the Dutch webshop for anime merchandise. Fast shipping and 14-day returns.",
+    "heroTitle": "Figures, plushies and cards from your favourite series",
+    "heroText": "The Dutch webshop for anime merchandise. Whatever is in stock arrives within 2 to 3 business days.",
+    "inStock": "In stock now",
+    "allInStock": "Everything in stock",
+    "chooseSeries": "Pick your series",
+    "moreSeries": "More",
+    "categories": "Categories",
+    "preordersHeading": "Pre-orders by month",
+    "allPreorders": "All pre-orders",
+    "service": {
+      "shipping": {
+        "title": "Free shipping",
+        "text": "From {amount}, delivered in 2 to 3 business days"
+      },
+      "returns": {
+        "title": "14-day returns",
+        "text": "Unused and in the original box"
+      },
+      "payment": {
+        "title": "iDEAL and credit card",
+        "text": "Pay safely through Mollie"
+      },
+      "reviews": {
+        "title": "4.0 on Trustpilot",
+        "text": "Read what other fans think"
+      }
+    },
+    "stickers": {
+      "fern": "Figure of Fern from Frieren",
+      "rin": "Plush of Rin Kagamine",
+      "asuka": "Plush of Asuka from Evangelion",
+      "luffy": "Magnet of Luffy in Gear 5",
+      "maomao": "Figure of Maomao from The Apothecary Diaries",
+      "tanjiro": "Lucky cat of Tanjiro from Demon Slayer"
+    },
+    "freeShipping": "Free shipping from {amount}"
+  },
+  "preorders": {
+    "title": "Pre-orders",
+    "description": "Reserve now. We ship your order once the item has been released and has arrived with us.",
+    "monthsLabel": "Release month",
+    "allMonths": "All months",
+    "showMonth": "All {count} in {month}",
+    "empty": "There are no pre-orders right now. Check back soon."
+  },
+  "quantity": {
+    "label": "Quantity",
+    "decrease": "One less",
+    "increase": "One more"
+  },
+  "error": {
+    "notFoundTitle": "This page does not exist",
+    "notFoundText": "The product may be gone or the link may have expired. A search will probably help.",
+    "title": "Something went wrong",
+    "text": "Please try again in a moment. If it keeps happening, let us know at {email}.",
+    "toShop": "To the shop"
+  },
+  "shipments": {
+    "name": "Shipment {number} of {count}",
+    "single": "One shipment",
+    "shipsNow": "Delivered within 2 to 3 business days",
+    "shipsOn": "Expected from {date}",
+    "shipsLater": "Once everything is in stock",
+    "heading": "Ship together or separately?",
+    "intro": "The items in your cart do not all become available at the same time. You always pay once.",
+    "together": {
+      "title": "Everything together in one parcel",
+      "text": "We keep everything until the last item is in, expected from {date}. You pay for shipping once.",
+      "textLater": "We keep everything until the last item is in stock. You pay for shipping once."
+    },
+    "split": {
+      "title": "Everything as soon as possible",
+      "text": "{count} shipments, each with its own shipping costs. Shipping is free from {amount} per shipment."
+    },
+    "custom": {
+      "title": "Choose per item",
+      "text": "Choose which shipment each item goes with."
+    },
+    "shipsWithLabel": "Which shipment does {title} go with?",
+    "shipsWithNow": "Immediate shipment",
+    "shipsWithDate": "Shipment of {date}",
+    "shipsWithLater": "Shipment once it is in stock",
+    "inStock": "In stock",
+    "backorder": "On backorder",
+    "released": "Released {date}",
+    "error": "Your choice could not be saved. Please try again.",
+    "saved": "Your choice was saved. You will get everything in one shipment. | Your choice was saved. You will get {count} shipments."
   }
 }

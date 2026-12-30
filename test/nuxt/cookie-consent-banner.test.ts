@@ -98,11 +98,13 @@ describe('cookie consent banner', () => {
         expect(localStorage.getItem('cookie-consent')).toBe('denied')
     })
 
-    it('gives the Decline button a solid, high-contrast style so it is not invisible', async () => {
+    it('makes declining look as easy as accepting', async () => {
         wrapper = await mountBanner()
 
-        const declineButton = wrapper.findAllComponents({name: 'UButton'}).find((b) => b.text() === 'Weigeren')
-
-        expect(declineButton!.props('variant')).toBe('solid')
+        const [first, second] = wrapper.findAllComponents({name: 'UButton'})
+        expect([first!.props('variant'), first!.props('color')]).toEqual([
+            second!.props('variant'),
+            second!.props('color')
+        ])
     })
 })

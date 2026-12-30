@@ -16,15 +16,7 @@
         "vue-router": "^5.4.0",
       },
       "devDependencies": {
-        "@iconify-json/at-icons": "^1.2.4",
-        "@iconify-json/flat-color-icons": "^1.2.3",
-        "@iconify-json/game-icons": "^1.2.4",
         "@iconify-json/lucide": "^1.2.148",
-        "@iconify-json/material-symbols": "^1.2.97",
-        "@iconify-json/material-symbols-light": "^1.2.98",
-        "@iconify-json/mdi": "^1.2.3",
-        "@iconify-json/pinhead": "^1.2.36",
-        "@iconify-json/simple-icons": "^1.2.101",
         "@medusajs/types": "2.21.2",
         "@nuxt/eslint": "^1.17.0",
         "@nuxt/test-utils": "^4.3.4",
@@ -230,23 +222,7 @@
 
     "@humanwhocodes/retry": ["@humanwhocodes/retry@0.4.3", "", {}, "sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ=="],
 
-    "@iconify-json/at-icons": ["@iconify-json/at-icons@1.2.4", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-XjA1WZa+XmZBMM1aqNL/orUyKh6+5mNmKUFGkBSBUIq92okxtyJyZyFNT+t0kNwKvI8Z1OO9pghCZpaeqdcjWw=="],
-
-    "@iconify-json/flat-color-icons": ["@iconify-json/flat-color-icons@1.2.3", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-KcmJ7CY0TKFv5GuBjiS4/v++jEcNXna1jfY+yq014tnw/MN/jMI2oYpoMHGuIpYtUqDu7eove+WySnOYO8nS3w=="],
-
-    "@iconify-json/game-icons": ["@iconify-json/game-icons@1.2.4", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-/HDDZxowXgDJcOEwPspUCq5RuDdl25OyZKdtxqqiPJQNTrWIym7r4StLzIVs77DyNzOWWhH5wDqwYR3WHeDfkg=="],
-
     "@iconify-json/lucide": ["@iconify-json/lucide@1.2.148", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-m+39WCfRJYC2JgzOsmDuzfZCJqNZg45sm4lYDAnxMvj3F4mN9N1olCc53jMhsn0ZIZBoNV2iyrq5JIxv/GZzow=="],
-
-    "@iconify-json/material-symbols": ["@iconify-json/material-symbols@1.2.97", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-MbE4QHrH4Z4eoerBFrzFSPqHw2NwVGwwOwGZdJym5l5N5loqEUThimlQpK9VJA6mvgWvj5jl43b8bZnqzOxNRQ=="],
-
-    "@iconify-json/material-symbols-light": ["@iconify-json/material-symbols-light@1.2.98", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-Y8kovab5QOrAt35pvchYKhB/ZgeLHB7hsReC5KR7D7QoF0Cvuhy93SKZGHcC1TEOgoUJSkpfEtzFH/o6ZOOaxA=="],
-
-    "@iconify-json/mdi": ["@iconify-json/mdi@1.2.3", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-O3cLwbDOK7NNDf2ihaQOH5F9JglnulNDFV7WprU2dSoZu3h3cWH//h74uQAB87brHmvFVxIOkuBX2sZSzYhScg=="],
-
-    "@iconify-json/pinhead": ["@iconify-json/pinhead@1.2.36", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-UzbwiUlwKxzpB1Aj5vxBCBlP9JI9KHpByW2d1rLpf4USXf05Yuk0M9/q+tDTyW7KY/b9ZHuRYrs29hCQR9JO9A=="],
-
-    "@iconify-json/simple-icons": ["@iconify-json/simple-icons@1.2.101", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-MXJkMZDancJ/9I+Bgdthi9kXvn3AwWStxoTHwEPwAFQ9kMLBASO1BSstg52fNtjXeizm1Wi91R+QnWxNGkWHPQ=="],
 
     "@iconify/collections": ["@iconify/collections@1.0.757", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-be3RaKrwqT0q7owROTmkVPnS4CTcUQTI7B046F201CbpqVwK0QVF80cUkS+XogirAhaFX/r0y9z1uxWKExwK6w=="],
 

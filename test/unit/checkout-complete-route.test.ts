@@ -24,6 +24,10 @@ afterEach(() => {
     consoleError.mockClear()
 })
 
+/** Only the cart cookie is set, unless a test says otherwise. */
+const withCart = () =>
+    getCookie.mockImplementation((_event: unknown, name: string) => (name === 'cart_id' ? 'cart_1' : undefined))
+
 /** The error Medusa returns while the Mollie plugin's authorizePayment rejects an unpaid payment. */
 function mollieError(status: string) {
     return Object.assign(new Error('400 Bad Request'), {
@@ -45,67 +49,42 @@ describe('POST /api/checkout/complete', () => {
         expect(medusaFetch).not.toHaveBeenCalled()
     })
 
-    it('returns the order and clears the cart cookie on success', async () => {
-        getCookie.mockImplementation((_event: unknown, name: string) => (name === 'cart_id' ? 'cart_1' : undefined))
-        medusaFetch.mockResolvedValue({type: 'order', order: {id: 'order_1', display_id: 42}})
+    it('returns an order for every shipment and clears the cart cookie', async () => {
+        withCart()
+        const orders = [
+            {id: 'order_1', display_id: 42},
+            {id: 'order_2', display_id: 43}
+        ]
+        medusaFetch.mockResolvedValue({orders})
 
         await expect(callRoute()).resolves.toEqual({
             status: 'completed',
-            order: {id: 'order_1', display_id: 42},
-            token: signOrderId('order_1', 'test-secret')
+            orders: orders.map((order) => ({...order, token: signOrderId(order.id, 'test-secret')}))
         })
-        expect(medusaFetch).toHaveBeenCalledWith(expect.anything(), 'carts/cart_1/complete', {method: 'POST'})
+        expect(medusaFetch).toHaveBeenCalledWith(expect.anything(), 'carts/cart_1/complete-shipments', {method: 'POST'})
         expect(deleteCookie).toHaveBeenCalledWith(expect.anything(), 'cart_id', {path: '/'})
-    })
-
-    it('returns a pending status without clearing the cookie when payment needs more action', async () => {
-        getCookie.mockImplementation((_event: unknown, name: string) => (name === 'cart_id' ? 'cart_1' : undefined))
-        medusaFetch.mockResolvedValue({
-            type: 'cart',
-            cart: {id: 'cart_1'},
-            error: {type: 'PAYMENT_REQUIRES_MORE_ERROR', message: 'requires more', name: 'PaymentError'}
-        })
-
-        await expect(callRoute()).resolves.toEqual({status: 'pending', cart: {id: 'cart_1'}})
-        expect(deleteCookie).not.toHaveBeenCalled()
-    })
-
-    it('returns a failed status when the payment was declined', async () => {
-        getCookie.mockImplementation((_event: unknown, name: string) => (name === 'cart_id' ? 'cart_1' : undefined))
-        medusaFetch.mockResolvedValue({
-            type: 'cart',
-            cart: {id: 'cart_1'},
-            error: {type: 'PAYMENT_AUTHORIZATION_ERROR', message: 'declined', name: 'PaymentError'}
-        })
-
-        await expect(callRoute()).resolves.toEqual({status: 'failed', cart: {id: 'cart_1'}})
-        expect(deleteCookie).not.toHaveBeenCalled()
-    })
-
-    it('forwards the medusa_session token for a signed-in customer', async () => {
-        getCookie.mockImplementation((_event: unknown, name: string) =>
-            name === 'cart_id' ? 'cart_1' : name === 'medusa_session' ? 'jwt-token' : undefined
-        )
-        medusaFetch.mockResolvedValue({type: 'order', order: {id: 'order_1'}})
-
-        await callRoute()
-
-        expect(medusaFetch).toHaveBeenCalledWith(expect.anything(), 'carts/cart_1/complete', {
-            method: 'POST',
-            token: 'jwt-token'
-        })
     })
 
     it('omits the order link token when no secret is configured', async () => {
         vi.stubGlobal('useRuntimeConfig', () => ({}))
-        getCookie.mockImplementation((_event: unknown, name: string) => (name === 'cart_id' ? 'cart_1' : undefined))
-        medusaFetch.mockResolvedValue({type: 'order', order: {id: 'order_1'}})
+        withCart()
+        medusaFetch.mockResolvedValue({orders: [{id: 'order_1', display_id: 42}]})
 
-        await expect(callRoute()).resolves.toEqual({status: 'completed', order: {id: 'order_1'}})
+        await expect(callRoute()).resolves.toEqual({status: 'completed', orders: [{id: 'order_1', display_id: 42}]})
+    })
+
+    it('says the customer gets their money back when an item sold out while they were paying', async () => {
+        withCart()
+        medusaFetch.mockRejectedValue(
+            Object.assign(new Error(), {statusCode: 400, data: {type: 'not_allowed', message: 'Not enough stock'}})
+        )
+
+        await expect(callRoute()).resolves.toEqual({status: 'refunded'})
+        expect(deleteCookie).not.toHaveBeenCalled()
     })
 
     it.each(['open', 'pending'])('reports pending while Mollie says the payment is %s', async (mollieStatus) => {
-        getCookie.mockImplementation((_event: unknown, name: string) => (name === 'cart_id' ? 'cart_1' : undefined))
+        withCart()
         medusaFetch.mockRejectedValue(mollieError(mollieStatus))
 
         await expect(callRoute()).resolves.toEqual({status: 'pending'})
@@ -115,7 +94,7 @@ describe('POST /api/checkout/complete', () => {
     it.each(['failed', 'canceled', 'expired'])(
         'reports failed when Mollie says the payment is %s',
         async (mollieStatus) => {
-            getCookie.mockImplementation((_event: unknown, name: string) => (name === 'cart_id' ? 'cart_1' : undefined))
+            withCart()
             medusaFetch.mockRejectedValue(mollieError(mollieStatus))
 
             await expect(callRoute()).resolves.toEqual({status: 'failed'})
@@ -124,7 +103,7 @@ describe('POST /api/checkout/complete', () => {
     )
 
     it('reports pending for a Medusa error it cannot interpret instead of telling the customer they failed', async () => {
-        getCookie.mockImplementation((_event: unknown, name: string) => (name === 'cart_id' ? 'cart_1' : undefined))
+        withCart()
         medusaFetch.mockRejectedValue(Object.assign(new Error('boom'), {statusCode: 500, data: {message: 'oops'}}))
 
         await expect(callRoute()).resolves.toEqual({status: 'pending'})
@@ -132,7 +111,7 @@ describe('POST /api/checkout/complete', () => {
     })
 
     it('fails with 502 when Medusa cannot be reached at all', async () => {
-        getCookie.mockImplementation((_event: unknown, name: string) => (name === 'cart_id' ? 'cart_1' : undefined))
+        withCart()
         medusaFetch.mockRejectedValue(new Error('medusa unreachable'))
 
         await expect(callRoute()).rejects.toMatchObject({statusCode: 502, statusMessage: 'Could not complete order'})

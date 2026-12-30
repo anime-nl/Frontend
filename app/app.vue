@@ -2,7 +2,7 @@
 const {
   public: {gaEnabled}
 } = useRuntimeConfig()
-const {t} = useI18n()
+const route = useRoute()
 
 const i18nHead = useLocaleHead()
 useHead(() => ({
@@ -14,14 +14,13 @@ useHead(() => ({
 
 <template>
   <UApp>
-    <Navbar />
-
-    <UBanner class="z-0" close icon="i-lucide-info" :title="t('common.underConstruction')" />
-
+    <div class="flex min-h-dvh flex-col">
+      <SiteHeader :search="route.meta.headerSearch !== false" />
+      <main id="content" tabindex="-1" class="flex-1 outline-none">
+        <NuxtPage />
+      </main>
+      <SiteFooter />
+    </div>
     <CookieConsentBanner :ga-enabled="gaEnabled" />
-
-    <UMain>
-      <NuxtPage />
-    </UMain>
   </UApp>
 </template>

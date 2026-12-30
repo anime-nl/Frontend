@@ -19,7 +19,7 @@ describe('support overview page', () => {
         const expectedTitles: Record<string, string> = {
             orders: 'Bestellingen',
             shipping: 'Verzending',
-            returns: 'Retourneren & terugbetalen',
+            returns: 'Retourneren en terugbetalen',
             payments: 'Betalingen'
         }
 

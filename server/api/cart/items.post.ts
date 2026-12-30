@@ -1,6 +1,7 @@
 import type {H3Event} from 'h3'
-import type {StoreCart, StoreRegion} from '@medusajs/types'
+import type {StoreCart} from '@medusajs/types'
 import {CART_COOKIE_OPTIONS, CART_FIELDS, CART_ID_COOKIE} from '../../utils/cart'
+import {fetchShopRegionId} from '../../utils/region'
 
 interface AddItemBody {
     variant_id?: string
@@ -14,10 +15,9 @@ interface AddItemBody {
  */
 async function createCart(event: H3Event): Promise<string> {
     const config = useRuntimeConfig(event)
-    const {regions} = await medusaFetch<{regions: StoreRegion[]}>(event, 'regions')
     const {cart} = await medusaFetch<{cart: StoreCart}>(event, 'carts', {
         method: 'POST',
-        body: {region_id: regions[0]?.id, sales_channel_id: config.medusaSalesChannelId || undefined}
+        body: {region_id: await fetchShopRegionId(event), sales_channel_id: config.medusaSalesChannelId || undefined}
     })
 
     setCookie(event, CART_ID_COOKIE, cart.id, CART_COOKIE_OPTIONS)

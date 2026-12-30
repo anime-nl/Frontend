@@ -1,47 +1,82 @@
-import {afterEach, describe, expect, it, vi} from 'vitest'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {mountSuspended, registerEndpoint} from '@nuxt/test-utils/runtime'
+import type {VueWrapper} from '@vue/test-utils'
+import {createError} from 'h3'
 import IndexPage from '~/pages/index.vue'
+import {catalogProduct} from '../fixtures/catalogProduct'
 
-registerEndpoint('/api/regions', () => ({regions: [{id: 'reg_nl'}]}))
-registerEndpoint('/api/products', () => ({
-    products: [{id: 'prod_1', title: 'Zhongli Keychain', thumbnail: 'https://example.com/zhongli.jpg'}],
-    count: 1
-}))
+let medusaIsDown = false
+/**
+ * @param answer What Medusa answers when it works
+ * @returns The answer, or an error while Medusa is down
+ */
+const unlessDown =
+    <T>(answer: T) =>
+    () => {
+        if (medusaIsDown) throw createError({statusCode: 502})
+        return answer
+    }
 
-let wrapper: Awaited<ReturnType<typeof mountSuspended>> | undefined
+registerEndpoint(
+    '/api/catalog/products',
+    unlessDown({products: [catalogProduct()], count: 1, limit: 8, offset: 0, hidden_mature: 0})
+)
+registerEndpoint(
+    '/api/catalog/preorders',
+    unlessDown({
+        months: [{month: '2027-07', count: 1, products: [catalogProduct({id: 'prod_2', title: 'July Figure'})]}],
+        hidden_mature: 0
+    })
+)
+registerEndpoint('/api/catalog/series', unlessDown({series: [{name: 'Hatsune Miku', count: 28}]}))
 
-afterEach(() => {
-    wrapper?.unmount()
+let wrapper: VueWrapper | undefined
+
+beforeEach(() => {
+    clearNuxtData()
+    medusaIsDown = false
 })
+
+afterEach(() => wrapper?.unmount())
 
 describe('home page', () => {
     it('sets a page title and meta description for search engines', async () => {
-        wrapper = await mountSuspended(IndexPage, {attachTo: document.body})
+        wrapper = await mountSuspended(IndexPage, {route: '/'})
 
-        await vi.waitFor(() => expect(document.title).toBe('Home | AnimeNL'))
-        expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('AnimeNL')
+        await vi.waitFor(() => expect(document.title).toBe('Anime figuren, knuffels en kaarten | AnimeNL'))
+        expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBeTruthy()
     })
 
-    it('shows the new products in the showcase carousel', async () => {
-        wrapper = await mountSuspended(IndexPage, {attachTo: document.body})
+    it('shows what is in stock and the pre-orders per month', async () => {
+        wrapper = await mountSuspended(IndexPage, {route: '/'})
 
-        expect(wrapper.text()).toContain('Nieuwe producten')
-        expect(wrapper.findAll('img').at(0)?.attributes('src')).toBe('https://example.com/zhongli.jpg')
+        expect(wrapper.find('#in-stock').text()).toContain('Pocket Plush Asuka')
+        expect(wrapper.text()).toContain('juli 2027')
+        expect(wrapper.text()).toContain('July Figure')
     })
 
-    it('shows the random product discovery grid', async () => {
-        wrapper = await mountSuspended(IndexPage, {attachTo: document.body})
+    it('links to every section, to series and to all pre-orders', async () => {
+        wrapper = await mountSuspended(IndexPage, {route: '/'})
 
-        expect(wrapper.text()).toContain('Ontdekken')
-        expect(wrapper.text()).toContain('Zhongli Keychain')
+        const links = wrapper.findAll('a').map((link) => link.attributes('href'))
+        for (const path of ['tcg', 'figures', 'plush', 'keychains']) expect(links).toContain(`/products/${path}`)
+        expect(links).toContain('/search?tag=Hatsune+Miku')
+        expect(links).toContain('/preorders')
     })
 
-    it('shows a search bar between the showcase carousel and the discovery grid', async () => {
-        wrapper = await mountSuspended(IndexPage, {attachTo: document.body})
+    it('mentions free shipping at the top and in the service bar', async () => {
+        wrapper = await mountSuspended(IndexPage, {route: '/'})
+        const textOf = (selector: string) => wrapper!.find(selector).text().replaceAll('\u00A0', ' ')
 
-        const order = [...wrapper.element.querySelectorAll('h1, input')].map((element) =>
-            element.tagName === 'INPUT' ? 'input' : element.textContent
-        )
-        expect(order).toEqual(['Nieuwe producten', 'input', 'Ontdekken'])
+        expect(textOf('.bg-azure')).toContain('Gratis verzending vanaf € 100')
+        expect(textOf('.bg-sun ul')).toContain('Gratis verzending')
+    })
+
+    it('still shows the shop when the products cannot be loaded', async () => {
+        medusaIsDown = true
+        wrapper = await mountSuspended(IndexPage, {route: '/'})
+
+        expect(wrapper.find('h1').exists()).toBe(true)
+        expect(wrapper.find('#in-stock').exists()).toBe(false)
     })
 })

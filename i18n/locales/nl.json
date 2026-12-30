@@ -1,31 +1,29 @@
 {
   "common": {
-    "appName": "AnimeNL",
-    "underConstruction": "Deze website is nog in ontwikkeling! Als je problemen ondervindt met de site, neem dan contact met ons op via de supportpagina.",
-    "greeting": "Hallo {name}",
     "countries": {
       "NL": "Nederland",
       "BE": "België"
-    }
+    },
+    "breadcrumbs": "Kruimelpad",
+    "homeAriaLabel": "AnimeNL, naar de homepage",
+    "skipToContent": "Naar de inhoud"
   },
   "cookieConsent": {
     "title": "Wij gebruiken cookies om te begrijpen hoe bezoekers deze site gebruiken.",
     "accept": "Accepteren",
-    "decline": "Weigeren"
+    "decline": "Weigeren",
+    "label": "Cookies"
   },
   "product": {
-    "addToCart": "In winkelwagen",
+    "addToCart": "In mandje",
     "backorderNow": "Nu nabestellen",
     "preorderNow": "Pre-order nu",
-    "preorderAlertTitle": "Beschikbaar als pre-order",
-    "preorderAlertDescription": "Dit artikel verschijnt op {date}. Je bestelling wordt verzonden zodra het artikel is uitgebracht en bij ons binnen is.",
     "backorderAlertTitle": "Beschikbaar op nabestelling",
     "backorderAlertDescription": "Dit artikel is momenteel niet op voorraad. Je bestelling wordt verzonden zodra het weer op voorraad is.",
     "descriptionHeading": "Beschrijving",
     "detailsHeading": "Details",
-    "categoriesLabel": "Categorieën:",
-    "addedToCartTitle": "Toegevoegd aan winkelwagen",
-    "addToCartErrorTitle": "Kon niet toevoegen aan winkelwagen",
+    "addedToCartTitle": "Toegevoegd aan je mandje",
+    "addToCartErrorTitle": "Kon niet toevoegen aan je mandje",
     "addToCartErrorDescription": "Probeer het zo opnieuw.",
     "stock": {
       "unavailable": "Niet beschikbaar",
@@ -41,198 +39,69 @@
       "material": "Materiaal",
       "origin": "Herkomst",
       "weight": "Gewicht",
-      "dimensions": "Afmetingen"
-    }
-  },
-  "products": {
-    "emptyCategory": "Nog geen producten in deze categorie.",
-    "priceUnavailable": "Prijs niet beschikbaar",
-    "loading": "Laden...",
-    "loadError": "Er ging iets mis bij het laden van de producten",
-    "badges": {
-      "tcg": "TCG",
-      "figures": "Figuren",
-      "plushies": "Knuffels",
-      "keychains": "Sleutelhangers"
+      "dimensions": "Afmetingen",
+      "category": "Categorie"
     },
-    "categories": {
-      "tcg": {
-        "seoTitle": "TCG",
-        "heading": "Trading Card Game (TCG) Collectie",
-        "description": "Bekijk onze volledige catalogus met Trading Card Game-producten."
-      },
-      "singles": {
-        "seoTitle": "TCG Losse kaarten",
-        "heading": "Losse kaarten",
-        "description": "Koop losse kaarten in bulk."
-      },
-      "packs": {
-        "seoTitle": "TCG Pakjes",
-        "heading": "Pakjes",
-        "description": "Waag je geluk met losse pakjes."
-      },
-      "boosters": {
-        "seoTitle": "TCG Boosterboxen",
-        "heading": "Boosterboxen",
-        "description": "Koop dozen vol pakjes en extra's."
-      },
-      "figures": {
-        "seoTitle": "Figuren",
-        "heading": "Figuren Collectie",
-        "description": "Bekijk onze volledige catalogus met figuren."
-      },
-      "prizeFigures": {
-        "seoTitle": "Prijsfiguren",
-        "heading": "Prijsfiguren",
-        "description": "Mooie figuren voor lage prijzen."
-      },
-      "scaleFigures": {
-        "seoTitle": "Schaalfiguren",
-        "heading": "Schaalfiguren",
-        "description": "Geweldig om mee te decoreren."
-      },
-      "noodleStoppers": {
-        "seoTitle": "Noodle Stoppers",
-        "heading": "Noodle Stoppers",
-        "description": "Figuren met een functie"
-      },
-      "plush": {
-        "seoTitle": "Knuffels",
-        "heading": "Knuffels Collectie",
-        "description": "Bekijk onze volledige catalogus met knuffels."
-      },
-      "keychains": {
-        "seoTitle": "Sleutelhangers",
-        "heading": "Sleutelhangers Collectie",
-        "description": "Bekijk onze volledige catalogus met sleutelhangers."
-      },
-      "acrylic": {
-        "seoTitle": "Acrylen sleutelhangers",
-        "heading": "Acryl sleutelhangers",
-        "description": "Een brede selectie goedkope sleutelhangers."
-      },
-      "metal": {
-        "seoTitle": "Metalen sleutelhangers",
-        "heading": "Metalen sleutelhangers",
-        "description": "Supersterke sleutelhangers."
-      }
-    }
+    "releasedOn": "Verschijnt op {date}",
+    "preorderInfo": "Je bestelling wordt verzonden zodra het artikel is uitgebracht en bij ons binnen is.",
+    "toCart": "Naar je mandje",
+    "photos": "Foto's",
+    "showPhoto": "Foto {number} tonen",
+    "noPhoto": "Geen foto",
+    "returnsNote": "14 dagen retour, ongebruikt en in de originele doos",
+    "shippingNote": "Binnen 2 tot 3 werkdagen in huis",
+    "paymentNote": "Veilig betalen via Mollie, met iDEAL of creditcard",
+    "moreOfSeries": "Meer van {series}",
+    "allOfSeries": "Alles van {series}",
+    "moreLikeThis": "Misschien ook iets voor jou",
+    "safety": {
+      "heading": "Veiligheid",
+      "age": "Vanaf {age} jaar.",
+      "noToy": "Dit is geen speelgoed, maar een verzamelobject.",
+      "smallParts": "Waarschuwing: bevat kleine onderdelen, verstikkingsgevaar.",
+      "under36Months": "Waarschuwing: niet geschikt voor kinderen jonger dan 36 maanden.",
+      "manufacturer": "Fabrikant: {company}",
+      "distributor": "Distributeur: {company}"
+    },
+    "freeShippingNote": "Gratis verzending vanaf {amount} per zending",
+    "preorderShippingNote": "Bestel je nog iets anders? In je mandje kies je of we alles samen of los verzenden"
   },
   "mature": {
     "label": "Volwassen figuren",
-    "question": "Er zijn volwassen figuren verborgen. Wil je ze ook zien?",
+    "question": "Ze zijn bedoeld voor volwassenen, bijvoorbeeld door weinig kleding of een gewaagde pose. Wil je ze wel zien? We onthouden je keuze. Aanpassen kan altijd op de zoekpagina.",
     "show": "Tonen",
     "keepHidden": "Verborgen houden",
     "switchLabel": "Volwassen figuren tonen",
     "hiddenTitle": "Verborgen figuur",
     "productHeading": "Dit is een volwassen figuur",
     "productQuestion": "Volwassen figuren zijn verborgen. Wil je ze zien?",
-    "back": "Terug naar de shop"
-  },
-  "search": {
-    "placeholder": "Zoek naar TCG-kaarten, figuren, pluchen en meer...",
-    "button": "Zoeken",
-    "pageTitle": "Zoeken",
-    "pageDescription": "Doorzoek de volledige AnimeNL-catalogus met TCG-kaarten, figuren, pluchen en sleutelhangers op zoekwoord, serie of categorie.",
-    "heading": "Zoeken",
-    "inputPlaceholder": "Producten zoeken...",
-    "collectionLabel": "Collectie",
-    "allCollections": "Alle collecties",
-    "categoryLabel": "Categorie",
-    "allCategories": "Alle categorieën",
-    "noResults": "Geen producten gevonden die aan je criteria voldoen.",
-    "clearFilters": "Filters wissen",
-    "loadingMore": "Meer producten laden...",
-    "endOfCatalog": "Je hebt het einde van de catalogus bereikt.",
-    "minPriceLabel": "Prijs vanaf",
-    "maxPriceLabel": "Prijs tot",
-    "priceLabel": "Prijs (€)",
-    "addedLabel": "Toegevoegd",
-    "addedAny": "Op elk moment",
-    "added7": "Afgelopen 7 dagen",
-    "added30": "Afgelopen 30 dagen",
-    "added90": "Afgelopen 90 dagen",
-    "availabilityLabel": "Beschikbaarheid",
-    "inStock": "Alleen op voorraad",
-    "onSale": "Alleen in de aanbieding",
-    "sortLabel": "Sorteren",
-    "sortDefault": "Aanbevolen",
-    "sortNewest": "Nieuwste eerst",
-    "sortTitle": "Naam (A-Z)",
-    "sortPriceAsc": "Prijs: laag naar hoog",
-    "sortPriceDesc": "Prijs: hoog naar laag"
-  },
-  "home": {
-    "title": "Home",
-    "description": "Koop TCG-kaarten, figuren, pluchen en sleutelhangers bij AnimeNL, de Nederlandse webshop voor anime merchandise. Snelle verzending en eenvoudig 14 dagen retourneren.",
-    "newProducts": "Nieuwe producten",
-    "discover": "Ontdekken",
-    "loadingMore": "Meer producten laden..."
+    "back": "Terug naar de shop",
+    "heading": "Sommige figuren laten we niet meteen zien"
   },
   "cart": {
-    "title": "Je winkelwagen",
-    "removeItemAriaLabel": "Artikel verwijderen",
+    "title": "Je mandje",
+    "removeItemAriaLabel": "{title} verwijderen",
     "checkoutButton": "Afrekenen",
-    "emptyMessage": "Je winkelwagen is leeg.",
+    "emptyMessage": "Er past vast nog een figuur op je plank.",
     "continueShopping": "Verder winkelen",
     "priceExclVat": "Prijs excl. btw",
     "vat": "Btw",
     "discount": "Korting",
     "subtotal": "Subtotaal",
     "total": "Totaal",
-    "promoCodePlaceholder": "Promocode",
     "apply": "Toepassen",
     "removePromoAriaLabel": "{code} verwijderen",
     "promoInvalid": "Deze promocode is niet geldig.",
-    "promoRemoveFailed": "Deze promocode kon niet worden verwijderd. Probeer het opnieuw."
-  },
-  "nav": {
-    "home": "Home",
-    "cartAriaLabel": "Winkelwagen",
-    "accountFallback": "Account",
-    "logIn": "Inloggen",
-    "openMenuAriaLabel": "Menu openen",
-    "menuTitle": "Menu",
-    "main": {
-      "home": {"label": "Home"},
-      "tcg": {
-        "label": "TCG",
-        "children": {
-          "singles": {"label": "Losse kaarten", "description": "Koop losse kaarten in bulk."},
-          "packs": {"label": "Pakjes", "description": "Waag je geluk met losse pakjes."},
-          "boosters": {"label": "Boosterboxen", "description": "Koop dozen vol pakjes en extra's."},
-          "bySeries": {"label": "Op serie", "description": "Zoek naar kaarten van de serie die je leuk vindt."}
-        }
-      },
-      "figures": {
-        "label": "Figuren",
-        "children": {
-          "prizeFigures": {"label": "Prijsfiguren", "description": "Mooie figuren voor lage prijzen."},
-          "scaleFigures": {"label": "Schaalfiguren", "description": "Geweldig om mee te decoreren."},
-          "noodleStoppers": {"label": "Noodle Stoppers", "description": "Figuren met een functie"},
-          "bySeries": {"label": "Op serie", "description": "Zoek naar figuren van de serie die je leuk vindt."}
-        }
-      },
-      "plush": {
-        "label": "Knuffels",
-        "children": {
-          "bySeries": {"label": "Op serie", "description": "Zoek naar pluchen van de serie die je leuk vindt."}
-        }
-      },
-      "keychains": {
-        "label": "Sleutelhangers",
-        "children": {
-          "acrylic": {"label": "Acryl sleutelhangers", "description": "Een brede selectie goedkope sleutelhangers."},
-          "metal": {"label": "Metalen sleutelhangers", "description": "Supersterke sleutelhangers."},
-          "bySeries": {
-            "label": "Op serie",
-            "description": "Zoek naar sleutelhangers van de serie die je leuk vindt."
-          }
-        }
-      },
-      "support": {"label": "Support"},
-      "trustpilot": {"label": "Trustpilot"}
-    }
+    "promoRemoveFailed": "Deze promocode kon niet worden verwijderd. Probeer het opnieuw.",
+    "emptyTitle": "Je mandje is leeg",
+    "summary": "Overzicht",
+    "shippingLater": "Verzendkosten zie je bij het afrekenen.",
+    "promoCode": "Promocode",
+    "preorderLine": "Pre-order, verschijnt {date}",
+    "updateError": "Je mandje kon niet worden aangepast. Probeer het opnieuw.",
+    "freeShippingRemaining": "Besteed nog {amount} voor gratis verzending",
+    "freeShippingReached": "We verzenden je bestelling gratis.",
+    "freeShippingShipment": "Deze zending verzenden we gratis."
   },
   "validation": {
     "required": "Dit veld is verplicht.",
@@ -245,14 +114,13 @@
   },
   "account": {
     "signInTitle": "Inloggen",
-    "signInOptional": "Inloggen is optioneel — je kunt ook als gast afrekenen zonder account.",
+    "signInOptional": "Een account is niet verplicht. Je kunt ook als gast afrekenen.",
     "signInError": "Kon niet inloggen. Probeer het zo opnieuw.",
     "signInPrompt": "Log in om je account en eerdere bestellingen te zien.",
     "accountHeading": "Je account",
     "logOut": "Uitloggen",
     "orderHistory": "Bestelgeschiedenis",
     "noOrders": "Je hebt nog geen bestellingen.",
-    "orderNumber": "Bestelling #{number}",
     "orderStatus": {
       "pending": "In behandeling",
       "completed": "Afgerond",
@@ -268,22 +136,32 @@
     },
     "oauth": {
       "google": "Doorgaan met Google"
-    }
+    },
+    "continueAsGuest": "Verder als gast",
+    "order": "Bestelling",
+    "status": "Status",
+    "total": "Totaal",
+    "questionTitle": "Vraag over een bestelling?",
+    "questionText": "Geef je bestelnummer door, dan kunnen we je sneller helpen.",
+    "toSupport": "Naar support"
   },
   "checkout": {
     "title": "Afrekenen",
     "addressError": "Er ging iets mis bij het opslaan van je adres. Probeer het opnieuw.",
     "shippingError": "Er ging iets mis bij het instellen van je verzendmethode. Probeer het opnieuw.",
+    "shippingLoadError": "De verzendmethodes konden niet worden geladen.",
+    "retry": "Opnieuw proberen",
     "paymentError": "Er ging iets mis bij het starten van je betaling. Probeer het opnieuw.",
+    "changedError": "Er is iets veranderd in je mandje of in wat op voorraad is. Controleer je verzending en ga daarna verder.",
     "continueToShipping": "Door naar verzending",
     "continueToReview": "Door naar controleren",
     "back": "Terug",
-    "pay": "Betalen",
+    "pay": "Betalen, {total}",
     "shippingTo": "Verzenden naar",
     "steps": {
-      "address": {"heading": "1. Je adres"},
-      "shipping": {"heading": "2. Verzendmethode"},
-      "review": {"heading": "Controleer je bestelling"}
+      "address": "Adres",
+      "shipping": "Verzending",
+      "review": "Controleren"
     },
     "form": {
       "firstName": "Voornaam",
@@ -297,17 +175,35 @@
     },
     "return": {
       "completedTitle": "Bedankt voor je bestelling!",
-      "orderPlaced": "Bestelling #{number} is geplaatst.",
+      "orderPlaced": "Bestelling {numbers} is geplaatst. | Bestellingen {numbers} zijn geplaatst.",
       "viewOrders": "Bekijk je bestellingen",
       "pendingTitle": "Betaling in behandeling",
-      "pendingBody": "We bevestigen je bestelling zodra je betaling is verwerkt.",
+      "pendingBody": "We bevestigen je bestelling zodra je betaling is verwerkt. Je hoeft niets te doen, je krijgt een bevestiging per e-mail.",
       "failedTitle": "Betaling mislukt",
-      "failedBody": "Er ging iets mis met je betaling. Probeer het opnieuw.",
-      "backToCart": "Terug naar winkelwagen",
+      "failedBody": "Er ging iets mis met je betaling. Je mandje staat nog klaar, dus je kunt het opnieuw proberen.",
+      "backToCart": "Terug naar je mandje",
       "idleTitle": "Niets te bevestigen",
       "pendingTimeoutBody": "Het duurt langer dan verwacht. Je hoeft niets te doen: zodra je betaling is verwerkt, ontvang je een bevestiging per e-mail.",
-      "idleBody": "Er is geen lopende betaling voor deze browser."
-    }
+      "idleBody": "Er is geen lopende betaling voor deze browser.",
+      "refundedTitle": "Bestelling niet gelukt",
+      "refundedBody": "Een artikel of promocode was net niet meer beschikbaar. Je krijgt je geld automatisch terug. Pas je mandje aan en probeer het opnieuw."
+    },
+    "stepsLabel": "Stappen",
+    "addressHeading": "Je adres",
+    "shippingHeading": "Verzendmethode",
+    "reviewHeading": "Controleer je bestelling",
+    "noShippingOptions": "Voor dit adres is geen verzendmethode beschikbaar. Neem contact met ons op via {email}.",
+    "backToCart": "Terug naar je mandje",
+    "changeAddress": "Adres wijzigen",
+    "changeShipping": "Methode wijzigen",
+    "paymentInfo": "Je betaalt veilig via Mollie. Daar kies je zelf je betaalmethode, zoals iDEAL of creditcard.",
+    "orderHeading": "Je bestelling",
+    "subtotal": "Subtotaal",
+    "shipping": "Verzending",
+    "shippingNextStep": "volgende stap",
+    "includedVat": "Waarvan btw",
+    "total": "Totaal",
+    "free": "Gratis"
   },
   "support": {
     "breadcrumb": "Support",
@@ -315,7 +211,7 @@
     "backToSupport": "Terug naar support",
     "overview": {
       "description": "Vind antwoorden op veelgestelde vragen over bestellingen, verzending, retourneren en producten, of neem contact op met het AnimeNL-team.",
-      "subtitle": "Hulp nodig? Bekijk de antwoorden op veelgestelde vragen hieronder, of neem contact met ons op en we helpen je verder.",
+      "subtitle": "Hulp nodig? Bekijk de veelgestelde vragen of neem contact met ons op.",
       "topicsHeading": "Waarmee kunnen we je helpen?",
       "faqHeading": "Veelgestelde vragen",
       "stillNeedHelp": "Nog hulp nodig?",
@@ -325,7 +221,7 @@
     "faq": {
       "1": {
         "question": "Hoe lang duurt de verzending?",
-        "answer": "Verzending duurt meestal 2 tot 3 werkdagen vanaf het moment dat je je bestelling plaatst. Duurt je bestelling langer, neem dan contact met ons op met je bestelnummer en we zoeken het voor je uit."
+        "answer": "Verzending duurt meestal 2 tot 3 werkdagen vanaf het moment dat je je bestelling plaatst. Duurt je bestelling langer, neem dan contact met ons op met je bestelnummer en we zoeken het voor je uit. Vanaf {amount} per zending is de verzending gratis."
       },
       "2": {
         "question": "Welke betaalmethoden accepteren jullie?",
@@ -357,11 +253,15 @@
       },
       "9": {
         "question": "Een product dat ik zoek staat niet in de webshop.",
-        "answer": "Gebruik de zoekpagina om te zoeken op serie, collectie of categorie. Kun je het nog steeds niet vinden, laat het ons weten en we kijken wat we kunnen doen."
+        "answer": "Gebruik de zoekpagina om te zoeken op serie of categorie. Kun je het nog steeds niet vinden, laat het ons weten en we kijken wat we kunnen doen."
       },
       "10": {
         "question": "Wat is een pre-order?",
         "answer": "Een pre-order is een bestelling van een artikel dat nog niet is uitgebracht. Je rekent nu af en we verzenden het artikel zodra het uitkomt. De releasedatum staat op de productpagina."
+      },
+      "11": {
+        "question": "Kan ik pre-orders en andere artikelen apart laten verzenden?",
+        "answer": "Ja. Zijn je artikelen niet allemaal tegelijk leverbaar, dan kies je in je mandje wat we samen verzenden en wat los. Houd je alles samen, dan bewaren we je artikelen tot het laatste binnen is en betaal je één keer verzendkosten. Splits je de bestelling, dan heeft elke zending eigen verzendkosten en is een zending gratis vanaf {amount}. Je betaalt altijd in één keer, en elke zending krijgt een eigen bestelnummer. Na het bestellen kun je de verdeling niet meer aanpassen."
       }
     },
     "sent": {
@@ -405,7 +305,7 @@
         }
       },
       "returns": {
-        "title": "Retourneren & terugbetalen",
+        "title": "Retourneren en terugbetalen",
         "description": "Retourneren binnen 14 dagen, of iets beschadigd ontvangen.",
         "intro": "Je hebt 14 dagen om een bestelling te retourneren. Geretourneerde artikelen moeten ongebruikt zijn en in de originele verpakking, en je betaalt de verzendkosten voor de retourzending. Beschrijf bij beschadigde of verkeerde artikelen wat er mis is.",
         "messagePlaceholder": "Bijvoorbeeld: welk(e) artikel(en) je wilt retourneren en waarom, of wat er mis is met het ontvangen artikel.",
@@ -442,6 +342,7 @@
     "title": "Bestelling #{number}",
     "placedOn": "Geplaatst op {date}",
     "timelineHeading": "Status van je bestelling",
+    "canceled": "Deze bestelling is geannuleerd.",
     "timeline": {
       "placed": "Geplaatst",
       "paid": "Betaald",
@@ -450,16 +351,275 @@
       "delivered": "Bezorgd"
     },
     "itemsHeading": "Artikelen",
-    "quantity": "{count}×",
+    "quantity": "Aantal",
     "subtotal": "Subtotaal",
     "shipping": "Verzending",
     "total": "Totaal",
     "shippingAddress": "Bezorgadres",
     "shippingMethod": "Verzendmethode",
-    "shipments": "Zendingen",
-    "shippedOn": "Verzonden op {date}",
-    "trackAndTrace": "Track & trace",
+    "shipments": "Zending",
     "notFoundTitle": "Bestelling niet gevonden",
-    "notFoundBody": "We konden deze bestelling niet vinden. Gebruik de link uit je bevestigingsmail of log in op je account."
+    "notFoundBody": "Gebruik de link uit je bevestigingsmail of log in op je account.",
+    "item": "Artikel",
+    "amount": "Bedrag",
+    "discount": "Korting",
+    "shippedWith": "Verzonden op {date} met {method}",
+    "trackPackage": "Volg je pakket ({number})",
+    "problemTitle": "Iets niet in orde?",
+    "problemText": "Je hebt 14 dagen om te retourneren.",
+    "startReturn": "Retour aanmelden",
+    "combined": "We bewaren alles voor je en versturen het samen in één pakket.",
+    "paidTogether": "Je hebt deze zending in één keer betaald met:"
+  },
+  "nav": {
+    "label": "Hoofdmenu",
+    "home": "Home",
+    "account": "Account",
+    "logIn": "Inloggen",
+    "cart": "Mandje",
+    "cartCount": "{count} artikel | {count} artikelen",
+    "preorders": "Pre-orders",
+    "support": "Support",
+    "languages": "Taal"
+  },
+  "footer": {
+    "orders": "Bestellingen",
+    "shipping": "Verzending",
+    "returns": "Retourneren",
+    "payments": "Betalen",
+    "label": "Hulp en contact"
+  },
+  "sections": {
+    "tcg": {
+      "name": "TCG",
+      "all": "Alle TCG",
+      "description": "Losse kaarten, pakjes en boosterboxen voor je deck of je verzameling.",
+      "tile": "Kaarten, pakjes, boosterboxen"
+    },
+    "figures": {
+      "name": "Figuren",
+      "all": "Alle figuren",
+      "description": "Van prijsfiguur tot schaalmodel, voor op je plank of bureau.",
+      "tile": "Van prijsfiguur tot schaalmodel"
+    },
+    "plush": {
+      "name": "Knuffels",
+      "all": "Alle knuffels",
+      "description": "Zacht, groot en klein. Van pocketformaat tot 32 cm.",
+      "tile": "Zacht, groot en klein"
+    },
+    "keychains": {
+      "name": "Sleutel­hangers",
+      "all": "Alle sleutelhangers",
+      "description": "Je favoriete personage aan je sleutels of tas, in acryl of metaal.",
+      "tile": "Acryl en metaal"
+    },
+    "misc": {
+      "name": "Overig"
+    }
+  },
+  "categories": {
+    "singles": {
+      "name": "Losse kaarten",
+      "description": "Koop de kaart die nog in je deck ontbreekt."
+    },
+    "packs": {
+      "name": "Pakjes",
+      "description": "Waag je geluk met losse pakjes."
+    },
+    "boosters": {
+      "name": "Boosterboxen",
+      "description": "Dozen vol pakjes en extra's."
+    },
+    "prize-figures": {
+      "name": "Prijsfiguren",
+      "description": "Mooie figuren voor lage prijzen."
+    },
+    "scale-figures": {
+      "name": "Schaalfiguren",
+      "description": "Gedetailleerde modellen op schaal, het pronkstuk van je plank."
+    },
+    "noodle-stoppers": {
+      "name": "Noodle Stoppers",
+      "description": "Figuren die op je noedelbeker passen terwijl je wacht."
+    },
+    "nendoroids": {
+      "name": "Nendoroids",
+      "description": "Kleine figuren met grote hoofden en losse gezichtjes."
+    },
+    "action-figures": {
+      "name": "Actiefiguren",
+      "description": "Beweegbare figuren die je in elke pose zet."
+    },
+    "chibi-figures": {
+      "name": "Chibifiguren",
+      "description": "Je favoriete personages, klein en schattig."
+    },
+    "pop-up-parade": {
+      "name": "Pop Up Parade",
+      "description": "Betaalbare figuren van Good Smile Company."
+    },
+    "acrylic-keychains": {
+      "name": "Acryl sleutelhangers",
+      "description": "Licht, kleurrijk en makkelijk mee te nemen."
+    },
+    "metal-keychains": {
+      "name": "Metalen sleutelhangers",
+      "description": "Supersterke sleutelhangers."
+    }
+  },
+  "catalog": {
+    "kinds": "Soorten",
+    "count": "{count} product | {count} producten",
+    "priceUnavailable": "Prijs niet beschikbaar",
+    "regularPrice": "Normale prijs {price}",
+    "addToCart": "{title} in mandje",
+    "loadMore": "Meer producten laden",
+    "loadError": "Er ging iets mis bij het laden van de producten.",
+    "retry": "Opnieuw proberen",
+    "empty": "Hier hebben we nu niets van. Kijk bij een andere beschikbaarheid.",
+    "emptyCategory": "Nog geen producten in deze categorie.",
+    "showAll": "Alles tonen",
+    "status": {
+      "in_stock": "Op voorraad",
+      "count": "{count} op voorraad",
+      "preorder": "Pre-order, {month}",
+      "backorder": "Op nabestelling",
+      "sold_out": "Niet op voorraad"
+    },
+    "availability": {
+      "label": "Beschikbaarheid",
+      "all": "Alles",
+      "in_stock": "Op voorraad",
+      "preorder": "Pre-order"
+    },
+    "sort": {
+      "label": "Sorteren",
+      "recommended": "Aanbevolen",
+      "newest": "Nieuwste eerst",
+      "title": "Naam (A-Z)",
+      "price_asc": "Prijs: laag naar hoog",
+      "price_desc": "Prijs: hoog naar laag"
+    }
+  },
+  "search": {
+    "title": "Zoeken",
+    "description": "Doorzoek alle TCG-kaarten, figuren, knuffels en sleutelhangers van AnimeNL op zoekwoord, serie of categorie.",
+    "placeholder": "Zoek op serie of personage",
+    "button": "Zoeken",
+    "filters": "Filters",
+    "openFilters": "Filters en sorteren",
+    "closeFilters": "Filters sluiten",
+    "clearFilters": "Filters wissen",
+    "categoryLabel": "Categorie",
+    "allCategories": "Alle categorieën",
+    "seriesLabel": "Serie",
+    "allSeries": "Alle series",
+    "seriesPlaceholder": "Zoek een serie",
+    "noSeries": "Geen serie gevonden",
+    "priceLabel": "Prijs (€)",
+    "minPriceLabel": "Prijs vanaf",
+    "maxPriceLabel": "Prijs tot",
+    "minPrice": "Vanaf",
+    "maxPrice": "Tot",
+    "addedLabel": "Toegevoegd",
+    "addedAny": "Op elk moment",
+    "addedDays": "Afgelopen {days} dagen",
+    "availabilityLabel": "Beschikbaarheid",
+    "inStock": "Alleen op voorraad",
+    "onSale": "Alleen in de aanbieding",
+    "noResultsTitle": "Niets gevonden",
+    "noResults": "Geen producten gevonden die aan je criteria voldoen."
+  },
+  "home": {
+    "title": "Anime figuren, knuffels en kaarten",
+    "description": "Koop TCG-kaarten, figuren, knuffels en sleutelhangers bij AnimeNL, de Nederlandse webshop voor anime merchandise. Snelle verzending en 14 dagen retour.",
+    "heroTitle": "Figuren, knuffels en kaarten uit jouw favoriete serie",
+    "heroText": "De Nederlandse webshop voor anime merchandise. Wat op voorraad is, heb je binnen 2 tot 3 werkdagen in huis.",
+    "inStock": "Nu op voorraad",
+    "allInStock": "Alles op voorraad",
+    "chooseSeries": "Kies je serie",
+    "moreSeries": "Meer",
+    "categories": "Categorieën",
+    "preordersHeading": "Pre-orders per maand",
+    "allPreorders": "Alle pre-orders",
+    "service": {
+      "shipping": {
+        "title": "Gratis verzending",
+        "text": "Vanaf {amount}, in 2 tot 3 werkdagen in huis"
+      },
+      "returns": {
+        "title": "14 dagen retour",
+        "text": "Ongebruikt en in de originele doos"
+      },
+      "payment": {
+        "title": "iDEAL en creditcard",
+        "text": "Veilig betalen via Mollie"
+      },
+      "reviews": {
+        "title": "4.0 op Trustpilot",
+        "text": "Lees wat andere fans vinden"
+      }
+    },
+    "stickers": {
+      "fern": "Figuur van Fern uit Frieren",
+      "rin": "Knuffel van Rin Kagamine",
+      "asuka": "Knuffel van Asuka uit Evangelion",
+      "luffy": "Magneet van Luffy in Gear 5",
+      "maomao": "Figuur van Maomao uit The Apothecary Diaries",
+      "tanjiro": "Gelukskat van Tanjiro uit Demon Slayer"
+    },
+    "freeShipping": "Gratis verzending vanaf {amount}"
+  },
+  "preorders": {
+    "title": "Pre-orders",
+    "description": "Reserveer nu. We versturen je bestelling zodra het artikel is uitgebracht en bij ons binnen is.",
+    "monthsLabel": "Maand van uitgave",
+    "allMonths": "Alle maanden",
+    "showMonth": "Alle {count} van {month}",
+    "empty": "Er zijn nu geen pre-orders. Kijk binnenkort nog eens."
+  },
+  "quantity": {
+    "label": "Aantal",
+    "decrease": "Eén minder",
+    "increase": "Eén meer"
+  },
+  "error": {
+    "notFoundTitle": "Deze pagina bestaat niet",
+    "notFoundText": "Misschien is het product uitverkocht of de link verlopen. Zoeken helpt je vast verder.",
+    "title": "Er ging iets mis",
+    "text": "Probeer het zo opnieuw. Blijft het misgaan, laat het ons weten via {email}.",
+    "toShop": "Naar de shop"
+  },
+  "shipments": {
+    "name": "Zending {number} van {count}",
+    "single": "Eén zending",
+    "shipsNow": "Binnen 2 tot 3 werkdagen in huis",
+    "shipsOn": "Verwacht vanaf {date}",
+    "shipsLater": "Zodra alles op voorraad is",
+    "heading": "Samen of los verzenden?",
+    "intro": "De artikelen in je mandje zijn niet allemaal tegelijk leverbaar. Je betaalt altijd in één keer.",
+    "together": {
+      "title": "Alles samen in één pakket",
+      "text": "We bewaren alles tot het laatste artikel binnen is, verwacht vanaf {date}. Je betaalt één keer verzendkosten.",
+      "textLater": "We bewaren alles tot het laatste artikel op voorraad is. Je betaalt één keer verzendkosten."
+    },
+    "split": {
+      "title": "Alles zo snel mogelijk",
+      "text": "{count} zendingen, elk met eigen verzendkosten. Vanaf {amount} per zending is de verzending gratis."
+    },
+    "custom": {
+      "title": "Zelf indelen",
+      "text": "Kies per artikel met welke zending het meegaat."
+    },
+    "shipsWithLabel": "Met welke zending gaat {title} mee?",
+    "shipsWithNow": "Directe zending",
+    "shipsWithDate": "Zending van {date}",
+    "shipsWithLater": "Zending zodra het op voorraad is",
+    "inStock": "Op voorraad",
+    "backorder": "Op nabestelling",
+    "released": "Verschijnt {date}",
+    "error": "Je keuze kon niet worden opgeslagen. Probeer het opnieuw.",
+    "saved": "Je keuze is opgeslagen. Je krijgt alles in één zending. | Je keuze is opgeslagen. Je krijgt {count} zendingen."
   }
 }

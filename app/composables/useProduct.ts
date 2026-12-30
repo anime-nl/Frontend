@@ -14,5 +14,6 @@ interface ProductResponse {
  * @returns Async data wrapping the product response
  */
 export function useProduct(id: () => string) {
-    return useFetch<ProductResponse>(() => `/api/products/${id()}`, {key: () => `product-${id()}`})
+    const {matureQuery} = useMatureChoice()
+    return useFetch<ProductResponse>(() => `/api/products/${id()}`, {key: () => `product-${id()}`, query: matureQuery})
 }

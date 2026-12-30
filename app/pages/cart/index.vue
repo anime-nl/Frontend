@@ -1,30 +1,28 @@
 <script setup lang="ts">
 const {t} = useI18n()
-// Two things depend on this call, not just useCart's own: (1) a Suspense boundary - this page's
-// own mountSuspended test, and a client-side navigation - only waits for an awaited expression in
-// THIS component's setup, not for a composable's internal fetch on its own; (2) useFetch dedupes
-// by key, and whichever call for a given key is registered first is the one whose options
-// (including onResponse) actually apply - when nothing upstream (e.g. Navbar) has already
-// requested 'cart', this is that first call, so it must carry the cookie-forwarding hook itself.
+const toast = useToast()
+
+useSeoMeta({title: t('cart.title'), robots: 'noindex'})
+
+// Awaited here because a Suspense boundary only waits for this component's own setup. It also carries the
+// cookie-forwarding hook, in case nothing before it requested the cart: only the first call for a key counts.
 const requestEvent = useRequestEvent()
 await useFetch('/api/cart', {key: 'cart', onResponse: ({response}) => forwardSetCookie(requestEvent, response)})
 const cart = useCart()
 
 const updating = ref<string | null>(null)
 
-async function onQuantityChange(itemId: string, quantity: number) {
+/**
+ * Changes one line of the cart, and tells the visitor when Medusa does not accept it, for example without enough stock.
+ * @param itemId The line that changes
+ * @param change The change to make
+ */
+async function changeLine(itemId: string, change: () => Promise<void>) {
   updating.value = itemId
   try {
-    await cart.updateItem(itemId, quantity)
-  } finally {
-    updating.value = null
-  }
-}
-
-async function onRemove(itemId: string) {
-  updating.value = itemId
-  try {
-    await cart.removeItem(itemId)
+    await change()
+  } catch {
+    toast.add({title: t('cart.updateError'), color: 'error', icon: 'i-lucide-circle-alert'})
   } finally {
     updating.value = null
   }
@@ -32,48 +30,56 @@ async function onRemove(itemId: string) {
 </script>
 
 <template>
-  <UContainer class="flex flex-col gap-8 py-8">
-    <h1 class="text-3xl font-bold">{{ t('cart.title') }}</h1>
+  <div>
+    <PageBand :title="t('cart.title')" />
 
-    <div v-if="cart.items.value.length" class="flex flex-col gap-6">
-      <div
-        v-for="item in cart.items.value"
-        :key="item.id"
-        class="flex flex-col sm:flex-row sm:items-center gap-4 border-b border-sky-200/20 pb-4"
-      >
-        <img v-if="item.thumbnail" :src="item.thumbnail" :alt="item.title" class="h-20 w-20 rounded-lg object-cover" />
-        <div class="flex-1 min-w-0">
-          <p class="font-semibold truncate">{{ item.title }}</p>
-          <p v-if="item.variant_title" class="text-sm text-slate-400 truncate">{{ item.variant_title }}</p>
-          <p class="text-primary">{{ cart.format(item.unit_price) }}</p>
+    <div class="px-5 pb-18 pt-10">
+      <div v-if="cart.items.value.length" class="wrap flex flex-wrap items-start gap-x-10 gap-y-8">
+        <div class="flex min-w-[min(100%,300px)] flex-[999_1_560px] flex-col gap-7">
+          <ul class="flex flex-col gap-3.5">
+            <CartLine
+              v-for="item in cart.items.value"
+              :key="item.id"
+              :item="item"
+              :price="cart.format(item.unit_price * item.quantity)"
+              :busy="updating === item.id"
+              @quantity="(quantity) => changeLine(item.id, () => cart.updateItem(item.id, quantity))"
+              @remove="changeLine(item.id, () => cart.removeItem(item.id))"
+            />
+          </ul>
+          <CartShippingChoice />
         </div>
-        <div class="flex items-center gap-4">
-          <UInputNumber
-            :model-value="item.quantity"
-            :min="1"
-            :disabled="updating === item.id"
-            @update:model-value="(quantity) => onQuantityChange(item.id, quantity)"
-          />
-          <p class="w-24 text-right font-semibold">{{ cart.format(item.unit_price * item.quantity) }}</p>
-          <UButton
-            icon="i-lucide-trash-2"
-            color="neutral"
-            variant="ghost"
-            :aria-label="t('cart.removeItemAriaLabel')"
-            :disabled="updating === item.id"
-            @click="onRemove(item.id)"
-          />
-        </div>
+
+        <section
+          :aria-label="t('cart.summary')"
+          class="panel flex min-w-[min(100%,300px)] flex-[1_1_330px] flex-col gap-4"
+        >
+          <h2 class="text-heading">{{ t('cart.summary') }}</h2>
+          <dl class="flex flex-col gap-1.5 text-muted">
+            <CartTotalRow :label="t('cart.priceExclVat')" :amount="cart.subtotal.value" />
+            <CartTotalRow :label="t('cart.vat')" :amount="cart.taxTotal.value" />
+            <CartTotalRow
+              :label="t('cart.discount')"
+              :amount="cart.discountTotal.value && `-${cart.discountTotal.value}`"
+            />
+          </dl>
+          <CartPromoCode />
+          <dl class="text-2xl font-black">
+            <CartTotalRow :label="t('cart.total')" :amount="cart.subtotalInclTax.value" />
+          </dl>
+          <CartFreeShippingBar />
+          <p v-if="!cart.isShippingFree.value" class="text-muted">{{ t('cart.shippingLater') }}</p>
+          <UButton to="/checkout" size="xl" :label="t('cart.checkoutButton')" />
+          <NuxtLinkLocale to="/" class="text-link self-center">{{ t('cart.continueShopping') }}</NuxtLinkLocale>
+        </section>
       </div>
 
-      <CartSummary />
-
-      <UButton to="/checkout" size="xl" class="self-end justify-center">{{ t('cart.checkoutButton') }}</UButton>
+      <div v-else class="wrap flex flex-col items-center gap-4.5 pb-12 pt-6 text-center">
+        <img src="/stickers/chopper.webp" alt="" class="h-auto w-57.5" />
+        <h2 class="text-heading">{{ t('cart.emptyTitle') }}</h2>
+        <p class="text-lg">{{ t('cart.emptyMessage') }}</p>
+        <UButton to="/" :label="t('cart.continueShopping')" />
+      </div>
     </div>
-
-    <div v-else class="flex flex-col items-center gap-4 py-12 text-center text-slate-400">
-      <p>{{ t('cart.emptyMessage') }}</p>
-      <UButton to="/products" variant="outline">{{ t('cart.continueShopping') }}</UButton>
-    </div>
-  </UContainer>
+  </div>
 </template>

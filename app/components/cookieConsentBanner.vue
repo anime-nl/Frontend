@@ -26,6 +26,7 @@ onMounted(() => {
   }
 })
 
+/** Starts Google Analytics and remembers the choice. */
 function accept() {
   setCookieConsent('granted')
   initialize()
@@ -38,23 +39,23 @@ function accept() {
   showBanner.value = false
 }
 
+/** Remembers that the visitor does not want to be tracked. */
 function decline() {
   setCookieConsent('denied')
   showBanner.value = false
 }
-
-const actions = computed(() => [
-  {label: t('cookieConsent.accept'), color: 'primary' as const, variant: 'solid' as const, onClick: accept},
-  {label: t('cookieConsent.decline'), color: 'neutral' as const, variant: 'solid' as const, onClick: decline}
-])
 </script>
 
 <template>
-  <UBanner
+  <section
     v-if="showBanner"
-    color="neutral"
-    icon="i-lucide-cookie"
-    :title="t('cookieConsent.title')"
-    :actions="actions"
-  />
+    :aria-label="t('cookieConsent.label')"
+    class="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-215 flex-wrap items-center gap-x-6 gap-y-3.5 rounded-[32px] border-4 border-ink bg-white px-5.5 py-4.5"
+  >
+    <p class="flex-[1_1_300px] text-[17px] font-extrabold">{{ t('cookieConsent.title') }}</p>
+    <div class="flex flex-wrap gap-2.5">
+      <UButton color="neutral" variant="outline" :label="t('cookieConsent.decline')" @click="decline" />
+      <UButton color="neutral" variant="outline" :label="t('cookieConsent.accept')" @click="accept" />
+    </div>
+  </section>
 </template>

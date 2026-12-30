@@ -34,6 +34,7 @@ Uses [Bun](https://bun.sh). Run everything from the repo root, via the scripts i
 | `server/utils/`        | Server helpers such as `medusaFetch`                                                               |
 | `shared/utils/`        | Code used by both app and server (for example the support form topics and validation)              |
 | `test/`                | `unit/`, `nuxt/`, `e2e/` and `helpers/`. Tests never live next to source files                     |
+| `i18n/locales/`        | Every text in Dutch, English and German                                                            |
 | `medusa/`              | Git submodule of the production Medusa repo (`anime-nl/medusa-backend`). Not deployed with the app |
 | `.devcontainer/`       | Local dev stack: Nuxt, Medusa, Postgres, Redis, SeaweedFS (S3), Mailpit (catches emails)           |
 | `docs/known-issues.md` | Bugs and test debt that were found but not fixed yet                                               |
@@ -42,7 +43,8 @@ Pages are file-based routes (`app/pages/support/[topic].vue` is `/support/:topic
 
 ## Conventions
 
-- Vue: `<script setup lang="ts">`, Nuxt UI components (`UButton`, `UForm`, `UCard`, ...) and Tailwind classes. The theme is dark; colors come from `app/assets/css/main.css`.
+- Vue: `<script setup lang="ts">`, Nuxt UI components (`UButton`, `UForm`, `UCard`, ...) and Tailwind classes. The theme ("Stickervel") is light only: colors and fonts are tokens in `app/assets/css/main.css` (`bg-azure`, `bg-mist`, `text-stock`, ...), the look of Nuxt UI components is set in `app/app.config.ts`. Use those instead of colors in a component.
+- Component names follow their folder: `app/components/cart/line.vue` is `<CartLine>`. Texts come from `i18n/locales/{nl,en,de}.json`, always in all three.
 - TypeScript: no `any` unless there is no alternative (and then say why). API routes and helpers are typed with `@medusajs/types`.
 - Imports from `shared/utils` are explicit (`import {x} from '#shared/utils/support'`). Nuxt's auto-import missed one of the functions there.
 - Environment variables are read in `nuxt.config.ts` with `process.env` at **build time**. On Coolify they must be available at build time, and changing one needs a redeploy. Add new ones to `.env.example`, `runtimeConfig` and the README.
@@ -59,6 +61,14 @@ Vitest, with three projects (`vitest.config.ts`):
 
 Test names describe behavior ("rejects a reason that belongs to another topic"), and one test checks one behavior.
 
+## Products and lists
+
+- Lists come from Medusa's own `/store/catalog/*` routes (`medusa/src/api/store/catalog`), through `/api/catalog/*`. They can filter and sort on price, stock, release month and series, which Medusa's standard product route cannot. Pages use `useCatalogList`.
+- `shared/utils/shopSections.ts` is the only list of sections and subcategories. The menu, pages, search and sitemap follow it.
+- Mature figures stay out of every list, count and page source until the visitor asks for them. Only the choice to keep them hidden is saved, never the choice to see them (`useMatureChoice`).
+- Items that become available at different moments can be split over shipments (`medusa/src/utils/shipments`, `CartShippingChoice`). Every shipment has its own shipping costs and becomes its own order; the customer pays once. Complete a cart through `/store/carts/:id/complete-shipments`, never Medusa's own `/complete`, which makes one order of everything.
+- Medusa decides whether shipping is free (`medusa/src/utils/free-shipping.ts`). `shared/utils/shipping.ts` holds the same amount for the texts and the progress bar, so change both together.
+
 ## Support forms
 
 `/support` lists four topics (orders, shipping, returns, payments). Each opens `/support/[topic]`, one form with topic-specific reasons, sent to `POST /api/support` and emailed to `info@animenl.nl` through SMTP (Mailpit locally, Brevo in production). Topics, reasons and validation live in `shared/utils/support.ts` and are shared by the form and the server.
@@ -69,6 +79,8 @@ Use these in customer-facing copy; do not invent other policies.
 
 - Dutch webshop, so EU rules apply: 14-day return period.
 - Shipping takes 2 to 3 business days from when the order is placed.
+- Shipping is free from €100 per shipment (items including VAT, after discounts).
+- Items with different release dates can be kept until everything is in (one parcel, one time shipping costs) or split (shipping costs per shipment). The customer chooses before paying.
 - Returns: the customer pays for return shipping, and the item must be unused and in its original packaging.
 - Payments go through Mollie: iDEAL, credit card and every other method Mollie supports.
 - Support address: `info@animenl.nl`. Trustpilot: https://www.trustpilot.com/review/animenl.nl

@@ -1,9 +1,26 @@
 import type {StoreCart} from '@medusajs/types'
+import type {ShippingPlan} from '#shared/utils/shippingPlan'
 import {CART_FIELDS, CART_ID_COOKIE} from '../../utils/cart'
 
 /**
+ * Loads how the cart will be shipped. The cart still works without it, so a failure is only logged.
+ * @param event The incoming H3 event
+ * @param cartId The visitor's cart
+ * @returns The shipping plan, or null when Medusa cannot give one
+ */
+async function loadShippingPlan(event: Parameters<typeof medusaFetch>[0], cartId: string) {
+    try {
+        const {shipping_plan} = await medusaFetch<{shipping_plan: ShippingPlan}>(event, `carts/${cartId}/shipping-plan`)
+        return shipping_plan
+    } catch (error) {
+        console.error('Could not load the shipping plan:', error)
+        return null
+    }
+}
+
+/**
  * GET /api/cart - the visitor's cart, identified by the cart_id cookie.
- * @returns The cart, or null if there is no cart cookie, it points at a cart Medusa no longer has,
+ * @returns The cart and how it will be shipped, or null if there is no cart cookie, it points at a cart Medusa no longer has,
  *   or that cart has already been completed into an order
  */
 export default defineEventHandler(async (event) => {
@@ -21,7 +38,7 @@ export default defineEventHandler(async (event) => {
             return {cart: null}
         }
 
-        return {cart}
+        return {cart, shipping_plan: cart.items?.length ? await loadShippingPlan(event, cartId) : null}
     } catch (error) {
         const {statusCode, response} = error as {statusCode?: number; response?: {status?: number}}
         if (statusCode === 404 || response?.status === 404) {

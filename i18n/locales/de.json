@@ -1,29 +1,27 @@
 {
   "common": {
-    "appName": "AnimeNL",
-    "underConstruction": "Diese Website befindet sich noch im Aufbau! Wenn Sie auf Probleme mit der Website stoßen, kontaktieren Sie uns bitte über die Support-Seite.",
-    "greeting": "Hallo {name}",
     "countries": {
       "NL": "Niederlande",
       "BE": "Belgien"
-    }
+    },
+    "breadcrumbs": "Brotkrumen",
+    "homeAriaLabel": "AnimeNL, zur Startseite",
+    "skipToContent": "Zum Inhalt"
   },
   "cookieConsent": {
     "title": "Wir verwenden Cookies, um zu verstehen, wie Besucher diese Website nutzen.",
     "accept": "Akzeptieren",
-    "decline": "Ablehnen"
+    "decline": "Ablehnen",
+    "label": "Cookies"
   },
   "product": {
     "addToCart": "In den Warenkorb",
     "backorderNow": "Jetzt nachbestellen",
     "preorderNow": "Jetzt vorbestellen",
-    "preorderAlertTitle": "Als Vorbestellung verfügbar",
-    "preorderAlertDescription": "Dieser Artikel erscheint am {date}. Ihre Bestellung wird versandt, sobald der Artikel erschienen und bei uns eingetroffen ist.",
     "backorderAlertTitle": "Auf Nachbestellung verfügbar",
     "backorderAlertDescription": "Dieser Artikel ist derzeit nicht vorrätig. Ihre Bestellung wird versandt, sobald er wieder vorrätig ist.",
     "descriptionHeading": "Beschreibung",
     "detailsHeading": "Details",
-    "categoriesLabel": "Kategorien:",
     "addedToCartTitle": "Zum Warenkorb hinzugefügt",
     "addToCartErrorTitle": "Konnte nicht zum Warenkorb hinzugefügt werden",
     "addToCartErrorDescription": "Bitte versuchen Sie es gleich erneut.",
@@ -41,210 +39,69 @@
       "material": "Material",
       "origin": "Herkunft",
       "weight": "Gewicht",
-      "dimensions": "Maße"
-    }
-  },
-  "products": {
-    "emptyCategory": "Noch keine Produkte in dieser Kategorie.",
-    "priceUnavailable": "Preis nicht verfügbar",
-    "loading": "Wird geladen...",
-    "loadError": "Beim Laden der Produkte ist etwas schiefgegangen",
-    "badges": {
-      "tcg": "TCG",
-      "figures": "Figuren",
-      "plushies": "Plüschtiere",
-      "keychains": "Schlüsselanhänger"
+      "dimensions": "Maße",
+      "category": "Kategorie"
     },
-    "categories": {
-      "tcg": {
-        "seoTitle": "TCG",
-        "heading": "Trading Card Game (TCG) Kollektion",
-        "description": "Entdecken Sie unseren gesamten Katalog an Trading-Card-Game-Produkten."
-      },
-      "singles": {
-        "seoTitle": "TCG Einzelkarten",
-        "heading": "Einzelkarten",
-        "description": "Kaufen Sie einzelne Karten in großen Mengen."
-      },
-      "packs": {
-        "seoTitle": "TCG Booster-Packs",
-        "heading": "Booster-Packs",
-        "description": "Versuchen Sie Ihr Glück mit einzelnen Boostern."
-      },
-      "boosters": {
-        "seoTitle": "TCG Booster-Boxen",
-        "heading": "Booster-Boxen",
-        "description": "Kaufen Sie Boxen voller Booster und Extras."
-      },
-      "figures": {
-        "seoTitle": "Figuren",
-        "heading": "Figuren Kollektion",
-        "description": "Entdecken Sie unseren gesamten Katalog an Figuren."
-      },
-      "prizeFigures": {
-        "seoTitle": "Preisfiguren",
-        "heading": "Preisfiguren",
-        "description": "Tolle Figuren zu niedrigen Preisen."
-      },
-      "scaleFigures": {
-        "seoTitle": "Sammelfiguren",
-        "heading": "Sammelfiguren",
-        "description": "Toll zum Dekorieren."
-      },
-      "noodleStoppers": {
-        "seoTitle": "Noodle Stoppers",
-        "heading": "Noodle Stoppers",
-        "description": "Figuren mit einer Funktion"
-      },
-      "plush": {
-        "seoTitle": "Plüschtiere",
-        "heading": "Plüschtiere Kollektion",
-        "description": "Entdecken Sie unseren gesamten Katalog an Plüschtieren."
-      },
-      "keychains": {
-        "seoTitle": "Schlüsselanhänger",
-        "heading": "Schlüsselanhänger Kollektion",
-        "description": "Entdecken Sie unseren gesamten Katalog an Schlüsselanhängern."
-      },
-      "acrylic": {
-        "seoTitle": "Acryl-Schlüsselanhänger",
-        "heading": "Acryl-Schlüsselanhänger",
-        "description": "Eine große Auswahl günstiger Schlüsselanhänger."
-      },
-      "metal": {
-        "seoTitle": "Metall-Schlüsselanhänger",
-        "heading": "Metall-Schlüsselanhänger",
-        "description": "Extrem robuste Schlüsselanhänger."
-      }
-    }
+    "releasedOn": "Erscheint am {date}",
+    "preorderInfo": "Ihre Bestellung wird versandt, sobald der Artikel erschienen und bei uns eingetroffen ist.",
+    "toCart": "Zum Warenkorb",
+    "photos": "Fotos",
+    "showPhoto": "Foto {number} anzeigen",
+    "noPhoto": "Kein Foto",
+    "returnsNote": "14 Tage Rückgabe, unbenutzt und in der Originalverpackung",
+    "shippingNote": "Lieferung innerhalb von 2 bis 3 Werktagen",
+    "paymentNote": "Sicher bezahlen über Mollie, mit iDEAL oder Kreditkarte",
+    "moreOfSeries": "Mehr von {series}",
+    "allOfSeries": "Alles von {series}",
+    "moreLikeThis": "Das könnte Ihnen auch gefallen",
+    "safety": {
+      "heading": "Sicherheit",
+      "age": "Ab {age} Jahren.",
+      "noToy": "Dies ist kein Spielzeug, sondern ein Sammlerstück.",
+      "smallParts": "Achtung: enthält Kleinteile, Erstickungsgefahr.",
+      "under36Months": "Achtung: nicht für Kinder unter 36 Monaten geeignet.",
+      "manufacturer": "Hersteller: {company}",
+      "distributor": "Vertrieb: {company}"
+    },
+    "freeShippingNote": "Kostenloser Versand ab {amount} pro Sendung",
+    "preorderShippingNote": "Bestellen Sie noch etwas anderes? Im Warenkorb wählen Sie, ob wir alles zusammen oder getrennt versenden"
   },
   "mature": {
     "label": "Figuren für Erwachsene",
-    "question": "Einige Figuren für Erwachsene sind ausgeblendet. Möchtest du sie auch sehen?",
+    "question": "Sie sind für Erwachsene gedacht, zum Beispiel wegen wenig Kleidung oder einer gewagten Pose. Möchten Sie sie sehen? Wir merken uns Ihre Wahl. Auf der Suchseite können Sie sie jederzeit ändern.",
     "show": "Anzeigen",
     "keepHidden": "Ausgeblendet lassen",
     "switchLabel": "Figuren für Erwachsene anzeigen",
     "hiddenTitle": "Ausgeblendete Figur",
     "productHeading": "Das ist eine Figur für Erwachsene",
-    "productQuestion": "Figuren für Erwachsene sind ausgeblendet. Möchtest du sie sehen?",
-    "back": "Zurück zum Shop"
-  },
-  "search": {
-    "placeholder": "Suchen Sie nach TCG-Karten, Figuren, Plüschtieren und mehr...",
-    "button": "Suchen",
-    "pageTitle": "Suchen",
-    "pageDescription": "Durchsuchen Sie den gesamten AnimeNL-Katalog mit TCG-Karten, Figuren, Plüschtieren und Schlüsselanhängern nach Stichwort, Serie oder Kategorie.",
-    "heading": "Suchen",
-    "inputPlaceholder": "Produkte suchen...",
-    "collectionLabel": "Kollektion",
-    "allCollections": "Alle Kollektionen",
-    "categoryLabel": "Kategorie",
-    "allCategories": "Alle Kategorien",
-    "noResults": "Keine Produkte gefunden, die Ihren Kriterien entsprechen.",
-    "clearFilters": "Filter zurücksetzen",
-    "loadingMore": "Weitere Produkte werden geladen...",
-    "endOfCatalog": "Sie haben das Ende des Katalogs erreicht.",
-    "minPriceLabel": "Mindestpreis",
-    "maxPriceLabel": "Höchstpreis",
-    "priceLabel": "Preis (€)",
-    "addedLabel": "Hinzugefügt",
-    "addedAny": "Beliebig",
-    "added7": "Letzte 7 Tage",
-    "added30": "Letzte 30 Tage",
-    "added90": "Letzte 90 Tage",
-    "availabilityLabel": "Verfügbarkeit",
-    "inStock": "Nur auf Lager",
-    "onSale": "Nur Angebote",
-    "sortLabel": "Sortieren",
-    "sortDefault": "Relevanz",
-    "sortNewest": "Neueste zuerst",
-    "sortTitle": "Name (A-Z)",
-    "sortPriceAsc": "Preis: aufsteigend",
-    "sortPriceDesc": "Preis: absteigend"
-  },
-  "home": {
-    "title": "Home",
-    "description": "Kaufen Sie TCG-Karten, Figuren, Plüschtiere und Schlüsselanhänger bei AnimeNL, dem niederländischen Webshop für Anime-Merchandise. Schneller Versand und einfache 14-tägige Rückgabe.",
-    "newProducts": "Neue Produkte",
-    "discover": "Entdecken",
-    "loadingMore": "Weitere Produkte werden geladen..."
+    "productQuestion": "Figuren für Erwachsene sind ausgeblendet. Möchten Sie sie sehen?",
+    "back": "Zurück zum Shop",
+    "heading": "Einige Figuren zeigen wir nicht sofort"
   },
   "cart": {
     "title": "Ihr Warenkorb",
-    "removeItemAriaLabel": "Artikel entfernen",
+    "removeItemAriaLabel": "{title} entfernen",
     "checkoutButton": "Zur Kasse",
-    "emptyMessage": "Ihr Warenkorb ist leer.",
+    "emptyMessage": "In Ihrem Regal ist bestimmt noch Platz für eine Figur.",
     "continueShopping": "Weiter einkaufen",
     "priceExclVat": "Preis exkl. MwSt.",
     "vat": "MwSt.",
     "discount": "Rabatt",
     "subtotal": "Zwischensumme",
     "total": "Gesamt",
-    "promoCodePlaceholder": "Gutscheincode",
     "apply": "Anwenden",
     "removePromoAriaLabel": "{code} entfernen",
     "promoInvalid": "Dieser Gutscheincode ist ungültig.",
-    "promoRemoveFailed": "Dieser Gutscheincode konnte nicht entfernt werden. Bitte versuchen Sie es erneut."
-  },
-  "nav": {
-    "home": "Startseite",
-    "cartAriaLabel": "Warenkorb",
-    "accountFallback": "Konto",
-    "logIn": "Anmelden",
-    "openMenuAriaLabel": "Menü öffnen",
-    "menuTitle": "Menü",
-    "main": {
-      "home": {"label": "Startseite"},
-      "tcg": {
-        "label": "TCG",
-        "children": {
-          "singles": {"label": "Einzelkarten", "description": "Kaufen Sie einzelne Karten in großen Mengen."},
-          "packs": {"label": "Booster-Packs", "description": "Versuchen Sie Ihr Glück mit einzelnen Boostern."},
-          "boosters": {"label": "Booster-Boxen", "description": "Kaufen Sie Boxen voller Booster und Extras."},
-          "bySeries": {
-            "label": "Nach Serie",
-            "description": "Suchen Sie nach Karten aus Ihrer Lieblingsserie."
-          }
-        }
-      },
-      "figures": {
-        "label": "Figuren",
-        "children": {
-          "prizeFigures": {"label": "Preisfiguren", "description": "Tolle Figuren zu niedrigen Preisen."},
-          "scaleFigures": {"label": "Sammelfiguren", "description": "Toll zum Dekorieren."},
-          "noodleStoppers": {"label": "Noodle Stoppers", "description": "Figuren mit einer Funktion"},
-          "bySeries": {
-            "label": "Nach Serie",
-            "description": "Suchen Sie nach Figuren aus Ihrer Lieblingsserie."
-          }
-        }
-      },
-      "plush": {
-        "label": "Plüschtiere",
-        "children": {
-          "bySeries": {
-            "label": "Nach Serie",
-            "description": "Suchen Sie nach Plüschtieren aus Ihrer Lieblingsserie."
-          }
-        }
-      },
-      "keychains": {
-        "label": "Schlüsselanhänger",
-        "children": {
-          "acrylic": {
-            "label": "Acryl-Schlüsselanhänger",
-            "description": "Eine große Auswahl günstiger Schlüsselanhänger."
-          },
-          "metal": {"label": "Metall-Schlüsselanhänger", "description": "Extrem robuste Schlüsselanhänger."},
-          "bySeries": {
-            "label": "Nach Serie",
-            "description": "Suchen Sie nach Schlüsselanhängern aus Ihrer Lieblingsserie."
-          }
-        }
-      },
-      "support": {"label": "Support"},
-      "trustpilot": {"label": "Trustpilot"}
-    }
+    "promoRemoveFailed": "Dieser Gutscheincode konnte nicht entfernt werden. Bitte versuchen Sie es erneut.",
+    "emptyTitle": "Ihr Warenkorb ist leer",
+    "summary": "Übersicht",
+    "shippingLater": "Die Versandkosten sehen Sie an der Kasse.",
+    "promoCode": "Gutscheincode",
+    "preorderLine": "Vorbestellung, erscheint am {date}",
+    "updateError": "Ihr Warenkorb konnte nicht geändert werden. Bitte versuchen Sie es erneut.",
+    "freeShippingRemaining": "Noch {amount} bis zum kostenlosen Versand",
+    "freeShippingReached": "Der Versand dieser Bestellung ist kostenlos.",
+    "freeShippingShipment": "Der Versand dieser Sendung ist kostenlos."
   },
   "validation": {
     "required": "Dieses Feld ist erforderlich.",
@@ -257,14 +114,13 @@
   },
   "account": {
     "signInTitle": "Anmelden",
-    "signInOptional": "Die Anmeldung ist optional — Sie können auch als Gast ohne Konto bezahlen.",
+    "signInOptional": "Ein Konto ist nicht erforderlich. Sie können auch als Gast bestellen.",
     "signInError": "Anmeldung konnte nicht gestartet werden. Bitte versuchen Sie es gleich erneut.",
     "signInPrompt": "Melden Sie sich an, um Ihr Konto und frühere Bestellungen zu sehen.",
     "accountHeading": "Ihr Konto",
     "logOut": "Abmelden",
     "orderHistory": "Bestellverlauf",
     "noOrders": "Sie haben noch keine Bestellungen.",
-    "orderNumber": "Bestellung #{number}",
     "orderStatus": {
       "pending": "Ausstehend",
       "completed": "Abgeschlossen",
@@ -280,22 +136,32 @@
     },
     "oauth": {
       "google": "Weiter mit Google"
-    }
+    },
+    "continueAsGuest": "Weiter als Gast",
+    "order": "Bestellung",
+    "status": "Status",
+    "total": "Gesamt",
+    "questionTitle": "Frage zu einer Bestellung?",
+    "questionText": "Geben Sie Ihre Bestellnummer an, damit wir Ihnen schneller helfen können.",
+    "toSupport": "Zum Support"
   },
   "checkout": {
     "title": "Kasse",
     "addressError": "Beim Speichern Ihrer Adresse ist etwas schiefgegangen. Bitte versuchen Sie es erneut.",
     "shippingError": "Beim Festlegen Ihrer Versandmethode ist etwas schiefgegangen. Bitte versuchen Sie es erneut.",
+    "shippingLoadError": "Die Versandarten konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
     "paymentError": "Beim Starten Ihrer Zahlung ist etwas schiefgegangen. Bitte versuchen Sie es erneut.",
+    "changedError": "In Ihrem Warenkorb oder am Lagerbestand hat sich etwas geändert. Bitte prüfen Sie den Versand und fahren Sie dann fort.",
     "continueToShipping": "Weiter zum Versand",
     "continueToReview": "Weiter zur Überprüfung",
     "back": "Zurück",
-    "pay": "Bezahlen",
+    "pay": "Bezahlen, {total}",
     "shippingTo": "Versand an",
     "steps": {
-      "address": {"heading": "1. Ihre Adresse"},
-      "shipping": {"heading": "2. Versandmethode"},
-      "review": {"heading": "Bestellung überprüfen"}
+      "address": "Adresse",
+      "shipping": "Versand",
+      "review": "Prüfen"
     },
     "form": {
       "firstName": "Vorname",
@@ -309,17 +175,35 @@
     },
     "return": {
       "completedTitle": "Vielen Dank für Ihre Bestellung!",
-      "orderPlaced": "Bestellung #{number} wurde aufgegeben.",
+      "orderPlaced": "Bestellung {numbers} ist aufgegeben. | Bestellungen {numbers} sind aufgegeben.",
       "viewOrders": "Ihre Bestellungen ansehen",
       "pendingTitle": "Zahlung ausstehend",
-      "pendingBody": "Wir bestätigen Ihre Bestellung, sobald Ihre Zahlung verarbeitet wurde.",
+      "pendingBody": "Wir bestätigen Ihre Bestellung, sobald Ihre Zahlung verarbeitet wurde. Sie müssen nichts tun, Sie erhalten eine Bestätigung per E-Mail.",
       "failedTitle": "Zahlung fehlgeschlagen",
-      "failedBody": "Bei Ihrer Zahlung ist etwas schiefgegangen. Bitte versuchen Sie es erneut.",
+      "failedBody": "Bei Ihrer Zahlung ist etwas schiefgegangen. Ihr Warenkorb ist noch da, Sie können es also erneut versuchen.",
       "backToCart": "Zurück zum Warenkorb",
       "idleTitle": "Hier gibt es nichts zu bestätigen",
       "pendingTimeoutBody": "Das dauert länger als erwartet. Sie müssen nichts tun: Sobald Ihre Zahlung verarbeitet wurde, erhalten Sie eine Bestätigung per E-Mail.",
-      "idleBody": "Für diesen Browser ist keine Zahlung in Bearbeitung."
-    }
+      "idleBody": "Für diesen Browser ist keine Zahlung in Bearbeitung.",
+      "refundedTitle": "Bestellung nicht möglich",
+      "refundedBody": "Ein Artikel oder Gutscheincode war gerade nicht mehr verfügbar. Sie erhalten Ihr Geld automatisch zurück. Passen Sie Ihren Warenkorb an und versuchen Sie es erneut."
+    },
+    "stepsLabel": "Schritte",
+    "addressHeading": "Ihre Adresse",
+    "shippingHeading": "Versandmethode",
+    "reviewHeading": "Bestellung überprüfen",
+    "noShippingOptions": "Für diese Adresse ist keine Versandmethode verfügbar. Kontaktieren Sie uns unter {email}.",
+    "backToCart": "Zurück zum Warenkorb",
+    "changeAddress": "Adresse ändern",
+    "changeShipping": "Methode ändern",
+    "paymentInfo": "Sie bezahlen sicher über Mollie. Dort wählen Sie Ihre Zahlungsmethode, zum Beispiel iDEAL oder Kreditkarte.",
+    "orderHeading": "Ihre Bestellung",
+    "subtotal": "Zwischensumme",
+    "shipping": "Versand",
+    "shippingNextStep": "nächster Schritt",
+    "includedVat": "Enthaltene MwSt.",
+    "total": "Gesamt",
+    "free": "Kostenlos"
   },
   "support": {
     "breadcrumb": "Support",
@@ -327,7 +211,7 @@
     "backToSupport": "Zurück zum Support",
     "overview": {
       "description": "Finden Sie Antworten auf häufige Fragen zu Bestellungen, Versand, Rücksendungen und Produkten, oder wenden Sie sich an das AnimeNL-Team.",
-      "subtitle": "Brauchen Sie Hilfe? Finden Sie unten Antworten auf häufige Fragen, oder kontaktieren Sie uns und wir helfen Ihnen weiter.",
+      "subtitle": "Brauchen Sie Hilfe? Lesen Sie die häufigen Fragen oder kontaktieren Sie uns.",
       "topicsHeading": "Wobei können wir Ihnen helfen?",
       "faqHeading": "Häufig gestellte Fragen",
       "stillNeedHelp": "Brauchen Sie noch Hilfe?",
@@ -337,7 +221,7 @@
     "faq": {
       "1": {
         "question": "Wie lange dauert der Versand?",
-        "answer": "Der Versand dauert in der Regel 2 bis 3 Werktage ab Bestelleingang. Wenn Ihre Bestellung länger dauert, kontaktieren Sie uns mit Ihrer Bestellnummer und wir kümmern uns darum."
+        "answer": "Der Versand dauert in der Regel 2 bis 3 Werktage ab Bestelleingang. Wenn Ihre Bestellung länger dauert, kontaktieren Sie uns mit Ihrer Bestellnummer und wir kümmern uns darum. Ab {amount} pro Sendung ist der Versand kostenlos."
       },
       "2": {
         "question": "Welche Zahlungsmethoden akzeptieren Sie?",
@@ -369,11 +253,15 @@
       },
       "9": {
         "question": "Ein Produkt, das ich suche, ist nicht im Shop.",
-        "answer": "Nutzen Sie die Suchseite, um nach Serie, Kollektion oder Kategorie zu suchen. Wenn Sie es immer noch nicht finden, teilen Sie es uns mit und wir sehen, was wir tun können."
+        "answer": "Nutzen Sie die Suchseite, um nach Serie oder Kategorie zu suchen. Wenn Sie es immer noch nicht finden, teilen Sie es uns mit und wir sehen, was wir tun können."
       },
       "10": {
         "question": "Was ist eine Vorbestellung?",
         "answer": "Eine Vorbestellung ist die Bestellung eines Artikels, der noch nicht erschienen ist. Sie bezahlen jetzt und wir versenden den Artikel, sobald er erscheint. Das Erscheinungsdatum steht auf der Produktseite."
+      },
+      "11": {
+        "question": "Können Vorbestellungen und andere Artikel getrennt versendet werden?",
+        "answer": "Ja. Wenn Ihre Artikel nicht alle gleichzeitig lieferbar sind, wählen Sie im Warenkorb, was wir zusammen und was wir getrennt versenden. Lassen Sie alles zusammen, bewahren wir Ihre Artikel auf, bis der letzte da ist, und Sie zahlen nur einmal Versandkosten. Teilen Sie die Bestellung auf, hat jede Sendung eigene Versandkosten, und ab {amount} ist eine Sendung kostenlos. Sie bezahlen immer nur einmal, und jede Sendung erhält eine eigene Bestellnummer. Nach der Bestellung lässt sich die Aufteilung nicht mehr ändern."
       }
     },
     "sent": {
@@ -417,7 +305,7 @@
         }
       },
       "returns": {
-        "title": "Rücksendungen & Rückerstattungen",
+        "title": "Rücksendungen und Rückerstattungen",
         "description": "Rücksendung innerhalb von 14 Tagen oder beschädigt erhalten.",
         "intro": "Sie haben 14 Tage Zeit, eine Bestellung zurückzusenden. Zurückgesendete Artikel müssen unbenutzt und in der Originalverpackung sein, und Sie tragen die Rücksendekosten. Bei beschädigten oder falschen Artikeln beschreiben Sie bitte, was nicht stimmt.",
         "messagePlaceholder": "Zum Beispiel: welche(n) Artikel Sie zurücksenden möchten und warum, oder was an dem erhaltenen Artikel nicht stimmt.",
@@ -454,6 +342,7 @@
     "title": "Bestellung #{number}",
     "placedOn": "Aufgegeben am {date}",
     "timelineHeading": "Bestellstatus",
+    "canceled": "Diese Bestellung wurde storniert.",
     "timeline": {
       "placed": "Aufgegeben",
       "paid": "Bezahlt",
@@ -462,16 +351,275 @@
       "delivered": "Zugestellt"
     },
     "itemsHeading": "Artikel",
-    "quantity": "{count}×",
+    "quantity": "Anzahl",
     "subtotal": "Zwischensumme",
     "shipping": "Versand",
     "total": "Gesamt",
     "shippingAddress": "Lieferadresse",
     "shippingMethod": "Versandart",
-    "shipments": "Sendungen",
-    "shippedOn": "Versendet am {date}",
-    "trackAndTrace": "Sendungsverfolgung",
+    "shipments": "Sendung",
     "notFoundTitle": "Bestellung nicht gefunden",
-    "notFoundBody": "Wir konnten diese Bestellung nicht finden. Nutzen Sie den Link aus Ihrer Bestätigungs-E-Mail oder melden Sie sich in Ihrem Konto an."
+    "notFoundBody": "Nutzen Sie den Link aus Ihrer Bestätigungs-E-Mail oder melden Sie sich in Ihrem Konto an.",
+    "item": "Artikel",
+    "amount": "Betrag",
+    "discount": "Rabatt",
+    "shippedWith": "Versendet am {date} mit {method}",
+    "trackPackage": "Paket verfolgen ({number})",
+    "problemTitle": "Stimmt etwas nicht?",
+    "problemText": "Sie haben 14 Tage Zeit für eine Rücksendung.",
+    "startReturn": "Rücksendung anmelden",
+    "combined": "Wir bewahren alles für Sie auf und versenden es zusammen in einem Paket.",
+    "paidTogether": "Sie haben diese Sendung zusammen bezahlt mit:"
+  },
+  "nav": {
+    "label": "Hauptmenü",
+    "home": "Startseite",
+    "account": "Konto",
+    "logIn": "Anmelden",
+    "cart": "Warenkorb",
+    "cartCount": "{count} Artikel | {count} Artikel",
+    "preorders": "Vorbestellungen",
+    "support": "Support",
+    "languages": "Sprache"
+  },
+  "footer": {
+    "orders": "Bestellungen",
+    "shipping": "Versand",
+    "returns": "Rücksendungen",
+    "payments": "Zahlungen",
+    "label": "Hilfe und Kontakt"
+  },
+  "sections": {
+    "tcg": {
+      "name": "TCG",
+      "all": "Alle TCG",
+      "description": "Einzelkarten, Booster-Packs und Booster-Boxen für Ihr Deck oder Ihre Sammlung.",
+      "tile": "Karten, Packs, Booster-Boxen"
+    },
+    "figures": {
+      "name": "Figuren",
+      "all": "Alle Figuren",
+      "description": "Von der Preisfigur bis zum Sammlermodell, für Ihr Regal oder Ihren Schreibtisch.",
+      "tile": "Von Preisfigur bis Sammlermodell"
+    },
+    "plush": {
+      "name": "Plüschtiere",
+      "all": "Alle Plüschtiere",
+      "description": "Weich, groß und klein. Vom Taschenformat bis 32 cm.",
+      "tile": "Weich, groß und klein"
+    },
+    "keychains": {
+      "name": "Schlüssel­anhänger",
+      "all": "Alle Schlüsselanhänger",
+      "description": "Ihre Lieblingsfigur an Schlüssel oder Tasche, aus Acryl oder Metall.",
+      "tile": "Acryl und Metall"
+    },
+    "misc": {
+      "name": "Sonstiges"
+    }
+  },
+  "categories": {
+    "singles": {
+      "name": "Einzelkarten",
+      "description": "Kaufen Sie die Karte, die Ihrem Deck noch fehlt."
+    },
+    "packs": {
+      "name": "Booster-Packs",
+      "description": "Versuchen Sie Ihr Glück mit einzelnen Boostern."
+    },
+    "boosters": {
+      "name": "Booster-Boxen",
+      "description": "Boxen voller Booster und Extras."
+    },
+    "prize-figures": {
+      "name": "Preisfiguren",
+      "description": "Tolle Figuren zu niedrigen Preisen."
+    },
+    "scale-figures": {
+      "name": "Sammelfiguren",
+      "description": "Detaillierte Modelle im Maßstab, das Prunkstück in Ihrem Regal."
+    },
+    "noodle-stoppers": {
+      "name": "Noodle Stoppers",
+      "description": "Figuren, die auf Ihrem Nudelbecher sitzen, während Sie warten."
+    },
+    "nendoroids": {
+      "name": "Nendoroids",
+      "description": "Kleine Figuren mit großen Köpfen und wechselbaren Gesichtern."
+    },
+    "action-figures": {
+      "name": "Actionfiguren",
+      "description": "Bewegliche Figuren für jede Pose."
+    },
+    "chibi-figures": {
+      "name": "Chibi-Figuren",
+      "description": "Ihre Lieblingsfiguren, klein und niedlich."
+    },
+    "pop-up-parade": {
+      "name": "Pop Up Parade",
+      "description": "Erschwingliche Figuren von Good Smile Company."
+    },
+    "acrylic-keychains": {
+      "name": "Acryl-Schlüsselanhänger",
+      "description": "Leicht, bunt und immer dabei."
+    },
+    "metal-keychains": {
+      "name": "Metall-Schlüsselanhänger",
+      "description": "Extrem robuste Schlüsselanhänger."
+    }
+  },
+  "catalog": {
+    "kinds": "Arten",
+    "count": "{count} Produkt | {count} Produkte",
+    "priceUnavailable": "Preis nicht verfügbar",
+    "regularPrice": "Regulärer Preis {price}",
+    "addToCart": "{title} in den Warenkorb",
+    "loadMore": "Mehr Produkte laden",
+    "loadError": "Beim Laden der Produkte ist etwas schiefgegangen.",
+    "retry": "Erneut versuchen",
+    "empty": "Davon haben wir gerade nichts. Versuchen Sie eine andere Verfügbarkeit.",
+    "emptyCategory": "Noch keine Produkte in dieser Kategorie.",
+    "showAll": "Alles anzeigen",
+    "status": {
+      "in_stock": "Auf Lager",
+      "count": "{count} auf Lager",
+      "preorder": "Vorbestellung, {month}",
+      "backorder": "Auf Nachbestellung",
+      "sold_out": "Nicht auf Lager"
+    },
+    "availability": {
+      "label": "Verfügbarkeit",
+      "all": "Alles",
+      "in_stock": "Auf Lager",
+      "preorder": "Vorbestellung"
+    },
+    "sort": {
+      "label": "Sortieren",
+      "recommended": "Empfohlen",
+      "newest": "Neueste zuerst",
+      "title": "Name (A-Z)",
+      "price_asc": "Preis: aufsteigend",
+      "price_desc": "Preis: absteigend"
+    }
+  },
+  "search": {
+    "title": "Suchen",
+    "description": "Durchsuchen Sie alle TCG-Karten, Figuren, Plüschtiere und Schlüsselanhänger von AnimeNL nach Stichwort, Serie oder Kategorie.",
+    "placeholder": "Serie oder Figur suchen",
+    "button": "Suchen",
+    "filters": "Filter",
+    "openFilters": "Filter und Sortierung",
+    "closeFilters": "Filter schließen",
+    "clearFilters": "Filter zurücksetzen",
+    "categoryLabel": "Kategorie",
+    "allCategories": "Alle Kategorien",
+    "seriesLabel": "Serie",
+    "allSeries": "Alle Serien",
+    "seriesPlaceholder": "Serie suchen",
+    "noSeries": "Keine Serie gefunden",
+    "priceLabel": "Preis (€)",
+    "minPriceLabel": "Mindestpreis",
+    "maxPriceLabel": "Höchstpreis",
+    "minPrice": "Von",
+    "maxPrice": "Bis",
+    "addedLabel": "Hinzugefügt",
+    "addedAny": "Beliebig",
+    "addedDays": "Letzte {days} Tage",
+    "availabilityLabel": "Verfügbarkeit",
+    "inStock": "Nur auf Lager",
+    "onSale": "Nur Angebote",
+    "noResultsTitle": "Nichts gefunden",
+    "noResults": "Keine Produkte gefunden, die Ihren Kriterien entsprechen."
+  },
+  "home": {
+    "title": "Anime-Figuren, Plüschtiere und Karten",
+    "description": "Kaufen Sie TCG-Karten, Figuren, Plüschtiere und Schlüsselanhänger bei AnimeNL, dem niederländischen Webshop für Anime-Merchandise. Schneller Versand und 14 Tage Rückgabe.",
+    "heroTitle": "Figuren, Plüschtiere und Karten aus Ihrer Lieblings­serie",
+    "heroText": "Der niederländische Webshop für Anime-Merchandise. Was auf Lager ist, kommt innerhalb von 2 bis 3 Werktagen bei Ihnen an.",
+    "inStock": "Jetzt auf Lager",
+    "allInStock": "Alles auf Lager",
+    "chooseSeries": "Wählen Sie Ihre Serie",
+    "moreSeries": "Mehr",
+    "categories": "Kategorien",
+    "preordersHeading": "Vorbestellungen nach Monat",
+    "allPreorders": "Alle Vorbestellungen",
+    "service": {
+      "shipping": {
+        "title": "Kostenloser Versand",
+        "text": "Ab {amount}, in 2 bis 3 Werktagen bei Ihnen"
+      },
+      "returns": {
+        "title": "14 Tage Rückgabe",
+        "text": "Unbenutzt und in der Originalverpackung"
+      },
+      "payment": {
+        "title": "iDEAL und Kreditkarte",
+        "text": "Sicher bezahlen über Mollie"
+      },
+      "reviews": {
+        "title": "4.0 bei Trustpilot",
+        "text": "Lesen Sie, was andere Fans sagen"
+      }
+    },
+    "stickers": {
+      "fern": "Figur von Fern aus Frieren",
+      "rin": "Plüschtier von Rin Kagamine",
+      "asuka": "Plüschtier von Asuka aus Evangelion",
+      "luffy": "Magnet von Luffy in Gear 5",
+      "maomao": "Figur von Maomao aus The Apothecary Diaries",
+      "tanjiro": "Glückskatze von Tanjiro aus Demon Slayer"
+    },
+    "freeShipping": "Kostenloser Versand ab {amount}"
+  },
+  "preorders": {
+    "title": "Vorbestellungen",
+    "description": "Jetzt reservieren. Wir versenden Ihre Bestellung, sobald der Artikel erschienen und bei uns eingetroffen ist.",
+    "monthsLabel": "Erscheinungsmonat",
+    "allMonths": "Alle Monate",
+    "showMonth": "Alle {count} im {month}",
+    "empty": "Zurzeit gibt es keine Vorbestellungen. Schauen Sie bald wieder vorbei."
+  },
+  "quantity": {
+    "label": "Anzahl",
+    "decrease": "Eins weniger",
+    "increase": "Eins mehr"
+  },
+  "error": {
+    "notFoundTitle": "Diese Seite gibt es nicht",
+    "notFoundText": "Vielleicht ist das Produkt nicht mehr da oder der Link abgelaufen. Die Suche hilft Ihnen bestimmt weiter.",
+    "title": "Etwas ist schiefgegangen",
+    "text": "Bitte versuchen Sie es gleich erneut. Falls es wieder passiert, schreiben Sie uns an {email}.",
+    "toShop": "Zum Shop"
+  },
+  "shipments": {
+    "name": "Sendung {number} von {count}",
+    "single": "Eine Sendung",
+    "shipsNow": "In 2 bis 3 Werktagen bei Ihnen",
+    "shipsOn": "Voraussichtlich ab {date}",
+    "shipsLater": "Sobald alles auf Lager ist",
+    "heading": "Zusammen oder getrennt versenden?",
+    "intro": "Die Artikel in Ihrem Warenkorb sind nicht alle gleichzeitig lieferbar. Sie bezahlen immer nur einmal.",
+    "together": {
+      "title": "Alles zusammen in einem Paket",
+      "text": "Wir bewahren alles auf, bis der letzte Artikel da ist, voraussichtlich ab {date}. Sie zahlen nur einmal Versandkosten.",
+      "textLater": "Wir bewahren alles auf, bis der letzte Artikel auf Lager ist. Sie zahlen nur einmal Versandkosten."
+    },
+    "split": {
+      "title": "Alles so schnell wie möglich",
+      "text": "{count} Sendungen, jede mit eigenen Versandkosten. Ab {amount} pro Sendung ist der Versand kostenlos."
+    },
+    "custom": {
+      "title": "Selbst einteilen",
+      "text": "Wählen Sie für jeden Artikel, mit welcher Sendung er kommt."
+    },
+    "shipsWithLabel": "Mit welcher Sendung kommt {title}?",
+    "shipsWithNow": "Sofortige Sendung",
+    "shipsWithDate": "Sendung vom {date}",
+    "shipsWithLater": "Sendung, sobald es auf Lager ist",
+    "inStock": "Auf Lager",
+    "backorder": "Nachbestellung",
+    "released": "Erscheint {date}",
+    "error": "Ihre Auswahl konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+    "saved": "Ihre Auswahl wurde gespeichert. Sie erhalten alles in einer Sendung. | Ihre Auswahl wurde gespeichert. Sie erhalten {count} Sendungen."
   }
 }

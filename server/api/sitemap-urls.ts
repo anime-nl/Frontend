@@ -1,5 +1,5 @@
-import type {StoreProductListResponse} from '@medusajs/types'
-import {fetchMatureIds} from '../utils/matureProducts'
+import type {CatalogPage} from '#shared/utils/catalog'
+import {categoryPaths} from '#shared/utils/shopSections'
 
 const PAGE_SIZE = 100
 
@@ -13,44 +13,36 @@ const LOCALES = [
 ] as const
 
 /**
- * Product URLs change as the Medusa catalog changes, so the sitemap module fetches them from here on
- * demand. Emits one entry per product per locale, cross-linked via `alternatives` for hreflang - the
- * sitemap module's automatic i18n fan-out only covers statically-defined pages, not this dynamic source.
- * Leaves out mature figures, so search engines do not list them.
- * @returns One sitemap entry per product per locale, paginated through the full Medusa catalog
+ * @param path A page's path without locale prefix
+ * @param lastmod When the page last changed, if known
+ * @returns The page's sitemap entries, one per locale and linked to each other for hreflang
+ */
+function localizedEntries(path: string, lastmod?: string) {
+    const alternatives = LOCALES.map(({prefix, languageTag}) => ({hreflang: languageTag, href: prefix + path}))
+    return LOCALES.map(({prefix, languageTag}) => ({
+        loc: prefix + path,
+        lastmod,
+        _sitemap: languageTag,
+        alternatives
+    }))
+}
+
+/**
+ * Lists the pages the sitemap module cannot find by itself: the category pages and every product. Products change
+ * with the Medusa catalog, so the module asks for them on demand. Mature figures are never listed, whoever asks.
+ * @returns One sitemap entry per page per locale
  */
 export default defineSitemapEventHandler(async (event) => {
-    const urls: {loc: string; lastmod?: string; _sitemap: string; alternatives: {hreflang: string; href: string}[]}[] =
-        []
-    let offset = 0
+    const urls = categoryPaths.flatMap((path) => localizedEntries(path))
     let count = Infinity
 
     try {
-        const matureIds = await fetchMatureIds(event)
-
-        while (offset < count) {
-            const response = await medusaFetch<StoreProductListResponse>(event, 'products', {
-                query: {limit: PAGE_SIZE, offset, fields: 'id,updated_at'}
+        for (let offset = 0; offset < count; offset += PAGE_SIZE) {
+            const page = await medusaFetch<CatalogPage>(event, 'catalog/products', {
+                query: {limit: PAGE_SIZE, offset, sort: 'newest'}
             })
-
-            for (const product of response.products.filter(({id}) => !matureIds.has(id))) {
-                const alternatives = LOCALES.map(({prefix, languageTag}) => ({
-                    hreflang: languageTag,
-                    href: `${prefix}/product/${product.id}`
-                }))
-
-                for (const {prefix, languageTag} of LOCALES) {
-                    urls.push({
-                        loc: `${prefix}/product/${product.id}`,
-                        lastmod: product.updated_at ?? undefined,
-                        _sitemap: languageTag,
-                        alternatives
-                    })
-                }
-            }
-
-            count = response.count
-            offset += PAGE_SIZE
+            urls.push(...page.products.flatMap(({id, updated_at}) => localizedEntries(`/product/${id}`, updated_at)))
+            count = page.count
         }
     } catch {
         throw createError({statusCode: 500, statusMessage: 'Could not fetch products'})

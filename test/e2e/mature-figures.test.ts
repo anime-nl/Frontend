@@ -15,7 +15,6 @@ afterAll(() => medusa.stop())
 
 await setup({server: true, env: {NUXT_MEDUSA_SERVER_URL: medusa.url, NUXT_MEDUSA_PUBLISHABLE_KEY: 'pk_test'}})
 
-const SHOW = {headers: {cookie: 'mature-figures=show'}}
 const LEAK = /Secret Figure|secret\.jpg/
 
 describe('a visitor who did not ask for mature figures', () => {
@@ -27,7 +26,7 @@ describe('a visitor who did not ask for mature figures', () => {
     })
 
     it('is asked about them above the figures', async () => {
-        expect(await $fetch<string>('/products/figures')).toContain('Wil je ze ook zien?')
+        expect(await $fetch<string>('/products/figures')).toContain('Wil je ze wel zien?')
     })
 
     it('is asked first on a direct link, on a page that gives nothing away and is not indexed', async () => {
@@ -40,25 +39,52 @@ describe('a visitor who did not ask for mature figures', () => {
     })
 
     it('does not find them in the search results', async () => {
-        const {products} = await $fetch<{products: {id: string}[]}>('/api/products?limit=12')
+        const {products} = await $fetch<{products: {id: string}[]}>('/api/catalog/products?limit=12')
 
         expect(products.map(({id}) => id)).toEqual(['prod_plain'])
     })
 })
 
 describe('a visitor who asked for mature figures', () => {
-    // The cookie has to reach the API while the server renders the page, or the figures would stay hidden
-    it.each(['/', '/products/figures', '/product/prod_mature'])('sees them on %s', async (path) => {
-        const html = await $fetch<string>(path, SHOW)
+    it('gets them from the API for this request only', async () => {
+        const asked = await $fetch<{products: {id: string}[]}>('/api/catalog/products?mature=true')
+        const later = await $fetch<{products: {id: string}[]}>('/api/catalog/products')
 
-        expect(html).toContain('Secret Figure')
-        expect(html).not.toContain('Wil je ze')
+        expect(asked.products.map(({id}) => id)).toContain('prod_mature')
+        expect(later.products.map(({id}) => id)).not.toContain('prod_mature')
+    })
+
+    // Earlier versions of the site saved this choice, and those cookies last for a year
+    it.each(['/', '/products/figures', '/product/prod_mature'])('starts without them again on %s', async (path) => {
+        const html = await $fetch<string>(path, {headers: {cookie: 'mature-figures=show'}})
+
+        expect(html).not.toMatch(LEAK)
+    })
+})
+
+describe('a visitor who chose to keep mature figures hidden', () => {
+    it('is not asked again', async () => {
+        const html = await $fetch<string>('/products/figures', {headers: {cookie: 'mature-figures=hide'}})
+
+        expect(html).toContain('Plain Figure')
+        expect(html).not.toContain('Wil je ze wel zien?')
+        expect(html).not.toMatch(LEAK)
     })
 })
 
 describe('everyone', () => {
-    it('gets a 404 for a product that does not exist', async () => {
-        expect((await fetch('/product/prod_unknown')).status).toBe(404)
+    it.each(['/product/prod_unknown', '/products/unknown', '/products/figures/unknown'])(
+        'gets a 404 for %s, which does not exist',
+        async (path) => {
+            expect((await fetch(path)).status).toBe(404)
+        }
+    )
+
+    it('is sent from the old product overview to the search page', async () => {
+        const response = await fetch('/products', {redirect: 'manual'})
+
+        expect(response.status).toBe(301)
+        expect(response.headers.get('location')).toBe('/search')
     })
 
     it('gets a sitemap without mature figures', async () => {

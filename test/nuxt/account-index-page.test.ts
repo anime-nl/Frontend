@@ -95,6 +95,19 @@ describe('account page', () => {
         expect(wrapper.find('a[href="/orders/order_1"]').exists()).toBe(true)
     })
 
+    it('says which shipment an order is when the purchase was split', async () => {
+        const order = {status: 'pending', currency_code: 'eur', total: 21.8}
+        orders = [
+            {...order, id: 'order_1', display_id: 42, metadata: {shipment: {number: 1, count: 2}}},
+            {...order, id: 'order_2', display_id: 44, metadata: {shipment: {number: 1, count: 1}}}
+        ]
+        wrapper = await mountAccount()
+
+        const [split, single] = wrapper.findAll('tbody tr')
+        expect(split!.text()).toContain('Zending 1 van 2')
+        expect(single!.text()).not.toContain('Zending')
+    })
+
     it('falls back to the order id when it has no display id', async () => {
         orders = [{id: 'order_1', display_id: null, status: 'completed', currency_code: 'eur', total: 21.8}]
         wrapper = await mountAccount()

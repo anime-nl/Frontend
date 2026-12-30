@@ -28,7 +28,15 @@ const cartWithItems = {
             quantity: 2,
             unit_price: 10.9
         }
-    ]
+    ] as {
+        id: string
+        title: string
+        thumbnail: string
+        variant_title: string
+        quantity: number
+        unit_price: number
+        product?: {metadata: Record<string, string>}
+    }[]
 }
 
 let cart: typeof cartWithItems | null = cartWithItems
@@ -39,6 +47,7 @@ let applyShouldFail = false
 let applyFailureStatusMessage = 'That promo code is not valid.'
 let applyFailureCode: string | undefined
 let removeShouldFail = false
+let updateShouldFail = false
 
 registerEndpoint('/api/cart', () => ({cart}))
 registerEndpoint('/api/cart/promotions', {
@@ -69,6 +78,7 @@ registerEndpoint('/api/cart/items/item_1', {
     method: 'PUT',
     handler: async (event) => {
         lastPutBody = await readBody(event)
+        if (updateShouldFail) throw createError({statusCode: 400})
         return {
             cart: {
                 ...cartWithItems,
@@ -99,6 +109,7 @@ beforeEach(() => {
     applyFailureStatusMessage = 'That promo code is not valid.'
     applyFailureCode = undefined
     removeShouldFail = false
+    updateShouldFail = false
     forwardSetCookieMock.mockClear()
 })
 
@@ -111,27 +122,17 @@ describe('cart page', () => {
         wrapper = await mountCart()
 
         expect(wrapper.text()).toContain('Acrylic Zhongli Keychain')
-        const quantityInput = wrapper.findComponent({name: 'UInputNumber'})
-        expect(quantityInput.props('modelValue')).toBe(2)
-        expect(wrapper.text()).toContain(eur(10.9))
+        expect(wrapper.find('output').text()).toBe('2')
+        expect(wrapper.find('ul li').text()).toContain(eur(21.8))
     })
 
-    it('stacks a line item vertically on narrow screens instead of overflowing', async () => {
-        wrapper = await mountCart()
-
-        const row = wrapper.findComponent({name: 'UInputNumber'}).element.closest('[class*="flex-col"]')
-        expect(row?.className).toContain('flex-col')
-        expect(row?.className).toContain('sm:flex-row')
-    })
-
-    it('shows the price excl. VAT, the VAT amount, the incl.-VAT subtotal and the total', async () => {
+    it('shows the price excl. VAT, the VAT amount and the total', async () => {
         wrapper = await mountCart()
 
         expect(wrapper.text()).toContain('Prijs excl. btw')
         expect(wrapper.text()).toContain(eur(18.0))
         expect(wrapper.text()).toContain('Btw')
         expect(wrapper.text()).toContain(eur(3.8))
-        expect(wrapper.text()).toContain('Subtotaal')
         expect(wrapper.text()).toContain('Totaal')
         expect(wrapper.text()).toContain(eur(21.8))
     })
@@ -143,7 +144,7 @@ describe('cart page', () => {
     })
 
     it('shows a discount row, and the breakdown rows reconcile, when a discount is applied', async () => {
-        // A 10% promo code on a 100.00 excl.-VAT, 21% item: excl. VAT + VAT - discount = subtotal.
+        // A 10% promo code on a 100.00 excl.-VAT, 21% item: excl. VAT + VAT - discount = total.
         cart = {
             ...cartWithItems,
             item_subtotal: 100.0,
@@ -161,11 +162,54 @@ describe('cart page', () => {
         expect(wrapper.text()).toContain(eur(108.9))
     })
 
-    it('does not show a variant line for an item with no variant title', async () => {
-        cart = {...cartWithItems, items: [{...cartWithItems.items[0]!, variant_title: null as unknown as string}]}
+    it('does not show the name Medusa gives the only variant of a product', async () => {
         wrapper = await mountCart()
 
         expect(wrapper.text()).not.toContain('Default')
+    })
+
+    it('shows which variant was chosen when there are several', async () => {
+        cart = {...cartWithItems, items: [{...cartWithItems.items[0]!, variant_title: 'Large'}]}
+        wrapper = await mountCart()
+
+        expect(wrapper.text()).toContain('Large')
+    })
+
+    it('says when a pre-order in the cart is released', async () => {
+        const item = {...cartWithItems.items[0]!, product: {metadata: {preorder_release_date: '2999-12-01'}}}
+        cart = {...cartWithItems, items: [item]}
+        wrapper = await mountCart()
+
+        expect(wrapper.text()).toContain('Pre-order, verschijnt 1 december 2999')
+    })
+
+    it('does not let the quantity go below one', async () => {
+        cart = {...cartWithItems, items: [{...cartWithItems.items[0]!, quantity: 1}]}
+        wrapper = await mountCart()
+
+        expect(wrapper.find('button[aria-label="Eén minder"]').attributes('disabled')).toBeDefined()
+    })
+
+    it('says so when the quantity cannot be changed, for example without enough stock', async () => {
+        updateShouldFail = true
+        useToast().clear()
+        wrapper = await mountCart()
+
+        await wrapper.find('button[aria-label="Eén meer"]').trigger('click')
+
+        await vi.waitFor(() => expect(useToast().toasts.value[0]?.title).toContain('kon niet worden aangepast'))
+        expect(wrapper.find('output').text()).toBe('2')
+    })
+
+    it('mentions shipping costs only while shipping is not free', async () => {
+        wrapper = await mountCart()
+        expect(wrapper.text()).toContain('Verzendkosten zie je bij het afrekenen.')
+        wrapper.unmount()
+
+        cart = {...cartWithItems, item_total: 100}
+        wrapper = await mountCart()
+        await vi.waitFor(() => expect(wrapper!.text()).toContain('We verzenden je bestelling gratis.'))
+        expect(wrapper.text()).not.toContain('Verzendkosten')
     })
 
     it('shows the empty-cart state when the cart has no items', async () => {
@@ -178,10 +222,7 @@ describe('cart page', () => {
     it('removing an item calls the delete endpoint', async () => {
         wrapper = await mountCart()
 
-        const removeButton = wrapper!
-            .findAllComponents({name: 'UButton'})
-            .find((button) => button.props('icon') === 'i-lucide-trash-2')
-        await removeButton!.trigger('click')
+        await wrapper.find('button[aria-label="Acrylic Zhongli Keychain verwijderen"]').trigger('click')
 
         await vi.waitFor(() => expect(lastDeletedItemId).toBe('item_1'))
     })
@@ -189,8 +230,7 @@ describe('cart page', () => {
     it('updating the quantity calls the update endpoint', async () => {
         wrapper = await mountCart()
 
-        const quantityInput = wrapper.findComponent({name: 'UInputNumber'})
-        await quantityInput.vm.$emit('update:modelValue', 3)
+        await wrapper.find('button[aria-label="Eén meer"]').trigger('click')
 
         await vi.waitFor(() => expect(lastPutBody).toEqual({quantity: 3}))
     })
@@ -213,13 +253,12 @@ describe('cart page', () => {
         applyShouldFail = false
         wrapper = await mountCart()
 
-        await wrapper.find('input[placeholder="Promocode"]').setValue('WELCOME10')
-        const applyButton = wrapper.findAllComponents({name: 'UButton'}).find((button) => button.text() === 'Toepassen')
-        await applyButton!.trigger('click')
+        await wrapper.find('#promo-code').setValue('WELCOME10')
+        await wrapper.find('form').trigger('submit')
 
         await vi.waitFor(() => expect(lastPromotionBody).toEqual({code: 'WELCOME10'}))
         await vi.waitFor(() => expect(wrapper!.text()).toContain('WELCOME10'))
-        expect((wrapper.find('input[placeholder="Promocode"]').element as HTMLInputElement).value).toBe('')
+        expect((wrapper.find('#promo-code').element as HTMLInputElement).value).toBe('')
     })
 
     // The server tags a 400 with no Medusa-specific message as {data: {code: 'invalidPromoCode'}}
@@ -230,12 +269,11 @@ describe('cart page', () => {
         applyFailureCode = 'invalidPromoCode'
         wrapper = await mountCart()
 
-        await wrapper.find('input[placeholder="Promocode"]').setValue('BADCODE')
-        const applyButton = wrapper.findAllComponents({name: 'UButton'}).find((button) => button.text() === 'Toepassen')
-        await applyButton!.trigger('click')
+        await wrapper.find('#promo-code').setValue('BADCODE')
+        await wrapper.find('form').trigger('submit')
 
         await vi.waitFor(() => expect(wrapper!.text()).toContain('Deze promocode is niet geldig.'))
-        expect((wrapper.find('input[placeholder="Promocode"]').element as HTMLInputElement).value).toBe('BADCODE')
+        expect((wrapper.find('#promo-code').element as HTMLInputElement).value).toBe('BADCODE')
     })
 
     it('shows the server error message when applying a promo code fails for a reason other than an invalid code', async () => {
@@ -243,9 +281,8 @@ describe('cart page', () => {
         applyFailureStatusMessage = 'Could not apply promo code'
         wrapper = await mountCart()
 
-        await wrapper.find('input[placeholder="Promocode"]').setValue('WELCOME10')
-        const applyButton = wrapper.findAllComponents({name: 'UButton'}).find((button) => button.text() === 'Toepassen')
-        await applyButton!.trigger('click')
+        await wrapper.find('#promo-code').setValue('WELCOME10')
+        await wrapper.find('form').trigger('submit')
 
         await vi.waitFor(() => expect(wrapper!.text()).toContain('Could not apply promo code'))
         expect(wrapper.text()).not.toContain('not valid')
@@ -256,10 +293,7 @@ describe('cart page', () => {
         wrapper = await mountCart()
         await vi.waitFor(() => expect(wrapper!.text()).toContain('WELCOME10'))
 
-        const removeButton = wrapper
-            .findAllComponents({name: 'UButton'})
-            .find((button) => button.props('icon') === 'i-lucide-x')
-        await removeButton!.trigger('click')
+        await wrapper.find('button[aria-label="WELCOME10 verwijderen"]').trigger('click')
 
         await vi.waitFor(() => expect(lastPromotionBody).toEqual({code: 'WELCOME10'}))
     })
@@ -270,10 +304,7 @@ describe('cart page', () => {
         wrapper = await mountCart()
         await vi.waitFor(() => expect(wrapper!.text()).toContain('WELCOME10'))
 
-        const removeButton = wrapper
-            .findAllComponents({name: 'UButton'})
-            .find((button) => button.props('icon') === 'i-lucide-x')
-        await removeButton!.trigger('click')
+        await wrapper.find('button[aria-label="WELCOME10 verwijderen"]').trigger('click')
 
         await vi.waitFor(() => expect(wrapper!.text()).toContain('kon niet worden verwijderd'))
         expect(wrapper.text()).toContain('WELCOME10')
@@ -290,9 +321,6 @@ describe('cart page', () => {
         wrapper = await mountCart()
         await vi.waitFor(() => expect(wrapper!.text()).toContain('AUTO10'))
 
-        const removeButton = wrapper
-            .findAllComponents({name: 'UButton'})
-            .find((button) => button.props('icon') === 'i-lucide-x')
-        expect(removeButton).toBeUndefined()
+        expect(wrapper.find('button[aria-label="AUTO10 verwijderen"]').exists()).toBe(false)
     })
 })

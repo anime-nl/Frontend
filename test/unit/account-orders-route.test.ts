@@ -37,7 +37,7 @@ describe('GET /api/account/orders', () => {
         await expect(callRoute()).resolves.toEqual({orders: [{id: 'order_1'}]})
         expect(medusaFetch).toHaveBeenCalledWith(expect.anything(), 'orders', {
             token: 'tok_123',
-            query: {limit: 20, order: '-created_at'}
+            query: {limit: 20, order: '-created_at', fields: '+metadata'}
         })
     })
 })

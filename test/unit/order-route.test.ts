@@ -32,18 +32,60 @@ async function callRoute() {
     return (handler as (event: H3Event) => Promise<unknown>)({} as H3Event)
 }
 
+const order = {id: 'order_1'}
+
+/** Lets Medusa answer for an order that is part of a purchase, and for a customer who owns it. */
+function mockMedusa(purchase: unknown[] = []) {
+    medusaFetch.mockImplementation(async (_event: unknown, path: string) => {
+        if (path === 'orders') return {orders: [order]}
+        return path === 'orders/order_1/shipments' ? {orders: purchase} : {order}
+    })
+}
+
 describe('GET /api/orders/:id', () => {
     it('returns the order for a valid token without any session', async () => {
         getQuery.mockReturnValue({token: signOrderId('order_1', 'test-secret')})
-        medusaFetch.mockResolvedValue({order: {id: 'order_1'}})
+        mockMedusa()
 
-        await expect(callRoute()).resolves.toEqual({order: {id: 'order_1'}})
+        await expect(callRoute()).resolves.toEqual({order, purchase: []})
         expect(medusaFetch).toHaveBeenCalledWith(expect.anything(), 'orders/order_1', expect.anything())
+    })
+
+    it('adds the orders that were paid together, each with a token for its own page', async () => {
+        getQuery.mockReturnValue({token: signOrderId('order_1', 'test-secret')})
+        const shipment = {number: 2, count: 2, ships_on: '2027-03-31', combined: false}
+        mockMedusa([{id: 'order_2', display_id: 43, status: 'pending', total: 10, shipped: true, shipment}])
+
+        await expect(callRoute()).resolves.toEqual({
+            order,
+            purchase: [
+                {
+                    id: 'order_2',
+                    display_id: 43,
+                    status: 'pending',
+                    shipped: true,
+                    shipment,
+                    token: signOrderId('order_2', 'test-secret')
+                }
+            ]
+        })
+    })
+
+    it('still returns the order when the other orders cannot be loaded', async () => {
+        const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+        getQuery.mockReturnValue({token: signOrderId('order_1', 'test-secret')})
+        medusaFetch.mockImplementation(async (_event: unknown, path: string) => {
+            if (path.endsWith('/shipments')) throw new Error('not deployed yet')
+            return {order}
+        })
+
+        await expect(callRoute()).resolves.toEqual({order, purchase: []})
+        consoleError.mockRestore()
     })
 
     it('requests the shipping methods and the tracking labels of the fulfillments', async () => {
         getQuery.mockReturnValue({token: signOrderId('order_1', 'test-secret')})
-        medusaFetch.mockResolvedValue({order: {id: 'order_1'}})
+        mockMedusa()
 
         await callRoute()
 
@@ -66,11 +108,9 @@ describe('GET /api/orders/:id', () => {
 
     it('returns the order to the signed-in customer who owns it', async () => {
         getCookie.mockReturnValue('tok_123')
-        medusaFetch.mockImplementation(async (_event: unknown, path: string) =>
-            path === 'orders' ? {orders: [{id: 'order_1'}]} : {order: {id: 'order_1'}}
-        )
+        mockMedusa()
 
-        await expect(callRoute()).resolves.toEqual({order: {id: 'order_1'}})
+        await expect(callRoute()).resolves.toEqual({order, purchase: []})
         expect(medusaFetch).toHaveBeenCalledWith(expect.anything(), 'orders', {
             token: 'tok_123',
             query: {id: 'order_1', fields: 'id'}

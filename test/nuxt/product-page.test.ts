@@ -2,6 +2,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {mountSuspended, registerEndpoint} from '@nuxt/test-utils/runtime'
 import {createError, readBody} from 'h3'
 import ProductPage from '~/pages/product/[id]/index.vue'
+import {catalogProduct} from '../fixtures/catalogProduct'
 import product from '../fixtures/product.json'
 
 const backorderableInStock = structuredClone(product.product)
@@ -74,8 +75,12 @@ registerEndpoint('/api/products/prod_discounted', () => ({product: discounted, r
 registerEndpoint('/api/products/prod_single_image', () => ({product: singleImage, region_id: 'reg_nl'}))
 registerEndpoint('/api/products/prod_no_images', () => ({product: noImages, region_id: 'reg_nl'}))
 registerEndpoint('/api/products/prod_multi_variant', () => ({product: multiVariant, region_id: 'reg_nl'}))
-registerEndpoint('/api/cart', () => ({cart: null}))
+registerEndpoint('/api/cart', () => ({cart}))
 
+const related = {products: [catalogProduct({title: 'Klee Keychain'})], series: 'Genshin Impact'}
+registerEndpoint(`/api/catalog/related/${product.product.id}`, () => related)
+
+let cart: {item_total: number; currency_code: string} | null = null
 let lastCartItemsBody: unknown
 let itemsShouldFail = false
 
@@ -84,7 +89,8 @@ registerEndpoint('/api/cart/items', {
     handler: async (event) => {
         lastCartItemsBody = await readBody(event)
         if (itemsShouldFail) throw createError({statusCode: 500})
-        return {cart: {id: 'cart_1', items: [], currency_code: 'eur', subtotal: 0, total: 0}}
+        cart = {item_total: 80.05, currency_code: 'eur'}
+        return {cart}
     }
 })
 
@@ -93,9 +99,12 @@ let wrapper: Awaited<ReturnType<typeof mountProduct>> | undefined
 const mountProduct = (id = 'prod_1') => mountSuspended(ProductPage, {route: `/product/${id}`, attachTo: document.body})
 
 const addToCartButton = () =>
-    wrapper!.findAllComponents({name: 'UButton'}).find((button) => button.props('icon') === 'i-lucide-shopping-cart')
+    wrapper!
+        .findAllComponents({name: 'UButton'})
+        .find((button) => ['In mandje', 'Pre-order nu', 'Nu nabestellen'].includes(button.props('label') ?? ''))
 
 beforeEach(() => {
+    cart = null
     lastCartItemsBody = undefined
     itemsShouldFail = false
 })
@@ -111,28 +120,27 @@ describe('product page', () => {
         expect(wrapper.find('h1').text()).toBe(product.product.title)
     })
 
-    it('shows the product image scaled to fit, centered, and sized down on narrow screens', async () => {
+    it('shows another photo after choosing it', async () => {
         wrapper = await mountProduct()
 
-        const img = wrapper.find('img')
-        expect(img.classes()).toContain('h-80')
-        expect(img.classes()).toContain('sm:h-120')
-        expect(img.classes()).toContain('lg:h-160')
-        expect(img.classes()).toContain('object-contain')
-        expect(img.classes()).toContain('object-center')
+        await wrapper.find('button[aria-label="Foto 2 tonen"]').trigger('click')
+
+        expect(wrapper.find(`img[alt="${product.product.title}"]`).attributes('src')).toBe(
+            product.product.images[1]!.url
+        )
     })
 
     it('has no maximum quantity for a variant that is in stock and backorderable', async () => {
         wrapper = await mountProduct('prod_backorder')
 
-        const quantityInput = wrapper.findComponent({name: 'UInputNumber'})
-        expect(quantityInput.props('max')).toBeUndefined()
+        const quantityInput = wrapper.findComponent({name: 'CartQuantityStepper'})
+        expect(quantityInput.props('max')).toBe(Infinity)
     })
 
     it('caps the maximum quantity to the stock of a variant that is not backorderable', async () => {
         wrapper = await mountProduct()
 
-        const quantityInput = wrapper.findComponent({name: 'UInputNumber'})
+        const quantityInput = wrapper.findComponent({name: 'CartQuantityStepper'})
         expect(quantityInput.props('max')).toBe(25)
     })
 
@@ -141,8 +149,7 @@ describe('product page', () => {
             wrapper = await mountProduct('prod_preorder')
 
             expect(addToCartButton()!.props('label')).toBe('Pre-order nu')
-            expect(wrapper.text()).toContain('Beschikbaar als pre-order')
-            expect(wrapper.text()).toContain('1 december 2999')
+            expect(wrapper.text()).toContain('Verschijnt op 1 december 2999')
             expect(wrapper.text()).not.toContain('Nu nabestellen')
         })
 
@@ -164,7 +171,7 @@ describe('product page', () => {
             wrapper = await mountProduct('prod_sold_out_preorder')
 
             expect(addToCartButton()!.props('disabled')).toBe(true)
-            expect(wrapper.text()).not.toContain('Beschikbaar als pre-order')
+            expect(wrapper.text()).not.toContain('Verschijnt op')
         })
     })
 
@@ -177,10 +184,30 @@ describe('product page', () => {
         expect(lastCartItemsBody).toEqual({variant_id: product.product.variants[0]!.id, quantity: 1})
     })
 
+    it('shows the way to the cart and to free shipping after adding', async () => {
+        wrapper = await mountProduct()
+        expect(wrapper.find('[role="progressbar"]').exists()).toBe(false)
+
+        await addToCartButton()!.trigger('click')
+
+        await vi.waitFor(() =>
+            expect(wrapper!.text().replaceAll('\u00A0', ' ')).toContain('Besteed nog € 19,95 voor gratis verzending')
+        )
+        expect(wrapper.find('a[href="/cart"]').exists()).toBe(true)
+    })
+
+    it('shows more of the same series', async () => {
+        wrapper = await mountProduct()
+
+        expect(wrapper.text()).toContain('Meer van Genshin Impact')
+        expect(wrapper.text()).toContain('Klee Keychain')
+        expect(wrapper.find('a[href="/search?tag=Genshin+Impact"]').exists()).toBe(true)
+    })
+
     it('adds the chosen quantity to the cart', async () => {
         wrapper = await mountProduct()
 
-        await wrapper.findComponent({name: 'UInputNumber'}).vm.$emit('update:modelValue', 3)
+        await wrapper.findComponent({name: 'CartQuantityStepper'}).vm.$emit('update:modelValue', 3)
         await addToCartButton()!.trigger('click')
         await vi.waitFor(() => expect(lastCartItemsBody).toBeDefined())
 
@@ -200,8 +227,8 @@ describe('product page', () => {
         wrapper = await mountProduct('prod_unlimited')
 
         expect(wrapper.text()).toContain('Op voorraad')
-        const quantityInput = wrapper.findComponent({name: 'UInputNumber'})
-        expect(quantityInput.props('max')).toBeUndefined()
+        const quantityInput = wrapper.findComponent({name: 'CartQuantityStepper'})
+        expect(quantityInput.props('max')).toBe(Infinity)
     })
 
     it('shows the original price struck through when the variant is discounted', async () => {
@@ -213,17 +240,17 @@ describe('product page', () => {
         expect(wrapper.text()).toContain(eur(15.9))
     })
 
-    it('shows a single image without a carousel', async () => {
+    it('does not offer to choose between photos when there is one', async () => {
         wrapper = await mountProduct('prod_single_image')
 
-        expect(wrapper.findAllComponents({name: 'UCarousel'})).toHaveLength(0)
+        expect(wrapper.find('button[aria-label^="Foto"]').exists()).toBe(false)
         expect(wrapper.find('img').exists()).toBe(true)
     })
 
     it('shows a placeholder icon when the product has no images', async () => {
         wrapper = await mountProduct('prod_no_images')
 
-        expect(wrapper.find('img').exists()).toBe(false)
+        expect(wrapper.findComponent({name: 'ProductGallery'}).find('img').exists()).toBe(false)
         const icons = wrapper.findAllComponents({name: 'UIcon'}).map((icon) => icon.props('name'))
         expect(icons).toContain('i-lucide-image-off')
     })
@@ -260,17 +287,16 @@ describe('product page', () => {
         await clearError()
     })
 
-    it('shows a tag badge for a product with no collection', async () => {
+    it('links a tag to the products that share it', async () => {
         wrapper = await mountProduct('prod_no_collection')
 
-        expect(wrapper.text()).toContain('Rare')
-        expect(wrapper.findAllComponents({name: 'UBadge'}).some((badge) => badge.props('label') === 'Rare')).toBe(true)
+        expect(wrapper.find('a[href="/search?tag=Rare"]').text()).toBe('Rare')
     })
 
     it('disables adding to cart for a variant that is out of stock', async () => {
         wrapper = await mountProduct('prod_out_of_stock')
 
-        const quantityInput = wrapper.findComponent({name: 'UInputNumber'})
+        const quantityInput = wrapper.findComponent({name: 'CartQuantityStepper'})
         expect(quantityInput.props('disabled')).toBe(true)
         expect(addToCartButton()!.props('disabled')).toBe(true)
     })

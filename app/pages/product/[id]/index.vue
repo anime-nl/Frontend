@@ -13,5 +13,5 @@ if (error.value || (!data.value?.product && !data.value?.mature_hidden)) {
 
 <template>
   <ProductDetails v-if="data?.product" :product="data.product" />
-  <MatureProductQuestion v-else-if="data?.mature_hidden" />
+  <ProductMatureQuestion v-else-if="data?.mature_hidden" />
 </template>

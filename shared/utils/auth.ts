@@ -1,13 +1,14 @@
 export interface OAuthProvider {
     id: string
-    icon: string
+    /** Path of the provider's logo in public/ */
+    logo: string
 }
 
 /**
  * The only ways a customer can sign in. There is no password provider, by design.
  * Display labels come from account.oauth.<id> in the locale catalogs.
  */
-export const oauthProviders: OAuthProvider[] = [{id: 'google', icon: 'i-simple-icons-google'}]
+export const oauthProviders: OAuthProvider[] = [{id: 'google', logo: '/google.svg'}]
 
 /**
  * Looks up a supported OAuth provider by id.

@@ -10,7 +10,8 @@ interface PaymentSession {
 
 /**
  * POST /api/checkout/payment-session - starts a Mollie payment session for the cart and returns
- * the hosted checkout URL to redirect the browser to.
+ * the hosted checkout URL to redirect the browser to. The body holds the `total` that the visitor agreed to pay: when
+ * the cart costs something else by now, for example after a change in another tab, no payment is started.
  * @returns The Mollie checkout redirect URL
  */
 export default defineEventHandler(async (event) => {
@@ -19,11 +20,32 @@ export default defineEventHandler(async (event) => {
         throw createError({statusCode: 400, statusMessage: 'No cart'})
     }
 
-    const {cart} = await medusaFetch<{cart: StoreCart}>(event, `carts/${cartId}`, {
-        query: {fields: '*shipping_methods,*items,*shipping_address'}
-    })
-    if (!cart.shipping_methods?.length) {
-        throw createError({statusCode: 400, statusMessage: 'Cart has no shipping method'})
+    const {total} = (await readBody<{total?: unknown} | undefined>(event)) ?? {}
+
+    // Medusa itself prices shipping for the whole cart whenever the cart changes, while it is free per shipment.
+    // This prices every shipment again, and fails when one has no shipping method.
+    try {
+        await medusaFetch(event, `carts/${cartId}/shipping-plan/methods`, {method: 'POST', body: {}})
+    } catch (error) {
+        console.error('Could not calculate the shipping costs:', error)
+        const {statusCode} = error as {statusCode?: number}
+        throw statusCode === 400
+            ? createError({statusCode: 400, statusMessage: 'Cart has no shipping method'})
+            : createError({statusCode: 502, statusMessage: 'Could not start payment'})
+    }
+
+    let cart: StoreCart
+    try {
+        const response = await medusaFetch<{cart: StoreCart}>(event, `carts/${cartId}`, {
+            query: {fields: '*items,*shipping_address'}
+        })
+        cart = response.cart
+    } catch (error) {
+        console.error('Could not load the cart to pay for:', error)
+        throw createError({statusCode: 502, statusMessage: 'Could not start payment'})
+    }
+    if (total !== cart.total) {
+        throw createError({statusCode: 409, statusMessage: 'The total has changed'})
     }
 
     let session: PaymentSession | undefined

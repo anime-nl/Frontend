@@ -28,3 +28,13 @@ export function getPreorderReleaseDate(
  */
 export const formatReleaseDate = (releaseDate: string, locale: string) =>
     new Intl.DateTimeFormat(locale, {dateStyle: 'long', timeZone: 'UTC'}).format(new Date(`${releaseDate}T00:00:00Z`))
+
+/**
+ * @param month A release month as YYYY-MM, or a full release date
+ * @param locale BCP-47 locale tag, e.g. "nl"
+ * @returns The month written out for the locale, e.g. "juni 2027"
+ */
+export const formatReleaseMonth = (month: string, locale: string) =>
+    new Intl.DateTimeFormat(locale, {month: 'long', year: 'numeric', timeZone: 'UTC'}).format(
+        new Date(`${month.slice(0, 7)}-01T00:00:00Z`)
+    )
