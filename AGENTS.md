@@ -81,6 +81,7 @@ Use these in customer-facing copy; do not invent other policies.
 - Shipping takes 2 to 3 business days from when the order is placed.
 - Shipping is free from €100 per shipment (items including VAT, after discounts).
 - Items with different release dates can be kept until everything is in (one parcel, one time shipping costs) or split (shipping costs per shipment). The customer chooses before paying.
+- Shipping costs of a pre-order can still change until it ships. When they go down, the customer gets the difference back.
 - Returns: the customer pays for return shipping, and the item must be unused and in its original packaging.
 - Payments go through Mollie: iDEAL, credit card and every other method Mollie supports.
 - Support address: `info@animenl.nl`. Trustpilot: https://www.trustpilot.com/review/animenl.nl
