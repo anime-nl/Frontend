@@ -35,10 +35,14 @@ export function useCheckout() {
 
     /**
      * Creates a Mollie payment session for the cart.
+     * @param total The total the customer sees. The server refuses when the cart costs something else by now
      * @returns The URL to redirect the customer to for payment
      */
-    async function startPayment(): Promise<string> {
-        const {redirect_url} = await $fetch<{redirect_url: string}>('/api/checkout/payment-session', {method: 'POST'})
+    async function startPayment(total: number): Promise<string> {
+        const {redirect_url} = await $fetch<{redirect_url: string}>('/api/checkout/payment-session', {
+            method: 'POST',
+            body: {total}
+        })
         return redirect_url
     }
 

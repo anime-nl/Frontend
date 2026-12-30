@@ -150,6 +150,7 @@
     "addressError": "Beim Speichern Ihrer Adresse ist etwas schiefgegangen. Bitte versuchen Sie es erneut.",
     "shippingError": "Beim Festlegen Ihrer Versandmethode ist etwas schiefgegangen. Bitte versuchen Sie es erneut.",
     "paymentError": "Beim Starten Ihrer Zahlung ist etwas schiefgegangen. Bitte versuchen Sie es erneut.",
+    "changedError": "In Ihrem Warenkorb oder am Lagerbestand hat sich etwas geändert. Bitte prüfen Sie den Versand und fahren Sie dann fort.",
     "continueToShipping": "Weiter zum Versand",
     "continueToReview": "Weiter zur Überprüfung",
     "back": "Zurück",
@@ -339,6 +340,7 @@
     "title": "Bestellung #{number}",
     "placedOn": "Aufgegeben am {date}",
     "timelineHeading": "Bestellstatus",
+    "canceled": "Diese Bestellung wurde storniert.",
     "timeline": {
       "placed": "Aufgegeben",
       "paid": "Bezahlt",

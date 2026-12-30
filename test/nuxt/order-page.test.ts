@@ -122,6 +122,19 @@ describe('order page', () => {
         expect(page.text()).not.toContain('Zendingen')
     })
 
+    it('says that an order was cancelled, and no longer when it is expected', async () => {
+        const shipment = {number: 1, count: 1, ships_on: '2999-03-31', combined: true}
+        orderResponse = {
+            order: {...baseOrder, status: 'canceled', fulfillment_status: 'not_fulfilled'},
+            purchase: [{id: 'order_1', display_id: 42, status: 'canceled', shipment}]
+        }
+        const page = await mountOrderPage()
+
+        expect(page.text()).toContain('Deze bestelling is geannuleerd.')
+        expect(page.text()).not.toContain('Verwacht vanaf')
+        expect(page.find('[data-state]').exists()).toBe(false)
+    })
+
     describe('for an order that is one of two shipments', () => {
         const own = {number: 1, count: 2, ships_on: '2999-03-31', combined: true}
         const other = {

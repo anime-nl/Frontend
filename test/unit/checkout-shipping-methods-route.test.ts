@@ -10,7 +10,30 @@ const methods = [
     {shipment_id: '2027-03-31', option_id: 'so_dhl'}
 ]
 
+/** What Medusa offers: the first shipment fits through a letterbox, the second does not. */
+const offered = {
+    shipments: [
+        {
+            id: 'now',
+            shipping_profile_ids: ['sp_brievenbus'],
+            options: [{id: 'so_postnl', name: 'PostNL', amount: 3.95, shipping_profile_id: 'sp_brievenbus'}]
+        },
+        {
+            id: '2027-03-31',
+            shipping_profile_ids: ['sp_pakket'],
+            options: [
+                {id: 'so_postnl', name: 'PostNL', amount: 3.95, shipping_profile_id: 'sp_brievenbus'},
+                {id: 'so_dhl', name: 'DHL', amount: 4.95, shipping_profile_id: 'sp_pakket'}
+            ]
+        }
+    ]
+}
+
 beforeEach(() => {
+    vi.stubGlobal('useRuntimeConfig', () => ({
+        medusaBrievenbusShippingProfileId: 'sp_brievenbus',
+        medusaPakketShippingProfileId: 'sp_pakket'
+    }))
     body = {methods}
     getCookie.mockReturnValue('cart_1')
     vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
@@ -52,8 +75,22 @@ describe('POST /api/checkout/shipping-methods', () => {
         }
     )
 
+    it.each([
+        ['a letterbox parcel for something that does not fit', {shipment_id: '2027-03-31', option_id: 'so_postnl'}],
+        ['a shipment that no longer exists', {shipment_id: 'later', option_id: 'so_dhl'}]
+    ])('refuses %s', async (_reason, method) => {
+        body = {methods: [method]}
+        medusaFetch.mockResolvedValueOnce(offered)
+
+        await expect(callRoute()).rejects.toMatchObject({
+            statusCode: 400,
+            statusMessage: 'Shipping method not available'
+        })
+        expect(medusaFetch).toHaveBeenCalledTimes(1)
+    })
+
     it('sets a method for every shipment', async () => {
-        medusaFetch.mockResolvedValue({shipping_plan: {shipments: []}})
+        medusaFetch.mockResolvedValueOnce(offered).mockResolvedValueOnce({shipping_plan: {shipments: []}})
 
         await expect(callRoute()).resolves.toEqual({shipping_plan: {shipments: []}})
         expect(medusaFetch).toHaveBeenCalledWith(expect.anything(), 'carts/cart_1/shipping-plan/methods', {

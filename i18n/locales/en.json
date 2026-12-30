@@ -150,6 +150,7 @@
     "addressError": "Something went wrong saving your address. Please try again.",
     "shippingError": "Something went wrong setting your shipping method. Please try again.",
     "paymentError": "Something went wrong starting your payment. Please try again.",
+    "changedError": "Something changed in your cart or in what is in stock. Check your shipping and then continue.",
     "continueToShipping": "Continue to shipping",
     "continueToReview": "Continue to review",
     "back": "Back",
@@ -339,6 +340,7 @@
     "title": "Order #{number}",
     "placedOn": "Placed on {date}",
     "timelineHeading": "Order status",
+    "canceled": "This order was cancelled.",
     "timeline": {
       "placed": "Placed",
       "paid": "Paid",

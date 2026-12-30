@@ -137,6 +137,25 @@ async function onAddressSubmit() {
 const submittingShipping = ref(false)
 const shippingError = ref('')
 
+/**
+ * Whether the server refused because the cart, its shipments or its total changed since the visitor saw them, for
+ * example in another tab or because an item sold out.
+ * @param error What the request failed with
+ */
+const isOutdated = (error: unknown) => [400, 409].includes((error as {statusCode?: number}).statusCode ?? 0)
+
+/** Shows the cart as it is now and lets the visitor choose the shipping again. */
+async function showChanges() {
+  await cart.refresh()
+  step.value = 'shipping'
+  try {
+    await loadShippingOptions()
+    shippingError.value = t('checkout.changedError')
+  } catch {
+    shippingError.value = t('checkout.shippingError')
+  }
+}
+
 /** Saves the shipping methods and moves on to the review. */
 async function onShippingContinue() {
   submittingShipping.value = true
@@ -146,8 +165,9 @@ async function onShippingContinue() {
     await checkout.selectShippingMethods(selectedOptionIds.value)
     await cart.refresh()
     step.value = 'review'
-  } catch {
-    shippingError.value = t('checkout.shippingError')
+  } catch (error) {
+    if (isOutdated(error)) await showChanges()
+    else shippingError.value = t('checkout.shippingError')
   } finally {
     submittingShipping.value = false
   }
@@ -162,10 +182,11 @@ async function onPay() {
   paymentError.value = ''
 
   try {
-    const redirectUrl = await checkout.startPayment()
+    const redirectUrl = await checkout.startPayment(cart.cart.value!.total)
     await navigateTo(redirectUrl, {external: true})
-  } catch {
-    paymentError.value = t('checkout.paymentError')
+  } catch (error) {
+    if (isOutdated(error)) await showChanges()
+    else paymentError.value = t('checkout.paymentError')
     submittingPayment.value = false
   }
 }

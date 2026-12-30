@@ -150,6 +150,7 @@
     "addressError": "Er ging iets mis bij het opslaan van je adres. Probeer het opnieuw.",
     "shippingError": "Er ging iets mis bij het instellen van je verzendmethode. Probeer het opnieuw.",
     "paymentError": "Er ging iets mis bij het starten van je betaling. Probeer het opnieuw.",
+    "changedError": "Er is iets veranderd in je mandje of in wat op voorraad is. Controleer je verzending en ga daarna verder.",
     "continueToShipping": "Door naar verzending",
     "continueToReview": "Door naar controleren",
     "back": "Terug",
@@ -339,6 +340,7 @@
     "title": "Bestelling #{number}",
     "placedOn": "Geplaatst op {date}",
     "timelineHeading": "Status van je bestelling",
+    "canceled": "Deze bestelling is geannuleerd.",
     "timeline": {
       "placed": "Geplaatst",
       "paid": "Betaald",

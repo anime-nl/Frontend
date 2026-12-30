@@ -26,6 +26,7 @@ const shipments = computed(() => getOrderShipments(order.value?.fulfillments as 
 const formatDate = (value: string | Date) =>
   new Date(value).toLocaleDateString(language.value, {dateStyle: 'long', timeZone: 'Europe/Amsterdam'})
 
+const isCanceled = computed(() => order.value?.status === 'canceled')
 const shippingMethod = computed(() => order.value?.shipping_methods?.map(({name}) => name).join(', '))
 
 useSeoMeta({
@@ -50,8 +51,9 @@ useSeoMeta({
       <div class="wrap flex flex-col gap-12">
         <section class="panel flex flex-col gap-6">
           <h2 class="text-heading">{{ t('order.timelineHeading') }}</h2>
-          <OrderTimeline :payment-status="order.payment_status" :fulfillment-status="order.fulfillment_status" />
-          <OrderPurchase :order-id="order.id" :purchase="purchase" :shipped="shipments.length > 0" />
+          <p v-if="isCanceled" class="text-xl font-black">{{ t('order.canceled') }}</p>
+          <OrderTimeline v-else :payment-status="order.payment_status" :fulfillment-status="order.fulfillment_status" />
+          <OrderPurchase :order-id="order.id" :purchase="purchase" :waiting="!shipments.length && !isCanceled" />
         </section>
 
         <div class="flex flex-wrap items-start gap-10">

@@ -3,9 +3,12 @@ import type {H3Event} from 'h3'
 
 const medusaFetch = vi.fn()
 const getCookie = vi.fn()
+let body: unknown
 const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
 
 beforeEach(() => {
+    body = {total: 26.75}
+    vi.stubGlobal('readBody', async () => body)
     vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
     vi.stubGlobal('createError', (input: object) => Object.assign(new Error(), input))
     vi.stubGlobal('medusaFetch', medusaFetch)
@@ -52,7 +55,7 @@ describe('POST /api/checkout/payment-session', () => {
         getCookie.mockReturnValue('cart_1')
         medusaFetch
             .mockResolvedValueOnce({shipping_plan: {}})
-            .mockResolvedValueOnce({cart: {id: 'cart_1'}})
+            .mockResolvedValueOnce({cart: {id: 'cart_1', total: 26.75}})
             .mockResolvedValueOnce({payment_collection: {id: 'pay_col_1'}})
             .mockResolvedValueOnce({
                 payment_collection: {
@@ -92,11 +95,25 @@ describe('POST /api/checkout/payment-session', () => {
         )
     })
 
+    it.each([{total: 21.8}, {}, undefined])(
+        'starts no payment when the visitor saw another total (%j)',
+        async (seen) => {
+            body = seen
+            getCookie.mockReturnValue('cart_1')
+            medusaFetch
+                .mockResolvedValueOnce({shipping_plan: {}})
+                .mockResolvedValueOnce({cart: {id: 'cart_1', total: 26.75}})
+
+            await expect(callRoute()).rejects.toMatchObject({statusCode: 409, statusMessage: 'The total has changed'})
+            expect(medusaFetch).toHaveBeenCalledTimes(2)
+        }
+    )
+
     it('fails with 502 when Medusa errors creating the payment session', async () => {
         getCookie.mockReturnValue('cart_1')
         medusaFetch
             .mockResolvedValueOnce({shipping_plan: {}})
-            .mockResolvedValueOnce({cart: {id: 'cart_1'}})
+            .mockResolvedValueOnce({cart: {id: 'cart_1', total: 26.75}})
             .mockRejectedValueOnce(new Error('medusa unreachable'))
 
         await expect(callRoute()).rejects.toMatchObject({statusCode: 502, statusMessage: 'Could not start payment'})
@@ -106,7 +123,7 @@ describe('POST /api/checkout/payment-session', () => {
         getCookie.mockReturnValue('cart_1')
         medusaFetch
             .mockResolvedValueOnce({shipping_plan: {}})
-            .mockResolvedValueOnce({cart: {id: 'cart_1'}})
+            .mockResolvedValueOnce({cart: {id: 'cart_1', total: 26.75}})
             .mockResolvedValueOnce({payment_collection: {id: 'pay_col_1'}})
             .mockResolvedValueOnce({
                 payment_collection: {

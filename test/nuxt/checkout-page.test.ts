@@ -55,7 +55,7 @@ registerEndpoint('/api/account/me', () => {
     return {customer}
 })
 let addressShouldFail = false
-let shippingMethodShouldFail = false
+let shippingMethodError: number | undefined
 
 registerEndpoint('/api/checkout/address', {
     method: 'POST',
@@ -84,7 +84,7 @@ registerEndpoint('/api/checkout/shipping-methods', {
     handler: async (event) => {
         const {methods} = await readBody<{methods: {shipment_id: string; option_id: string}[]}>(event)
         lastMethodsBody = methods
-        if (shippingMethodShouldFail) throw createError({statusCode: 500})
+        if (shippingMethodError) throw createError({statusCode: shippingMethodError})
         plan = {
             ...plan,
             shipments: plan.shipments.map((shipment) => {
@@ -105,9 +105,14 @@ registerEndpoint('/api/checkout/shipping-methods', {
     }
 })
 let paymentSessionError: {statusCode: number; statusMessage: string} | undefined
+let lastPaymentBody: unknown
+/** What changes on the server while the visitor looks at the review. */
+let changeBeforePaying = () => {}
 registerEndpoint('/api/checkout/payment-session', {
     method: 'POST',
-    handler: () => {
+    handler: async (event) => {
+        lastPaymentBody = await readBody(event)
+        changeBeforePaying()
         if (paymentSessionError) throw createError(paymentSessionError)
         return {redirect_url: 'https://mollie.example/checkout/abc'}
     }
@@ -152,8 +157,9 @@ beforeEach(() => {
     customer = null
     lastAddressBody = undefined
     addressShouldFail = false
-    shippingMethodShouldFail = false
+    shippingMethodError = undefined
     paymentSessionError = undefined
+    changeBeforePaying = () => {}
     navigateToMock.mockClear()
 })
 
@@ -275,7 +281,7 @@ describe('checkout page', () => {
     })
 
     it('shows an error and stays on the shipping step when setting the shipping method fails', async () => {
-        shippingMethodShouldFail = true
+        shippingMethodError = 500
         wrapper = await mountCheckout()
         await fillAddress(wrapper)
         await submitAddress(wrapper)
@@ -314,6 +320,46 @@ describe('checkout page', () => {
         await vi.waitFor(() =>
             expect(navigateToMock).toHaveBeenCalledWith('https://mollie.example/checkout/abc', {external: true})
         )
+        expect(lastPaymentBody).toEqual({total: 26.75})
+    })
+
+    it.each([
+        ['the total changed', {statusCode: 409, statusMessage: 'The total has changed'}],
+        ['a shipment changed', {statusCode: 400, statusMessage: 'Cart has no shipping method'}]
+    ])('goes back to the shipping step with the current shipments when %s', async (_reason, error) => {
+        paymentSessionError = error
+        changeBeforePaying = () => {
+            plan = {
+                ...singlePlan,
+                moments: ['later'],
+                shipments: [{...singlePlan.shipments[0]!, id: 'later', waits_for_stock: true}]
+            }
+        }
+        wrapper = await mountCheckout()
+        await reachReviewStep(wrapper)
+
+        await findPayButton(wrapper)!.trigger('click')
+
+        await vi.waitFor(() => expect(wrapper!.text()).toContain('Er is iets veranderd in je mandje'))
+        await wrapper.find('form').trigger('submit')
+        await vi.waitFor(() => expect(wrapper!.text()).toContain('Controleer je bestelling'))
+        expect(lastMethodsBody).toEqual([{shipment_id: 'later', option_id: 'so_standard'}])
+    })
+
+    it('loads the shipments again when one changed on the shipping step', async () => {
+        wrapper = await mountCheckout()
+        await fillAddress(wrapper)
+        await submitAddress(wrapper)
+        await vi.waitFor(() => expect(wrapper!.find('input[type="radio"]').exists()).toBe(true))
+        shippingMethodError = 400
+        plan = {...singlePlan, moments: ['later'], shipments: [{...singlePlan.shipments[0]!, id: 'later'}]}
+        await wrapper.find('form').trigger('submit')
+        await vi.waitFor(() => expect(wrapper!.text()).toContain('Er is iets veranderd in je mandje'))
+
+        shippingMethodError = undefined
+        await wrapper.find('form').trigger('submit')
+
+        await vi.waitFor(() => expect(lastMethodsBody).toEqual([{shipment_id: 'later', option_id: 'so_standard'}]))
     })
 
     it('shows an error when starting the payment fails', async () => {

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type {OrderInPurchase} from '#shared/utils/shippingPlan'
 
-const {orderId, purchase, shipped} = defineProps<{
+const {orderId, purchase, waiting} = defineProps<{
   orderId: string
   /** The orders that were paid together, this one included */
   purchase: OrderInPurchase[]
-  /** Whether the order has left, after which it no longer matters when that was expected */
-  shipped: boolean
+  /** Whether the order still has to leave. After that, or when it was cancelled, the expected date no longer matters */
+  waiting: boolean
 }>()
 
 const {t} = useI18n()
@@ -21,9 +21,9 @@ const others = computed(() => purchase.filter(({id, shipment: other}) => id !== 
     v-if="shipment && (shipment.count > 1 || shipment.ships_on || shipment.waits_for_stock)"
     class="flex flex-col gap-3 text-[17px]"
   >
-    <p v-if="shipment.count > 1 || !shipped">
+    <p v-if="shipment.count > 1 || waiting">
       <strong v-if="shipment.count > 1" class="block text-xl">{{ nameOf(shipment.number, shipment.count) }}</strong>
-      <template v-if="!shipped">
+      <template v-if="waiting">
         <strong>{{ whenOf(shipment) }}.</strong>
         {{ shipment.combined ? t('order.combined') : '' }}
       </template>
