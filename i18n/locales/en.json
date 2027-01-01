@@ -394,8 +394,8 @@
     "tcg": {
       "name": "TCG",
       "all": "All TCG",
-      "description": "Single cards, packs and booster boxes for your deck or your collection.",
-      "tile": "Cards, packs, booster boxes"
+      "description": "Booster boxes, and everything to keep your cards safe.",
+      "tile": "Booster boxes and accessories"
     },
     "figures": {
       "name": "Figures",
@@ -410,27 +410,26 @@
       "tile": "Soft, big and small"
     },
     "keychains": {
-      "name": "Keychains",
+      "name": "Key­chains",
       "all": "All keychains",
-      "description": "Your favourite character on your keys or bag, in acrylic or metal.",
-      "tile": "Acrylic and metal"
+      "description": "Your favourite character on your keys or bag, in acrylic, metal or plush.",
+      "tile": "Acrylic, metal and plush"
     },
     "misc": {
-      "name": "Other"
+      "name": "Merchan­dise",
+      "all": "All merchandise",
+      "description": "Mugs, clothing, posters and more from your favourite series.",
+      "tile": "Mugs, clothing, posters and more"
     }
   },
   "categories": {
-    "singles": {
-      "name": "Singles",
-      "description": "Buy the card your deck is still missing."
-    },
-    "packs": {
-      "name": "Packs",
-      "description": "Test your luck with single packs."
-    },
     "boosters": {
       "name": "Booster boxes",
       "description": "Boxes filled with packs and extras."
+    },
+    "tcg-accessories": {
+      "name": "TCG acces­sories",
+      "description": "Display cases, card holders and playmats for your collection."
     },
     "prize-figures": {
       "name": "Prize figures",
@@ -440,13 +439,17 @@
       "name": "Scale figures",
       "description": "Detailed scale models, the centrepiece of your shelf."
     },
-    "noodle-stoppers": {
-      "name": "Noodle Stoppers",
-      "description": "Figures that sit on your noodle cup while you wait."
+    "non-scale-figures": {
+      "name": "Non-scale figures",
+      "description": "Figures and statues without a fixed scale."
     },
     "nendoroids": {
       "name": "Nendoroids",
       "description": "Small figures with big heads and swappable faces."
+    },
+    "pop-up-parade": {
+      "name": "Pop Up Parade",
+      "description": "Affordable figures by Good Smile Company."
     },
     "action-figures": {
       "name": "Action figures",
@@ -456,17 +459,93 @@
       "name": "Chibi figures",
       "description": "Your favourite characters, small and cute."
     },
-    "pop-up-parade": {
-      "name": "Pop Up Parade",
-      "description": "Affordable figures by Good Smile Company."
+    "funko-pop": {
+      "name": "Funko POP!",
+      "description": "The well-known vinyl figures with the big eyes."
+    },
+    "model-kits": {
+      "name": "Model kits",
+      "description": "Models that you build yourself."
+    },
+    "noodle-stoppers": {
+      "name": "Noodle Stoppers",
+      "description": "Figures that sit on your noodle cup while you wait."
+    },
+    "blind-boxes": {
+      "name": "Blind boxes",
+      "description": "You only know what you got once you open them."
+    },
+    "acrylic-stands": {
+      "name": "Acrylic stands",
+      "description": "Your favourite character in acrylic, for your desk."
+    },
+    "figure-accessories": {
+      "name": "Figure acces­sories",
+      "description": "Extra parts, effects and display cases for your figures."
     },
     "acrylic-keychains": {
-      "name": "Acrylic keychains",
+      "name": "Acrylic key­chains",
       "description": "Light, colourful and easy to carry."
     },
     "metal-keychains": {
-      "name": "Metal keychains",
+      "name": "Metal key­chains",
       "description": "Super durable keychains."
+    },
+    "plush-keychains": {
+      "name": "Plush key­chains",
+      "description": "Small plushies for your bag."
+    },
+    "mascot-keychains": {
+      "name": "Mascot key­chains",
+      "description": "Small 3D figures for your keys or bag."
+    },
+    "mugs": {
+      "name": "Mugs & table­ware",
+      "description": "Mugs, glasses, chopsticks and lunch boxes."
+    },
+    "clothing": {
+      "name": "Clothing",
+      "description": "T-shirts, sweaters and socks."
+    },
+    "bags-accessories": {
+      "name": "Bags & acces­sories",
+      "description": "Bags, wallets, umbrellas and jewellery."
+    },
+    "home-textiles": {
+      "name": "Home textiles",
+      "description": "Pillows, duvet sets, towels and curtains."
+    },
+    "home-decoration": {
+      "name": "Home deco­ration",
+      "description": "Clocks, lights, coin banks and more for your home."
+    },
+    "pins-magnets": {
+      "name": "Pins & magnets",
+      "description": "Pins, buttons, brooches and magnets."
+    },
+    "posters-wallscrolls": {
+      "name": "Posters & wall­scrolls",
+      "description": "Wallscrolls, tapestries and prints for your wall."
+    },
+    "desk-stationery": {
+      "name": "Desk & sta­tionery",
+      "description": "Mouse pads, notebooks and pens."
+    },
+    "music-boxes": {
+      "name": "Music boxes",
+      "description": "The most beautiful melodies from games and films."
+    },
+    "puzzles-games": {
+      "name": "Puzzles & games",
+      "description": "Puzzles, playing cards and board games."
+    },
+    "model-vehicles": {
+      "name": "Model vehicles",
+      "description": "Race cars and other vehicles in miniature."
+    },
+    "replicas-props": {
+      "name": "Replicas & props",
+      "description": "Recreated objects from your favourite series."
     }
   },
   "catalog": {

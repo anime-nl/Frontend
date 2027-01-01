@@ -8,7 +8,13 @@ const {section, category = undefined} = defineProps<{
   category?: ShopCategory
 }>()
 
-const STICKERS: Record<string, string> = {tcg: 'booster-box', figures: 'miku', plush: 'len', keychains: 'miku-keychain'}
+const STICKERS: Record<string, string> = {
+  tcg: 'booster-box',
+  figures: 'miku',
+  plush: 'len',
+  keychains: 'miku-keychain',
+  misc: 'chopper'
+}
 const AVAILABILITIES = ['all', 'in_stock', 'preorder'] as const
 
 const {t} = useI18n()
@@ -61,13 +67,17 @@ const parents = computed(() => [
 
     <div class="px-5 py-16">
       <div class="wrap flex flex-col gap-6">
-        <nav v-if="section.children.length" :aria-label="t('catalog.kinds')" class="flex flex-wrap gap-2.5">
+        <nav
+          v-if="section.children.length"
+          :aria-label="t('catalog.kinds')"
+          class="-mx-5 flex gap-2.5 overflow-x-auto px-5 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:p-0"
+        >
           <NuxtLinkLocale
             v-for="kind in kinds"
             :key="kind.to"
             :to="kind.to"
             :aria-current="kind.current ? 'page' : undefined"
-            class="flex min-h-12 items-center rounded-full bg-mist px-5 text-[17px] font-extrabold hover:bg-cloud aria-[current=page]:bg-sun"
+            class="flex min-h-12 flex-none items-center rounded-full bg-mist px-5 text-[17px] font-extrabold hover:bg-cloud aria-[current=page]:bg-sun max-md:aria-[current=page]:order-first"
           >
             {{ kind.label }}
           </NuxtLinkLocale>

@@ -111,7 +111,7 @@ const details = computed(() => {
 const section = computed(() => shopSections.find(({type}) => type === product.value.type?.value))
 const breadcrumbs = computed(() => [
   {label: t('nav.home'), to: '/'},
-  ...(section.value?.inMenu
+  ...(section.value
     ? [{label: t(`sections.${section.value.slug}.name`), to: `/products/${section.value.slug}`}]
     : [{label: t('search.title'), to: '/search'}]),
   {label: product.value.title}

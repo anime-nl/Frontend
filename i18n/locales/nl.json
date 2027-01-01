@@ -394,8 +394,8 @@
     "tcg": {
       "name": "TCG",
       "all": "Alle TCG",
-      "description": "Losse kaarten, pakjes en boosterboxen voor je deck of je verzameling.",
-      "tile": "Kaarten, pakjes, boosterboxen"
+      "description": "Boosterboxen en alles om je kaarten te bewaren.",
+      "tile": "Boosterboxen en accessoires"
     },
     "figures": {
       "name": "Figuren",
@@ -412,61 +412,140 @@
     "keychains": {
       "name": "Sleutel­hangers",
       "all": "Alle sleutelhangers",
-      "description": "Je favoriete personage aan je sleutels of tas, in acryl of metaal.",
-      "tile": "Acryl en metaal"
+      "description": "Je favoriete personage aan je sleutels of tas, in acryl, metaal of pluche.",
+      "tile": "Acryl, metaal en pluche"
     },
     "misc": {
-      "name": "Overig"
+      "name": "Merchan­dise",
+      "all": "Alle merchandise",
+      "description": "Mokken, kleding, posters en meer van je favoriete series.",
+      "tile": "Mokken, kleding, posters en meer"
     }
   },
   "categories": {
-    "singles": {
-      "name": "Losse kaarten",
-      "description": "Koop de kaart die nog in je deck ontbreekt."
-    },
-    "packs": {
-      "name": "Pakjes",
-      "description": "Waag je geluk met losse pakjes."
-    },
     "boosters": {
-      "name": "Boosterboxen",
+      "name": "Booster­boxen",
       "description": "Dozen vol pakjes en extra's."
     },
+    "tcg-accessories": {
+      "name": "TCG-acces­soires",
+      "description": "Displays, kaarthouders en speelmatten voor je verzameling."
+    },
     "prize-figures": {
-      "name": "Prijsfiguren",
+      "name": "Prijs­figuren",
       "description": "Mooie figuren voor lage prijzen."
     },
     "scale-figures": {
-      "name": "Schaalfiguren",
+      "name": "Schaal­figuren",
       "description": "Gedetailleerde modellen op schaal, het pronkstuk van je plank."
     },
-    "noodle-stoppers": {
-      "name": "Noodle Stoppers",
-      "description": "Figuren die op je noedelbeker passen terwijl je wacht."
+    "non-scale-figures": {
+      "name": "Figuren zonder schaal",
+      "description": "Figuren en beelden zonder vaste schaal."
     },
     "nendoroids": {
       "name": "Nendoroids",
       "description": "Kleine figuren met grote hoofden en losse gezichtjes."
     },
-    "action-figures": {
-      "name": "Actiefiguren",
-      "description": "Beweegbare figuren die je in elke pose zet."
-    },
-    "chibi-figures": {
-      "name": "Chibifiguren",
-      "description": "Je favoriete personages, klein en schattig."
-    },
     "pop-up-parade": {
       "name": "Pop Up Parade",
       "description": "Betaalbare figuren van Good Smile Company."
     },
+    "action-figures": {
+      "name": "Actie­figuren",
+      "description": "Beweegbare figuren die je in elke pose zet."
+    },
+    "chibi-figures": {
+      "name": "Chibi­figuren",
+      "description": "Je favoriete personages, klein en schattig."
+    },
+    "funko-pop": {
+      "name": "Funko POP!",
+      "description": "De bekende vinylfiguren met de grote ogen."
+    },
+    "model-kits": {
+      "name": "Bouw­pakketten",
+      "description": "Modellen die je zelf in elkaar zet."
+    },
+    "noodle-stoppers": {
+      "name": "Noodle Stoppers",
+      "description": "Figuren die op je noedelbeker passen terwijl je wacht."
+    },
+    "blind-boxes": {
+      "name": "Blind boxes",
+      "description": "Verrassingsdozen: je weet pas wat je hebt als je ze opent."
+    },
+    "acrylic-stands": {
+      "name": "Acryl standaards",
+      "description": "Je favoriete personage in acryl, voor op je bureau."
+    },
+    "figure-accessories": {
+      "name": "Figuur­acces­soires",
+      "description": "Losse onderdelen, effecten en vitrines voor je figuren."
+    },
     "acrylic-keychains": {
-      "name": "Acryl sleutelhangers",
+      "name": "Acryl sleutel­hangers",
       "description": "Licht, kleurrijk en makkelijk mee te nemen."
     },
     "metal-keychains": {
-      "name": "Metalen sleutelhangers",
+      "name": "Metalen sleutel­hangers",
       "description": "Supersterke sleutelhangers."
+    },
+    "plush-keychains": {
+      "name": "Pluche sleutel­hangers",
+      "description": "Kleine knuffels voor aan je tas."
+    },
+    "mascot-keychains": {
+      "name": "Mascotte sleutel­hangers",
+      "description": "Kleine 3D-figuurtjes voor aan je sleutels of tas."
+    },
+    "mugs": {
+      "name": "Mokken & servies",
+      "description": "Mokken, glazen, eetstokjes en lunchboxen."
+    },
+    "clothing": {
+      "name": "Kleding",
+      "description": "T-shirts, truien en sokken."
+    },
+    "bags-accessories": {
+      "name": "Tassen & acces­soires",
+      "description": "Tassen, portemonnees, paraplu's en sieraden."
+    },
+    "home-textiles": {
+      "name": "Textiel voor thuis",
+      "description": "Kussens, dekbedovertrekken, handdoeken en gordijnen."
+    },
+    "home-decoration": {
+      "name": "Woon­decoratie",
+      "description": "Klokken, lampen, spaarpotten en meer voor in huis."
+    },
+    "pins-magnets": {
+      "name": "Pins & magneten",
+      "description": "Pins, buttons, broches en magneten."
+    },
+    "posters-wallscrolls": {
+      "name": "Posters & wallscrolls",
+      "description": "Wallscrolls, wandkleden en prints voor aan je muur."
+    },
+    "desk-stationery": {
+      "name": "Bureau & papier­waren",
+      "description": "Muismatten, notitieboeken en pennen."
+    },
+    "music-boxes": {
+      "name": "Muziek­dozen",
+      "description": "De mooiste melodieën uit games en films."
+    },
+    "puzzles-games": {
+      "name": "Puzzels & spellen",
+      "description": "Puzzels, speelkaarten en bordspellen."
+    },
+    "model-vehicles": {
+      "name": "Model­voertuigen",
+      "description": "Raceauto's en andere voertuigen in het klein."
+    },
+    "replicas-props": {
+      "name": "Replica's & props",
+      "description": "Nagemaakte voorwerpen uit je favoriete series."
     }
   },
   "catalog": {
