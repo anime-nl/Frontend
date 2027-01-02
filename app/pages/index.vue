@@ -29,7 +29,8 @@ const tiles = [
   {slug: 'figures', sticker: 'miku', background: 'bg-cloud'},
   {slug: 'plush', sticker: 'len', background: 'bg-butter'},
   {slug: 'tcg', sticker: 'booster-box', background: 'bg-cloud'},
-  {slug: 'keychains', sticker: 'miku-keychain', background: 'bg-butter'}
+  {slug: 'keychains', sticker: 'miku-keychain', background: 'bg-butter'},
+  {slug: 'misc', sticker: 'chopper', background: 'bg-cloud'}
 ]
 
 const services = ['shipping', 'returns', 'payment'] as const
@@ -95,14 +96,12 @@ const price = (product: CatalogProduct) =>
     </section>
 
     <section class="px-5 pb-18 pt-22" :aria-label="t('home.categories')">
-      <div
-        class="wrap grid grid-cols-[repeat(auto-fill,minmax(clamp(138px,21vw,280px),1fr))] gap-x-[clamp(10px,1.6vw,20px)] gap-y-16"
-      >
+      <div class="wrap grid grid-cols-2 gap-x-[clamp(10px,1.6vw,20px)] gap-y-16 sm:grid-cols-3 lg:grid-cols-5">
         <NuxtLinkLocale
           v-for="tile in tiles"
           :key="tile.slug"
           :to="`/products/${tile.slug}`"
-          class="group relative flex min-h-62.5 flex-col justify-end gap-0.5 rounded-[32px] px-[clamp(12px,1.7vw,22px)] py-4.5"
+          class="group relative flex min-h-62.5 flex-col lg:min-h-74 justify-end gap-0.5 rounded-[32px] px-[clamp(12px,1.7vw,22px)] py-4.5 max-sm:last:col-span-full"
           :class="tile.background"
         >
           <img

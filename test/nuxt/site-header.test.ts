@@ -36,6 +36,7 @@ describe('site header', () => {
             '/products/figures',
             '/products/plush',
             '/products/keychains',
+            '/products/misc',
             '/preorders',
             '/support',
             '/account/login'

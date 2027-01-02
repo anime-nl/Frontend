@@ -394,8 +394,8 @@
     "tcg": {
       "name": "TCG",
       "all": "Alle TCG",
-      "description": "Einzelkarten, Booster-Packs und Booster-Boxen für Ihr Deck oder Ihre Sammlung.",
-      "tile": "Karten, Packs, Booster-Boxen"
+      "description": "Booster-Boxen und alles, um Ihre Karten aufzubewahren.",
+      "tile": "Booster-Boxen und Zubehör"
     },
     "figures": {
       "name": "Figuren",
@@ -412,61 +412,140 @@
     "keychains": {
       "name": "Schlüssel­anhänger",
       "all": "Alle Schlüsselanhänger",
-      "description": "Ihre Lieblingsfigur an Schlüssel oder Tasche, aus Acryl oder Metall.",
-      "tile": "Acryl und Metall"
+      "description": "Ihre Lieblingsfigur an Schlüssel oder Tasche, aus Acryl, Metall oder Plüsch.",
+      "tile": "Acryl, Metall und Plüsch"
     },
     "misc": {
-      "name": "Sonstiges"
+      "name": "Merchan­dise",
+      "all": "Alles an Merchandise",
+      "description": "Tassen, Kleidung, Poster und mehr aus Ihren Lieblingsserien.",
+      "tile": "Tassen, Kleidung, Poster und mehr"
     }
   },
   "categories": {
-    "singles": {
-      "name": "Einzelkarten",
-      "description": "Kaufen Sie die Karte, die Ihrem Deck noch fehlt."
-    },
-    "packs": {
-      "name": "Booster-Packs",
-      "description": "Versuchen Sie Ihr Glück mit einzelnen Boostern."
-    },
     "boosters": {
       "name": "Booster-Boxen",
       "description": "Boxen voller Booster und Extras."
     },
+    "tcg-accessories": {
+      "name": "TCG-Zubehör",
+      "description": "Displays, Kartenhalter und Spielmatten für Ihre Sammlung."
+    },
     "prize-figures": {
-      "name": "Preisfiguren",
+      "name": "Preis­figuren",
       "description": "Tolle Figuren zu niedrigen Preisen."
     },
     "scale-figures": {
-      "name": "Sammelfiguren",
+      "name": "Sammel­figuren",
       "description": "Detaillierte Modelle im Maßstab, das Prunkstück in Ihrem Regal."
     },
-    "noodle-stoppers": {
-      "name": "Noodle Stoppers",
-      "description": "Figuren, die auf Ihrem Nudelbecher sitzen, während Sie warten."
+    "non-scale-figures": {
+      "name": "Figuren ohne Maßstab",
+      "description": "Figuren und Statuen ohne festen Maßstab."
     },
     "nendoroids": {
       "name": "Nendoroids",
       "description": "Kleine Figuren mit großen Köpfen und wechselbaren Gesichtern."
     },
+    "pop-up-parade": {
+      "name": "Pop Up Parade",
+      "description": "Erschwingliche Figuren von Good Smile Company."
+    },
     "action-figures": {
-      "name": "Actionfiguren",
+      "name": "Action­figuren",
       "description": "Bewegliche Figuren für jede Pose."
     },
     "chibi-figures": {
       "name": "Chibi-Figuren",
       "description": "Ihre Lieblingsfiguren, klein und niedlich."
     },
-    "pop-up-parade": {
-      "name": "Pop Up Parade",
-      "description": "Erschwingliche Figuren von Good Smile Company."
+    "funko-pop": {
+      "name": "Funko POP!",
+      "description": "Die bekannten Vinylfiguren mit den großen Augen."
+    },
+    "model-kits": {
+      "name": "Modell­bausätze",
+      "description": "Modelle, die Sie selbst zusammenbauen."
+    },
+    "noodle-stoppers": {
+      "name": "Noodle Stoppers",
+      "description": "Figuren, die auf Ihrem Nudelbecher sitzen, während Sie warten."
+    },
+    "blind-boxes": {
+      "name": "Blind Boxes",
+      "description": "Was drin ist, sehen Sie erst beim Öffnen."
+    },
+    "acrylic-stands": {
+      "name": "Acryl-Aufsteller",
+      "description": "Ihre Lieblingsfigur aus Acryl, für den Schreibtisch."
+    },
+    "figure-accessories": {
+      "name": "Figuren­zubehör",
+      "description": "Zusatzteile, Effekte und Vitrinen für Ihre Figuren."
     },
     "acrylic-keychains": {
-      "name": "Acryl-Schlüsselanhänger",
+      "name": "Acryl-Schlüssel­anhänger",
       "description": "Leicht, bunt und immer dabei."
     },
     "metal-keychains": {
-      "name": "Metall-Schlüsselanhänger",
+      "name": "Metall-Schlüssel­anhänger",
       "description": "Extrem robuste Schlüsselanhänger."
+    },
+    "plush-keychains": {
+      "name": "Plüsch-Schlüssel­anhänger",
+      "description": "Kleine Plüschtiere für Ihre Tasche."
+    },
+    "mascot-keychains": {
+      "name": "Maskott­chen-Schlüssel­anhänger",
+      "description": "Kleine 3D-Figuren für Schlüssel oder Tasche."
+    },
+    "mugs": {
+      "name": "Tassen & Geschirr",
+      "description": "Tassen, Gläser, Essstäbchen und Lunchboxen."
+    },
+    "clothing": {
+      "name": "Kleidung",
+      "description": "T-Shirts, Pullover und Socken."
+    },
+    "bags-accessories": {
+      "name": "Taschen & Acces­soires",
+      "description": "Taschen, Geldbörsen, Regenschirme und Schmuck."
+    },
+    "home-textiles": {
+      "name": "Heim­textilien",
+      "description": "Kissen, Bettwäsche, Handtücher und Vorhänge."
+    },
+    "home-decoration": {
+      "name": "Wohndeko",
+      "description": "Uhren, Lampen, Spardosen und mehr für Ihr Zuhause."
+    },
+    "pins-magnets": {
+      "name": "Pins & Magnete",
+      "description": "Pins, Buttons, Broschen und Magnete."
+    },
+    "posters-wallscrolls": {
+      "name": "Poster & Wall­scrolls",
+      "description": "Wallscrolls, Wandbehänge und Drucke für Ihre Wand."
+    },
+    "desk-stationery": {
+      "name": "Schreib­tisch & Papeterie",
+      "description": "Mauspads, Notizbücher und Stifte."
+    },
+    "music-boxes": {
+      "name": "Spiel­uhren",
+      "description": "Die schönsten Melodien aus Spielen und Filmen."
+    },
+    "puzzles-games": {
+      "name": "Puzzles & Spiele",
+      "description": "Puzzles, Spielkarten und Brettspiele."
+    },
+    "model-vehicles": {
+      "name": "Modell­fahrzeuge",
+      "description": "Rennwagen und andere Fahrzeuge im Kleinformat."
+    },
+    "replicas-props": {
+      "name": "Repliken & Requi­siten",
+      "description": "Nachbildungen von Gegenständen aus Ihren Lieblingsserien."
     }
   },
   "catalog": {

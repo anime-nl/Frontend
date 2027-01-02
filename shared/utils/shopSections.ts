@@ -10,8 +10,6 @@ export interface ShopSection {
     slug: string
     /** Value of the Medusa product type; production has no top-level categories */
     type: string
-    /** Whether the section has its own page and menu entry, instead of only being a search filter */
-    inMenu: boolean
     children: ShopCategory[]
 }
 
@@ -19,34 +17,55 @@ const category = (slug: string, handle = slug): ShopCategory => ({slug, category
 
 /** How the shop is divided. Names are translated under `sections` in the locale files. */
 export const shopSections: ShopSection[] = [
-    {
-        slug: 'tcg',
-        type: 'TCG',
-        inMenu: true,
-        children: [category('singles'), category('packs'), category('boosters')]
-    },
+    {slug: 'tcg', type: 'TCG', children: [category('boosters'), category('accessories', 'tcg-accessories')]},
     {
         slug: 'figures',
         type: 'Figures',
-        inMenu: true,
         children: [
             category('prize-figures'),
             category('scale-figures'),
-            category('noodle-stoppers'),
+            category('non-scale-figures'),
             category('nendoroids'),
+            category('pop-up-parade'),
             category('action-figures'),
             category('chibi-figures'),
-            category('pop-up-parade')
+            category('funko-pop'),
+            category('model-kits'),
+            category('noodle-stoppers'),
+            category('blind-boxes'),
+            category('acrylic-stands'),
+            category('figure-accessories')
         ]
     },
-    {slug: 'plush', type: 'Plushies', inMenu: true, children: []},
+    {slug: 'plush', type: 'Plushies', children: []},
     {
         slug: 'keychains',
         type: 'Keychains',
-        inMenu: true,
-        children: [category('acrylic', 'acrylic-keychains'), category('metal', 'metal-keychains')]
+        children: [
+            category('acrylic', 'acrylic-keychains'),
+            category('metal', 'metal-keychains'),
+            category('plush', 'plush-keychains'),
+            category('mascot', 'mascot-keychains')
+        ]
     },
-    {slug: 'misc', type: 'Misc', inMenu: false, children: []}
+    {
+        slug: 'misc',
+        type: 'Misc',
+        children: [
+            category('mugs'),
+            category('clothing'),
+            category('bags-accessories'),
+            category('home-textiles'),
+            category('home-decoration'),
+            category('pins-magnets'),
+            category('posters-wallscrolls'),
+            category('desk-stationery'),
+            category('music-boxes'),
+            category('puzzles-games'),
+            category('model-vehicles'),
+            category('replicas-props')
+        ]
+    }
 ]
 
 /**
@@ -54,7 +73,7 @@ export const shopSections: ShopSection[] = [
  * @returns The section with its own page, or undefined when there is none
  */
 export const findSectionPage = (slug: unknown): ShopSection | undefined =>
-    shopSections.find((section) => section.inMenu && section.slug === slug)
+    shopSections.find((section) => section.slug === slug)
 
 /**
  * Turns the `category` param of a search into the matching Medusa filter.
@@ -70,6 +89,7 @@ export function categoryFilter(key: unknown): {type: string} | {category: string
 }
 
 /** Every category page of the shop, without locale prefix. */
-export const categoryPaths: string[] = shopSections
-    .filter(({inMenu}) => inMenu)
-    .flatMap(({slug, children}) => [`/products/${slug}`, ...children.map((child) => `/products/${slug}/${child.slug}`)])
+export const categoryPaths: string[] = shopSections.flatMap(({slug, children}) => [
+    `/products/${slug}`,
+    ...children.map((child) => `/products/${slug}/${child.slug}`)
+])

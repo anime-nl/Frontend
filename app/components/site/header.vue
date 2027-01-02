@@ -14,9 +14,7 @@ const {customer} = useCustomer()
 
 const links = computed(() =>
   [
-    ...shopSections
-      .filter(({inMenu}) => inMenu)
-      .map(({slug}) => ({label: t(`sections.${slug}.name`), path: `/products/${slug}`})),
+    ...shopSections.map(({slug}) => ({label: t(`sections.${slug}.name`), path: `/products/${slug}`})),
     {label: t('nav.preorders'), path: '/preorders'},
     {label: t('nav.support'), path: '/support'}
   ].map((link) => ({...link, current: `${route.path}/`.startsWith(`${localePath(link.path)}/`)}))
